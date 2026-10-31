@@ -40,18 +40,18 @@ Bảng được điền khi tạo roadmap; quick task vẫn được theo dõi r
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| LOW-01 | Chưa phân giai đoạn | Pending |
-| LOW-02 | Chưa phân giai đoạn | Pending |
-| SAFE-01 | Chưa phân giai đoạn | Pending |
-| SAFE-02 | Chưa phân giai đoạn | Pending |
-| SAFE-03 | Chưa phân giai đoạn | Pending |
-| TEST-01 | Chưa phân giai đoạn | Pending |
+| LOW-01 | Phase 1 | Pending |
+| LOW-02 | Phase 1 | Pending |
+| SAFE-01 | Phase 1 | Pending |
+| SAFE-02 | Phase 1 | Pending |
+| SAFE-03 | Phase 1 | Pending |
+| TEST-01 | Phase 1 | Pending |
 
 **Coverage:**
 - v1 requirements: 6 total
-- Mapped to phases: 0 — chờ tạo roadmap
-- Unmapped: 6 — chờ tạo roadmap
+- Mapped to phases: 6 — tất cả thuộc Phase 1
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-10-31*
-*Last updated: 2026-10-31 after user confirmation of all six low-line bug-fix requirements*
+*Last updated: 2026-10-31 after roadmap traceability mapping to Phase 1*
