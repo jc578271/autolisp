@@ -133,8 +133,11 @@
   hit
 )
 
-;; tb-low-demo checks a fork, noding, joins, a dead-end return, and a lone line.
-(defun tb-low-demo (/ p pts)
+;; tb-low-demo checks a fork, noding, joins, a dead-end return, a lone line,
+;; a captured short riser touching a road, its 0.0501 boundary, and two
+;; disconnected sources. Returns T only when every case passes.
+(defun tb-low-demo (/ p pts ok v r vb e a b)
+  (setq ok T)
   (setq p (tb-low-paths
             (list
               (list 'hi (list '(0.0 0.0 0.0) '(2.0 0.0 0.0) '(4.0 0.0 0.0)))
@@ -143,7 +146,7 @@
   (setq pts (if (= (length p) 1) (car (car p)) nil))
   (if (and pts (tb-low-has pts 0.0 0.0) (tb-low-has pts 4.0 -1.0) (not (tb-low-has pts 4.0 0.0)))
     T
-    (princ "\ntb-low-demo fork failed"))
+    (progn (setq ok nil) (princ "\ntb-low-demo fork failed")))
   (setq p (tb-low-paths
             (list
               (list 'lo (list '(2.0 0.0 0.0) '(2.0 -1.0 0.0) '(4.0 -1.0 0.0)))
@@ -152,7 +155,7 @@
   (setq pts (if (= (length p) 1) (car (car p)) nil))
   (if (and pts (tb-low-has pts 0.0 0.0) (tb-low-has pts 2.0 -1.0) (not (tb-low-has pts 4.0 0.0)))
     T
-    (princ "\ntb-low-demo tee failed"))
+    (progn (setq ok nil) (princ "\ntb-low-demo tee failed")))
   (setq p (tb-low-paths
             (list
               (list 'a (list '(1.0 0.0 0.0) '(0.0 0.0 0.0)))
@@ -161,7 +164,7 @@
   (setq pts (if (= (length p) 1) (car (car p)) nil))
   (if (and pts (= (length pts) 3) (tb-low-has pts 0.0 0.0) (tb-low-has pts 2.0 1.0))
     T
-    (princ "\ntb-low-demo join failed"))
+    (progn (setq ok nil) (princ "\ntb-low-demo join failed")))
   (setq p (tb-low-paths
             (list
               (list 'chord (list '(-1.0 0.0 0.0) '(0.0 0.0 0.0) '(4.0 -1.0 0.0) '(5.0 -1.0 0.0)))
@@ -172,7 +175,7 @@
   (if (and pts (tb-low-has pts -1.0 0.0) (tb-low-has pts 0.0 -0.6)
            (tb-low-has pts 2.0 -0.6) (tb-low-has pts 5.0 -1.0))
     T
-    (princ "\ntb-low-demo step failed"))
+    (progn (setq ok nil) (princ "\ntb-low-demo step failed")))
   (setq p (tb-low-paths
             (list
               (list 'main (list '(0.0 0.0 0.0) '(2.0 0.0 0.0) '(4.0 0.0 0.0)))
@@ -182,12 +185,52 @@
   (if (and pts (= (length pts) 5) (tb-low-has pts 1.0 -1.0)
            (tb-low-has pts 4.0 0.0))
     T
-    (princ "\ntb-low-demo back failed"))
+    (progn (setq ok nil) (princ "\ntb-low-demo back failed")))
   (setq p (tb-low-paths (list (list 'a (list '(0.0 0.0 0.0) '(1.0 0.0 0.0)))) 0.05))
   (setq pts (if (= (length p) 1) (car (car p)) nil))
   (if (and pts (tb-low-has pts 0.0 0.0) (tb-low-has pts 1.0 0.0))
     T
-    (princ "\ntb-low-demo lone failed"))
+    (progn (setq ok nil) (princ "\ntb-low-demo lone failed")))
+  ;; Captured on the reported drawing: a 0.05 riser meets a road vertex.
+  ;; Append equality must keep the riser top, not cut diagonally to the road end.
+  (setq v (list '(439641.2541563572 2443086.6300970046 0.0)
+                '(439641.2541563572 2443087.5300970045 0.0)
+                '(439641.2541563572 2443087.6300970046 0.0)
+                '(439641.2541563572 2443087.7000970049 0.0)
+                '(439641.2541563572 2443087.7500970047 0.0)))
+  (setq r (list '(439641.25415636215 2443087.7500970047 0.0)
+                '(439643.25415636215 2443087.7900970047 0.0)))
+  (setq p (tb-low-paths (list (list 'vert v) (list 'road r)) 0.05))
+  (setq pts (if (= (length p) 1) (car (car p)) nil))
+  (setq e (list (car v) (cadr v) (caddr v) (nth 3 v) (car r) (cadr r)))
+  (if (and pts (tb-low-has pts (car (nth 4 v)) (cadr (nth 4 v)))
+           (equal pts e 1e-6))
+    T
+    (progn (setq ok nil) (princ "\ntb-low-demo contact failed")))
+  ;; The same chain with a 0.0501 last riser keeps the same six vertices.
+  (setq vb (list (car v) (cadr v) (caddr v)
+                 '(439641.2541563572 2443087.6999970047 0.0) (nth 4 v)))
+  (setq p (tb-low-paths (list (list 'vert vb) (list 'road r)) 0.05))
+  (setq pts (if (= (length p) 1) (car (car p)) nil))
+  (setq e (list (car vb) (cadr vb) (caddr vb) (nth 3 vb) (nth 4 vb) (cadr r)))
+  (if (and pts (tb-low-has pts (car (nth 4 vb)) (cadr (nth 4 vb)))
+           (equal pts e 1e-6))
+    T
+    (progn (setq ok nil) (princ "\ntb-low-demo contact-0501 failed")))
+  ;; Disjoint sources stay separate paths; no vertex bridges the gap.
+  (setq p (tb-low-paths
+            (list
+              (list 'left (list '(-10.0 0.0 0.0) '(0.0 0.0 0.0)))
+              (list 'right (list '(5.0 0.0 0.0) '(15.0 0.0 0.0))))
+            0.05))
+  (setq a (if (= (length p) 2) (car (car p)) nil))
+  (setq b (if (= (length p) 2) (car (cadr p)) nil))
+  (if (and a b
+           (equal a (list '(-10.0 0.0 0.0) '(0.0 0.0 0.0)) 1e-6)
+           (equal b (list '(5.0 0.0 0.0) '(15.0 0.0 0.0)) 1e-6))
+    T
+    (progn (setq ok nil) (princ "\ntb-low-demo disjoint failed")))
+  ok
 )
 
 (if (vl-catch-all-error-p (vl-catch-all-apply 'tb-low-demo nil))

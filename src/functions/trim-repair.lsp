@@ -407,10 +407,12 @@
             (setq ph (caddr best) pt (cadddr best)
                   dir (list (- (car pt) (car ph)) (- (cadr pt) (cadr ph)))
                   incoming (list ph pt (car best) cur))
-            (if (not (tb-hit-p (last path) ph tol))
+            ;; Append-time equality is not the topology tolerance: drop only
+            ;; a duplicate output vertex, never a short source edge.
+            (if (not (tb-hit-p (last path) ph 1e-6))
               (setq path (append path (list ph)))
             )
-            (if (not (tb-hit-p (last path) pt tol))
+            (if (not (tb-hit-p (last path) pt 1e-6))
               (setq path (append path (list pt)))
             )
             (if (not (member (nth 4 best) ids))
