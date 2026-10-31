@@ -1,6 +1,13 @@
 ---
-gsd_state_version: '1.0'
+gsd_state_version: "1.0"
+current_phase: 1
+current_phase_name: Sửa lỗi nối nét thấp theo chuỗi nguồn
 status: planning
+stopped_at: context exhaustion at 75% (2026-10-31)
+last_updated: "2026-10-31T15:18:53.734Z"
+last_activity: 2026-10-31
+last_activity_desc: Completed quick 261031-tf1 — short source vertices preserved; native regression PASS; drawing UAT pending
+state_head: 57739a5c4c7031a30724ff2c84c3795852e763cc
 progress:
   total_phases: 1
   completed_phases: 0
@@ -22,8 +29,8 @@ See: .planning/PROJECT.md (updated 2026-10-31)
 
 Phase: 1 of 1 (Sửa lỗi nối nét thấp theo chuỗi nguồn)
 Plan: 0 of TBD in current phase
-Status: Ready to plan — roadmap approved; requested quick research task next
-Last activity: 2026-10-31 — Người dùng duyệt roadmap một giai đoạn; hoàn tất khởi tạo và tiếp tục quick --research
+Status: Quick 261031-tf1 complete — native regressions pass; full drawing UAT and one-U Undo pending
+Last activity: 2026-10-31 — Completed quick task 261031-tf1: sửa mất đỉnh nguồn ngắn trong nối nét thấp; source commit 57739a5
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -63,9 +70,15 @@ None yet.
 
 ### Blockers/Concerns
 
-- Roadmap đã được duyệt; chưa có plan hay thay đổi mã nguồn.
-- Chưa có DWG tối giản hoặc danh sách tọa độ nguồn của ca lỗi; ảnh và log không đủ để khẳng định tái hiện hình học.
-- `test_command` trong `config.json` trỏ tới pytest, không phải test suite của ứng dụng AutoLISP; kiểm tra hồi quy cần dùng cơ chế phù hợp và ghi rõ phần chưa xác nhận trên AutoCAD.
+- Quick 261031-tf1 đã sửa hai guard xuất đỉnh, commit `57739a5`; native AutoLISP RED→GREEN đạt, cả chín ca `tb-low-demo` đạt. Chưa nghiệm thu trực quan toàn bộ 25 nguồn và chưa chạy thao tác Undo một-U.
+- Đã chụp tọa độ nguồn quanh nét lỗi bằng COM đọc-only và tái hiện mất đỉnh trên fixture thật; snapshot chỉ có tám nguồn tiềm năng, không đủ để tuyên bố kiểm chứng toàn bộ DWG.
+- `test_command` trong `config.json` trỏ tới pytest không có trong checkout; kiểm chứng lần này dùng AutoLISP thật trong AutoCAD 2025, không dùng Python port làm bằng chứng PASS.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261031-tf1 | Sửa nối nét thấp giữ đỉnh nguồn ngắn; native regression PASS, chờ UAT và Undo | 2026-10-31 | 57739a5 | [261031-tf1-fix-h566-low-line-traversal-that-skips-t](./quick/261031-tf1-fix-h566-low-line-traversal-that-skips-t/) |
 
 ## Deferred Items
 
@@ -77,6 +90,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-10-31
-Stopped at: Người dùng đã duyệt roadmap; tiếp theo là `/gsd-quick --research` cho lỗi nối nét thấp.
+Last session: 2026-10-31T15:02:42.844Z
+Stopped at: context exhaustion at 75% (2026-10-31)
 Resume file: None
