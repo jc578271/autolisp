@@ -40,9 +40,20 @@
   (reverse out)
 )
 
-;; ponytail: pairwise splitting stays inside overlapping XY bands; use a spatial
-;; index only if a single dense cross-section itself becomes too large.
-(defun tb-low-one (items tol / raw it e p q s o u pt params lab segs p0 p1
+;; tb-end-link-p proves a direct source edge, not a merely-near contact.
+(defun tb-end-link-p (raw a q eps / hit r)
+  (while (and raw (not hit))
+    (setq r (car raw) raw (cdr raw))
+    (if (or (and (tb-hit-p (car r) a eps) (tb-hit-p (cadr r) q eps))
+            (and (tb-hit-p (cadr r) a eps) (tb-hit-p (car r) q eps)))
+      (setq hit T)))
+  hit
+)
+
+;; ponytail: pairwise splitting stays inside overlapping XY bands; near-end
+;; source-link checks add a linear scan. Use a spatial/adjacency index only if
+;; a single dense cross-section itself becomes too large.
+(defun tb-low-one (items tol / raw it e p q s o u pt params lab um segs p0 p1
                            reps got ia ib edges used live seed comp walk path ids forked out minpt maxx)
   (setq raw nil)
   (foreach it items
@@ -56,14 +67,25 @@
   )
   (setq segs nil)
   (foreach s raw
+    ;; If a real source edge already reaches this end, its far endpoint must
+    ;; not project back just short of the corner and replace it with a shortcut.
+    ;; Unrelated contacts and true crossings still need their interior splits.
+    (setq lab (distance (car s) (cadr s)))
+    (setq um (/ tol lab))
     (setq params (list 0.0 1.0))
     (foreach o raw
       (if (not (eq s o))
         (progn
           (setq u (tb-param (car s) (cadr s) (car o) tol))
-          (if (and u (> u 1e-4) (< u (- 1.0 1e-4))) (setq params (cons u params)))
+          (if (and u (> u 1e-4) (< u (- 1.0 1e-4))
+                   (not (or (and (<= u um) (tb-end-link-p raw (car s) (car o) 1e-6))
+                            (and (>= u (- 1.0 um)) (tb-end-link-p raw (cadr s) (car o) 1e-6)))))
+            (setq params (cons u params)))
           (setq u (tb-param (car s) (cadr s) (cadr o) tol))
-          (if (and u (> u 1e-4) (< u (- 1.0 1e-4))) (setq params (cons u params)))
+          (if (and u (> u 1e-4) (< u (- 1.0 1e-4))
+                   (not (or (and (<= u um) (tb-end-link-p raw (car s) (cadr o) 1e-6))
+                            (and (>= u (- 1.0 um)) (tb-end-link-p raw (cadr s) (cadr o) 1e-6)))))
+            (setq params (cons u params)))
           (setq pt (tb-xing (car s) (cadr s) (car o) (cadr o)))
           (if pt
             (progn
@@ -75,7 +97,6 @@
       )
     )
     (setq params (tb-uniq-num params))
-    (setq lab (distance (car s) (cadr s)))
     (setq u (car params) params (cdr params))
     (while params
       (setq p0 (if (= u 0.0) (car s) (tb-at (car s) (cadr s) (* u lab) lab)))
@@ -133,9 +154,9 @@
   hit
 )
 
-;; tb-low-demo checks a fork, noding, joins, a dead-end return, a lone line,
-;; a captured short riser touching a road, its 0.0501 boundary, and two
-;; disconnected sources. Returns T only when every case passes.
+;; tb-low-demo checks forks, noding, joins, a dead-end return, a lone line,
+;; captured short risers/corners, near-end crossings/contacts, and disconnected
+;; sources. Returns T only when every case passes.
 (defun tb-low-demo (/ p pts ok v r vb e a b)
   (setq ok T)
   (setq p (tb-low-paths
@@ -217,6 +238,45 @@
            (equal pts e 1e-6))
     T
     (progn (setq ok nil) (princ "\ntb-low-demo contact-0501 failed")))
+  ;; Captured at Cọc 54: the K98 riser starts on the shoulder's true top and
+  ;; its next vertex lies 0.04991 m from the shoulder. Projecting that vertex
+  ;; used to split the shoulder 3 mm below the corner, replace the corner with
+  ;; the synthetic point, and cut the gap. Keep the true source corner.
+  (setq v (list '(439435.504209435428493 2443087.231299863196909 0.0)
+                '(439434.754209447710309 2443087.186299862805754 0.0)))
+  ;; Extend right so the test traverses the riser, not just its max-X top.
+  (setq r (list '(439435.504209435428493 2443087.231299863196909 0.0)
+                '(439435.504209435428493 2443087.181299861986190 0.0)
+                '(439435.504209435428493 2443087.111299862153828 0.0)
+                '(439436.504209435428493 2443087.111299862153828 0.0)))
+  (setq p (tb-low-paths (list (list 'shoulder v) (list 'k98 r)
+                             (list 'face (cdr r))) 0.05))
+  (setq pts (if (= (length p) 1) (car (car p)) nil))
+  (if (and pts
+           (equal pts (cons (cadr v) r) 1e-9)
+           (not (tb-low-has pts 439435.501220196544 2443087.231120508630)))
+    T
+    (progn (setq ok nil) (princ "\ntb-low-demo corner failed")))
+  ;; A true crossing near both source ends must still connect the lower arm.
+  (setq p (tb-low-paths
+            (list
+              (list 'road (list '(-0.04 0.0 0.0) '(1.0 0.0 0.0)))
+              (list 'cross (list '(0.0 0.04 0.0) '(0.0 -1.0 0.0))))
+            0.05))
+  (setq pts (if (= (length p) 1) (car (car p)) nil))
+  (if (equal pts (list '(0.0 -1.0 0.0) '(0.0 0.0 0.0) '(1.0 0.0 0.0)) 1e-6)
+    T
+    (progn (setq ok nil) (princ "\ntb-low-demo near-end-cross failed")))
+  ;; A merely-near endpoint is not proof of an existing source link.
+  (setq p (tb-low-paths
+            (list
+              (list 'road (list '(0.0 0.0 0.0) '(1.0 0.0 0.0)))
+              (list 'near (list '(0.04 0.04 0.0) '(0.04 1.0 0.0))))
+            0.05))
+  (setq pts (if (= (length p) 1) (car (car p)) nil))
+  (if (equal pts (list '(0.04 0.0 0.0) '(1.0 0.0 0.0)) 1e-6)
+    T
+    (progn (setq ok nil) (princ "\ntb-low-demo near-end-contact failed")))
   ;; Disjoint sources stay separate paths; no vertex bridges the gap.
   (setq p (tb-low-paths
             (list
