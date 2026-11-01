@@ -219,10 +219,14 @@ def check_role_veto_removed():
     bucket = form_text(trace, "cp-dap-trace-bucket-job")
     for token in ('"Taluy"', "gui-lay-get", "cp-dap-trace-fill-side", "taluy"):
         assert token not in bucket, f"bucket job still depends on {token}"
-    assert "(cp-dap-trace-walk (car dir) (cadr dir) edges)" in bucket
-    assert "(cp-dap-trace-area (car walk))" in bucket
-    assert "(setq picked walk)" in bucket
-    assert "(list (list (car edge) (cadr edge)) (list (cadr edge) (car edge)))" in bucket
+    assert "(cp-dap-trace-pick comp first edges)" in bucket
+    pick = form_text(trace, "cp-dap-trace-pick")
+    assert re.search(r"\(cp-dap-trace-anchor\s+[A-Za-z0-9_-]+\s+first\s+comp\)", pick), \
+        "selector must keep the canonical first-layer anchor rule"
+    assert "(cp-dap-trace-walk (car dir) (cadr dir) edges)" in pick
+    assert "(cp-dap-trace-area (car walk))" in pick
+    assert "(setq picked walk)" in pick
+    assert "(list (list (car edge) (cadr edge)) (list (cadr edge) (car edge)))" in pick
     assert has_def(trace, "cp-dap-trace-jobs")
     boundary = load(BOUNDARY)
     for name in ("cp-dap-trace-jobs", "cp-dap-trace-taken", "cp-dap-trace-make"):

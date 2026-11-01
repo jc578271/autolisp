@@ -116,7 +116,24 @@
           (setq edges (car got))
           (setq *CP-DAP-WHY* (strcat "nguon-khong-ho-tro " (cp-dap-tag rec)))))))
   (if (null *CP-DAP-WHY*) (cp-dap-trace-node edges)))
-(defun cp-dap-trace-bucket-job (bucket lays rows / cen marker recs first reg row z ed edges comp hit edge dir walk picked job jobs)
+;; Try real first-layer anchors in canonical order; a failed tail is not a ring.
+;; Keep the full graph and stop at the first clockwise ring in this component.
+(defun cp-dap-trace-pick (comp first edges / remain hit edge dir walk picked)
+  (setq remain comp)
+  (while (and remain (null picked))
+    (setq hit (cp-dap-trace-anchor remain first comp)
+          edge (nth (car hit) remain))
+    (foreach dir (list (list (car edge) (cadr edge)) (list (cadr edge) (car edge)))
+      (if (null picked)
+        (progn
+          (setq walk (cp-dap-trace-walk (car dir) (cadr dir) edges))
+          ;; Retried anchors must source-close, not cut a tail with a new chord.
+          (if (and (car walk) (< (cp-dap-trace-area (car walk)) 0.0)
+                   (or (equal remain comp) (null (nth 3 walk))))
+            (setq picked walk)))))
+    (if (null picked) (setq remain (vl-remove edge remain))))
+  (if picked (list (cadr hit) picked)))
+(defun cp-dap-trace-bucket-job (bucket lays rows / cen marker recs first reg row z ed edges comp picked walk job jobs)
   (setq cen (car bucket) first (car lays) recs (cddr bucket) reg nil)
   (foreach row rows
     (if (equal (car row) cen 1e-6) (setq reg (cadr row))))
@@ -135,21 +152,14 @@
   (if (and (null *CP-DAP-WHY*) edges)
     (progn
       (foreach comp (cp-dap-trace-anchor-components edges first)
-        (setq hit (cp-dap-trace-anchor comp first comp)
-              edge (nth (car hit) comp) picked nil)
-        ;; Only the two directions of this canonical anchor are considered.
-        ;; The first successful clockwise walk wins; canonical a->b tries first.
-        (foreach dir (list (list (car edge) (cadr edge)) (list (cadr edge) (car edge)))
-          (if (null picked)
-            (progn
-              (setq walk (cp-dap-trace-walk (car dir) (cadr dir) edges))
-              (if (and (car walk) (< (cp-dap-trace-area (car walk)) 0.0))
-                (setq picked walk)))))
+        (setq picked (cp-dap-trace-pick comp first edges))
         (if picked
           (progn
-            ;; used contains real atoms only; optional field 6 labels GENERATED closure.
-            (setq job (list "566_LOPDAP" (car picked) (cadr hit) cen (cadr picked) z
-                            (nth 3 picked)))
+            ;; picked is (anchor walk); used contains real atoms only and
+            ;; optional field 6 labels GENERATED closure.
+            (setq walk (cadr picked)
+                  job (list "566_LOPDAP" (car walk) (car picked) cen
+                            (cadr walk) z (nth 3 walk)))
             (if (not (vl-some '(lambda (old) (cp-dap-trace-same-ring (cadr old) (cadr job))) jobs))
               (setq jobs (append jobs (list job)))))))
       (if (and (null *CP-DAP-WHY*) (null jobs))
