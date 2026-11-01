@@ -76,7 +76,7 @@ chỉ bảo đảm phạm vi lệnh được ObjectARX công bố, không phải
 | 40 | `functions/dap-audit.lsp` | 5 | Module tương thích rỗng giữ đường dẫn manifest cũ |
 | 41 | `functions/boundary-records.lsp` | 271 | Bản ghi biên, CPDG/K98 và helper seed/pocket |
 | 42 | `functions/dap-topology.lsp` | 122 | Duyệt greedy CCW từ tia ngược, neo layer đầu và đóng điểm mút có nhãn |
-| 43 | `functions/dap-trace.lsp` | 266 | Noding nguồn, job/neo, tạo/readback DAP và chẩn đoán cạnh bổ sung |
+| 43 | `functions/dap-trace.lsp` | 273 | Noding nguồn, job/neo, tạo/readback DAP và chẩn đoán cạnh bổ sung |
 | 44 | `actions/boundary.lsp` | 492 | `cp-bo-run`, UNDO và ba wrapper CPDG/K98/DAP |
 | 45 | `functions/csv-parse.lsp` | 392 | Đọc/chuẩn hóa CSV |
 | 46 | `functions/csv-export.lsp` | 412 | Xuất CSV, CPDGX riêng, `gui-snap-once` cuối |
@@ -104,13 +104,15 @@ ngay khi về đỉnh đầu. Không peel/backtrack, gom mặt/union hoặc tri�
 đổi nhánh. Nét rời bên trong không tự phủ quyết đường đi bằng suy diễn lỗ/miền.
 
 Mỗi thành phần layer đầu thử cạnh canonical nhỏ nhất theo X rồi Y trước, xét hai
-hướng xuất phát. Nếu cả hai thất bại, thử cạnh nguồn kế tiếp theo cùng thứ tự trên
-đồ thị đầy đủ, không bỏ cạnh khỏi đồ thị duyệt. Chỉ giữ một vòng clockwise hợp lệ
-đầu tiên mỗi thành phần, không đảo đỉnh sau khi đi. Nếu cả hai hướng hợp lệ,
-hướng canonical nhỏ → lớn thắng, không chọn theo diện tích. Không phân loại
-đào/đắp, không từ chối theo role `Taluy` và không ép đổi nhánh hoặc thêm role bắt buộc.
+hướng xuất phát rồi thử cạnh nguồn kế tiếp theo cùng thứ tự trên đồ thị đầy đủ,
+không bỏ cạnh khỏi đồ thị duyệt. Chỉ giữ một vòng clockwise khép bằng nguồn đầu
+tiên mỗi thành phần, không đảo đỉnh sau khi đi. Trong cùng neo, hướng canonical
+nhỏ → lớn thử trước; không chọn theo diện tích. Không phân loại đào/đắp, không
+từ chối theo role `Taluy` và không ép đổi nhánh hoặc thêm role bắt buộc.
 Các neo thử lại chỉ nhận vòng khép bằng nguồn, không thêm đoạn đóng để cắt tắt
-đoạn dẫn; ngoại lệ đóng điểm mút ở neo canonical ban đầu vẫn giữ nguyên.
+đoạn dẫn. Đóng điểm mút ở neo canonical ban đầu chỉ là phương án cuối: vòng khép
+bằng nguồn trong cùng thành phần được chọn trước; chỉ khi không còn vòng nguồn
+nào mới dùng ứng viên canonical đó.
 
 **Chỉ DAP live** được phép thêm đúng **một đoạn thẳng cuối–đầu khi tới điểm mút
 thật (bậc 1)**. Không hàn/snap khe trung gian, kéo dài hay sửa nguồn; không đóng
