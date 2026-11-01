@@ -4,10 +4,10 @@ current_phase: 1
 current_phase_name: Sửa lỗi nối nét thấp theo chuỗi nguồn
 status: planning
 stopped_at: context exhaustion at 75% (2026-10-31)
-last_updated: "2026-10-31T15:18:53.734Z"
-last_activity: 2026-10-31
-last_activity_desc: Completed quick 261031-tf1 — short source vertices preserved; native regression PASS; drawing UAT pending
-state_head: 57739a5c4c7031a30724ff2c84c3795852e763cc
+last_updated: "2026-11-01T08:58:49.449Z"
+last_activity: 2026-11-01
+last_activity_desc: Completed quick 261101-lf2 — removed Taluy/Đáy đắp and exclusive logic; offline PASS; AutoCAD UAT pending
+state_head: a05baef97d0470ebeef981671b8e11cc48edca8c
 progress:
   total_phases: 1
   completed_phases: 0
@@ -29,8 +29,8 @@ See: .planning/PROJECT.md (updated 2026-10-31)
 
 Phase: 1 of 1 (Sửa lỗi nối nét thấp theo chuỗi nguồn)
 Plan: 0 of TBD in current phase
-Status: Quick 261031-tf1 complete — native regressions pass; full drawing UAT and one-U Undo pending
-Last activity: 2026-10-31 — Completed quick task 261031-tf1: sửa mất đỉnh nguồn ngắn trong nối nét thấp; source commit 57739a5
+Status: Quick 261101-lf2 complete — drawing inputs and exclusive logic removed; offline checks pass; AutoCAD UAT pending
+Last activity: 2026-11-01 — Completed quick task 261101-lf2: bỏ Taluy và Đáy đắp cùng logic riêng; source commit a05baef
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -79,6 +79,7 @@ None yet.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 261031-tf1 | Sửa nối nét thấp giữ đỉnh nguồn ngắn; native regression PASS, chờ UAT và Undo | 2026-10-31 | 57739a5 | [261031-tf1-fix-h566-low-line-traversal-that-skips-t](./quick/261031-tf1-fix-h566-low-line-traversal-that-skips-t/) |
+| 261101-lf2 | Bỏ Taluy và Đáy đắp khỏi Vẽ hình cùng logic riêng; offline PASS, chờ AutoCAD UAT | 2026-11-01 | a05baef | [261101-lf2-remove-taluy-and-day-dap-inputs-from-ve-](./quick/261101-lf2-remove-taluy-and-day-dap-inputs-from-ve-/) |
 
 ## Deferred Items
 
