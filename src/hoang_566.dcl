@@ -192,40 +192,6 @@ kcs_gui : dialog {
   }
   : row {
     : text {
-      label = "Taluy";
-      width = 16;
-    }
-    : list_box {
-      key = "f_taluy";
-      width = 8;
-      height = 2;
-      fixed_width = true;
-      fixed_height = true;
-      multiple_select = true;
-    }
-    : text {
-      label = "layer";
-    }
-  }
-  : row {
-    : text {
-      label = "Đáy đắp";
-      width = 16;
-    }
-    : list_box {
-      key = "f_daydap";
-      width = 8;
-      height = 2;
-      fixed_width = true;
-      fixed_height = true;
-      multiple_select = true;
-    }
-    : text {
-      label = "layer";
-    }
-  }
-  : row {
-    : text {
       label = "Bo K95";
       width = 16;
     }

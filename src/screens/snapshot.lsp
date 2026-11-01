@@ -102,9 +102,9 @@
             ( (member key (gui-common-keys))
               (if (and (not (null val)) (not (gui-snap-lay val)))
                 (setq ok nil)) )
-            ;; Retired role surfaces: reject a malformed legacy value, but a
-            ;; well-formed one is accepted and then discarded on load.
-            ( (member key (list "Lề GC" "Mặt đường"))
+            ;; Retired role surfaces and drawing inputs: reject a malformed
+            ;; legacy value, but a well-formed one is accepted and discarded.
+            ( (member key (list "Lề GC" "Mặt đường" "Taluy" "Đáy đắp"))
               (if (and (not (null val)) (not (gui-snap-lay val)))
                 (setq ok nil)) )
             ( (member key (list "giuak98" "bienk98" "danhcap" "cpdg"))

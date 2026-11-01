@@ -4,8 +4,6 @@
   (gui-tabs)
   (action_tile "f_noinet" "(gui-request \"pld\" \"Nối nét thấp\" \"layers\")")
   (action_tile "f_k98" "(gui-request \"pld\" \"K98\" \"layers\")")
-  (action_tile "f_taluy" "(gui-request \"pld\" \"Taluy\" \"layers\")")
-  (action_tile "f_daydap" "(gui-request \"pld\" \"Đáy đắp\" \"layers\")")
   (action_tile "f_bok95" "(gui-request \"pld\" \"Bo K95\" \"layers\")")
   (action_tile "op_bienk98" "(gui-request \"pld\" \"bienk98\" \"op\")")
   (action_tile "op_morongbienk98" "(gui-request \"pld\" \"morongbienk98\" \"op\")")
@@ -19,8 +17,6 @@
 (defun gui-fill ()
   (gui-lay-count-fill "f_noinet" (tb-noi-lab))
   (gui-lay-count-fill "f_k98" "K98")
-  (gui-lay-count-fill "f_taluy" "Taluy")
-  (gui-lay-count-fill "f_daydap" "Đáy đắp")
   (gui-lay-count-fill "f_bok95" "Bo K95")
 )
 

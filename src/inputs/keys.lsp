@@ -1,7 +1,7 @@
 ﻿
 
 (defun gui-common-keys ()
-  (list "Đường tự nhiên" (tb-noi-lab) "K98" "Taluy" "Đáy đắp" "Bo K95" "Dóng TK" "Lý trình" "Text TK")
+  (list "Đường tự nhiên" (tb-noi-lab) "K98" "Bo K95" "Dóng TK" "Lý trình" "Text TK")
 )
 
 ;; Text TK is the independently picked label beside the centreline guide. It is
@@ -11,7 +11,7 @@
 )
 
 (defun gui-multi-keys ()
-  (list (tb-noi-lab) "K98" "Taluy" "Đáy đắp" "Bo K95")
+  (list (tb-noi-lab) "K98" "Bo K95")
 )
 
 ;; gui-seed folds the two old row names onto the canonical keys and drops unsafe
@@ -43,12 +43,23 @@
       )
     )
   )
-  ;; The two retired role surfaces never come back into a live session.
-  (foreach old (list "Lề GC" "Mặt đường")
-    (if (assoc old *GUI-LAY*)
-      (setq *GUI-LAY* (vl-remove (assoc old *GUI-LAY*) *GUI-LAY*))
+  ;; The two retired role surfaces and the two retired drawing inputs never come
+  ;; back into a live session. Every duplicate association is dropped.
+  (foreach old (list "Lề GC" "Mặt đường" "Taluy" "Đáy đắp")
+    (setq keep nil)
+    (foreach pair *GUI-LAY*
+      (if (not (equal (car pair) old)) (setq keep (cons pair keep)))
+    )
+    (setq *GUI-LAY* (reverse keep))
+  )
+  (setq keep nil)
+  (foreach pair *GUI-ROWS*
+    (if (not (and (listp pair)
+                  (member (car pair) (list "Taluy" "Đáy đắp"))))
+      (setq keep (cons pair keep))
     )
   )
+  (setq *GUI-ROWS* (reverse keep))
 )
 
 (defun gui-row-put (lab en / old)
