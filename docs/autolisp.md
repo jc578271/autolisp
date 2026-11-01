@@ -1,6 +1,6 @@
 # Lỗi AutoLISP đã gặp
 
-- **`cp-dap-pt` thiếu nguồn:** thêm Taluy và đúng đáy bắt buộc trước `bc-union out`; gom peer một lượt trong hộp cố định, không mở rộng qua khung in.
+- **Bỏ role Taluy/Đáy đắp:** Bo K95 chỉ dựa vào layer nguồn theo thứ tự; hướng clockwise hợp lệ đầu tiên thắng, không phân loại đào/đắp.
 - **Lẫn phạm vi:** không lấy nguồn ngoài vùng chọn, sai layer, trạm, ownership hoặc space.
 - **Rẽ sai nhánh:** quét CCW từ tia ngược 180°; không ưu tiên sang phải hoặc thử nhánh khác để ép kết quả.
 - **Nối nét thấp bị kẹt:** nhận cạnh ngược bằng identity nút; cho quay lại đúng cạnh ở nhánh cụt; chỉ coi lặp cạnh cùng hướng là chu trình.

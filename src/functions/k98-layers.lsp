@@ -390,8 +390,3 @@
   )
   (if *CP-K98-WHY* nil (reverse jobs))
 )
-
-;; cp-dap-items keeps one scanned curve on a listed source layer when real
-;; straight edges can be read. There is no U or role gate: the fill layer is any
-;; open straight source on the list, not one of the two K98 role objects. A
-;; bottom list may also be closed; kg-segs then keeps its closing edge.

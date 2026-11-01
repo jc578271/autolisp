@@ -120,17 +120,3 @@
       (setq remain (reverse next) comp (cons edge comp)))
     (setq out (cons (reverse comp) out)))
   (reverse out))
-(defun cp-dap-trace-taluy-p (edge lays)
-  (vl-some '(lambda (src) (bc-lay-has (cadr src) lays)) (caddr edge)))
-(defun cp-dap-trace-fill-side (path lays / ring i edge a b below above has)
-  ;; CW material is on the right: east on Taluy = below/fill, west = above/cut.
-  ;; Only real traversed edges participate; supplemental closure has no source role.
-  (setq ring (car path) i 0)
-  (foreach edge (cadr path)
-    (if (cp-dap-trace-taluy-p edge lays)
-      (progn
-        (setq has T a (nth i ring) b (nth (if (= i (1- (length ring))) 0 (1+ i)) ring))
-        (cond ((> (car b) (car a)) (setq below T))
-              ((< (car b) (car a)) (setq above T)))))
-    (setq i (1+ i)))
-  (list below above has))

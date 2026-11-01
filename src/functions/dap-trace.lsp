@@ -116,7 +116,7 @@
           (setq edges (car got))
           (setq *CP-DAP-WHY* (strcat "nguon-khong-ho-tro " (cp-dap-tag rec)))))))
   (if (null *CP-DAP-WHY*) (cp-dap-trace-node edges)))
-(defun cp-dap-trace-bucket-job (bucket lays rows / cen marker recs first reg row z ed edges comp hit edge dir walk side picked taluy job jobs)
+(defun cp-dap-trace-bucket-job (bucket lays rows / cen marker recs first reg row z ed edges comp hit edge dir walk picked job jobs)
   (setq cen (car bucket) first (car lays) recs (cddr bucket) reg nil)
   (foreach row rows
     (if (equal (car row) cen 1e-6) (setq reg (cadr row))))
@@ -134,22 +134,17 @@
   (if (and (null *CP-DAP-WHY*) (null edges)) (setq *CP-DAP-WHY* "khong-co-canh-nguon"))
   (if (and (null *CP-DAP-WHY*) edges)
     (progn
-      (setq taluy (tb-lay-list (gui-lay-get "Taluy")))
       (foreach comp (cp-dap-trace-anchor-components edges first)
         (setq hit (cp-dap-trace-anchor comp first comp)
               edge (nth (car hit) comp) picked nil)
         ;; Only the two directions of this canonical anchor are considered.
-        ;; CW + applicable Taluy side decide; if both qualify, canonical a->b wins.
+        ;; The first successful clockwise walk wins; canonical a->b tries first.
         (foreach dir (list (list (car edge) (cadr edge)) (list (cadr edge) (car edge)))
           (if (null picked)
             (progn
               (setq walk (cp-dap-trace-walk (car dir) (cadr dir) edges))
               (if (and (car walk) (< (cp-dap-trace-area (car walk)) 0.0))
-                (progn
-                  (setq side (cp-dap-trace-fill-side walk taluy))
-                  (if (or (not (caddr side)) (and (car side) (not (cadr side))))
-                    (setq picked walk)
-                    (setq *CP-DAP-WHY* "taluy-khong-xac-dinh-phia-dap")))))))
+                (setq picked walk)))))
         (if picked
           (progn
             ;; used contains real atoms only; optional field 6 labels GENERATED closure.

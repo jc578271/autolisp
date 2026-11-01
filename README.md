@@ -1,8 +1,10 @@
 # AutoLISP KCS Tool
 
 `hoang_566.lsp` vẫn là điểm APPLOAD duy nhất, nạp **46 module** theo manifest
-`*H566-MODULES*`. `hoang_566.dcl` phải nằm cạnh file entry; trang PLD có thêm
-ô layer `Bo K95` cho đường bao DAP, dùng lại hộp chọn layer đã có.
+`*H566-MODULES*`. `hoang_566.dcl` phải nằm cạnh file entry. Trang PLD giữ đúng
+ba đầu vào layer: `Nối nét thấp`, `K98` và `Bo K95` (đường bao DAP), dùng lại
+hộp chọn layer đã có. Hai khóa `Taluy`/`Đáy đắp` trong snapshot cũ chỉ còn là
+dữ liệu cài đặt lịch sử: giá trị hợp lệ thì bỏ, không khôi phục và không ghi lại.
 Không còn thư mục `commands/` hay bản sao toàn bộ chương trình.
 
 ## Hợp đồng lệnh: chỉ H566
@@ -68,13 +70,13 @@ chỉ bảo đảm phạm vi lệnh được ObjectARX công bố, không phải
 | 34 | `functions/station-roles.lsp` | 251 | Vai trò mặt cắt/lý trình |
 | 35 | `functions/k98-class.lsp` | 167 | Phân loại K98 |
 | 36 | `functions/station-resolve.lsp` | 360 | Ghép lý trình và dóng TK |
-| 37 | `functions/k98-layers.lsp` | 397 | Layer và nguồn K98 |
+| 37 | `functions/k98-layers.lsp` | 392 | Layer và nguồn K98 |
 | 38 | `actions/dongtk.lsp` | 115 | Thao tác vẽ dóng TK riêng |
 | 39 | `functions/dap-jobs.lsp` | 397 | Nguồn/job DAP lịch sử, `cp-dap-pt` |
 | 40 | `functions/dap-audit.lsp` | 331 | Audit nguồn DAP |
 | 41 | `functions/boundary-records.lsp` | 400 | Bản ghi/kiểm tra kết quả biên |
-| 42 | `functions/dap-topology.lsp` | 136 | Duyệt greedy CCW từ tia ngược, neo/Taluy và đóng điểm mút có nhãn |
-| 43 | `functions/dap-trace.lsp` | 261 | Noding nguồn, job/neo, tạo/readback DAP và chẩn đoán cạnh bổ sung |
+| 42 | `functions/dap-topology.lsp` | 122 | Duyệt greedy CCW từ tia ngược, neo layer đầu và đóng điểm mút có nhãn |
+| 43 | `functions/dap-trace.lsp` | 256 | Noding nguồn, job/neo, tạo/readback DAP và chẩn đoán cạnh bổ sung |
 | 44 | `actions/boundary.lsp` | 552 | `cp-bo-run`, UNDO và ba wrapper CPDG/K98/DAP |
 | 45 | `functions/csv-parse.lsp` | 392 | Đọc/chuẩn hóa CSV |
 | 46 | `functions/csv-export.lsp` | 412 | Xuất CSV, CPDGX riêng, `gui-snap-once` cuối |
@@ -103,11 +105,10 @@ ngay khi về đỉnh đầu. Không peel/backtrack, gom mặt/union hoặc tri�
 đổi nhánh. Nét rời bên trong không tự phủ quyết đường đi bằng suy diễn lỗ/miền.
 
 Mỗi thành phần layer đầu lấy cạnh canonical nhỏ nhất theo X rồi Y; chỉ xét hai
-hướng xuất phát, giữ đường thực sự clockwise, không đảo đỉnh sau khi đi. Nếu cả
-hai hợp lệ, hướng canonical nhỏ → lớn thắng, không chọn theo diện tích. Role
-`Taluy` có sẵn chỉ phân loại trên đường đã đi: CW tăng X = phía dưới/đắp, giảm X
-= phía trên/đào; bỏ đào, từ chối bằng chứng đối nghịch/chỉ đứng. Không ép đổi
-nhánh, không hardcode trái/phải hoặc thêm role bắt buộc.
+hướng xuất phát, giữ đường thực sự clockwise, không đảo đỉnh sau khi đi. Hướng
+clockwise hợp lệ đầu tiên thắng; nếu cả hai hợp lệ, hướng canonical nhỏ → lớn
+thắng, không chọn theo diện tích. Không phân loại đào/đắp, không từ chối theo
+role `Taluy` và không ép đổi nhánh hoặc thêm role bắt buộc.
 
 **Chỉ DAP live** được phép thêm đúng **một đoạn thẳng cuối–đầu khi tới điểm mút
 thật (bậc 1)**. Không hàn/snap khe trung gian, kéo dài hay sửa nguồn; không đóng
