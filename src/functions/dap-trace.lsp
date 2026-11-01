@@ -118,7 +118,10 @@
   (if (null *CP-DAP-WHY*) (cp-dap-trace-node edges)))
 ;; Try real first-layer anchors in canonical order; a failed tail is not a ring.
 ;; Keep the full graph and stop at the first clockwise ring in this component.
-(defun cp-dap-trace-pick (comp first edges / remain hit edge dir walk picked)
+;; A generated endpoint closure at the canonical anchor is only the last resort:
+;; keep it aside and let a later source-closed clockwise ring in the same
+;; component win first. Retried anchors still may not cut a tail with a chord.
+(defun cp-dap-trace-pick (comp first edges / remain hit edge dir walk picked saved savehit)
   (setq remain comp)
   (while (and remain (null picked))
     (setq hit (cp-dap-trace-anchor remain first comp)
@@ -127,12 +130,16 @@
       (if (null picked)
         (progn
           (setq walk (cp-dap-trace-walk (car dir) (cadr dir) edges))
-          ;; Retried anchors must source-close, not cut a tail with a new chord.
-          (if (and (car walk) (< (cp-dap-trace-area (car walk)) 0.0)
-                   (or (equal remain comp) (null (nth 3 walk))))
-            (setq picked walk)))))
+          (if (and (car walk) (< (cp-dap-trace-area (car walk)) 0.0))
+            (if (nth 3 walk)
+              ;; Generated closure is eligible only from the first canonical
+              ;; anchor, and the first saved candidate is never overwritten.
+              (if (and (equal remain comp) (null saved))
+                (setq saved walk savehit hit))
+              (setq picked walk))))))
     (if (null picked) (setq remain (vl-remove edge remain))))
-  (if picked (list (cadr hit) picked)))
+  (if picked (list (cadr hit) picked)
+    (if saved (list (cadr savehit) saved))))
 (defun cp-dap-trace-bucket-job (bucket lays rows / cen marker recs first reg row z ed edges comp picked walk job jobs)
   (setq cen (car bucket) first (car lays) recs (cddr bucket) reg nil)
   (foreach row rows

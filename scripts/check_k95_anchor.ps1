@@ -28,10 +28,11 @@ $loads = foreach ($rel in @("src/utils/entities.lsp", "src/functions/bocat-recor
   $p = (Resolve-Path -LiteralPath (Join-Path $root $rel)).Path.Replace("\", "/")
   "(load " + $q + $p + $q + ")"
 }
-$locals = "/ A B C D E F G H I J P Q R L M N W X Y Z *CP-DAP-WHY* e1 e2 e3 e4 e5 comps comp ed leftp lr rr lr2 rr2 cr er fr usedok ncomp left-ok right-ok canonical-ok endpoint-ok flat-ok rev-ok used"
+$locals = "/ A B C D E F G H I J P Q R U V L M N W X Y Z *CP-DAP-WHY* e1 e2 e3 e4 e5 comps comp ed leftp lr rr lr2 rr2 cr er fr usedok ncomp left-ok right-ok canonical-ok endpoint-ok flat-ok rev-ok used"
 $body = @'
 (setq A (list 0.0 1.0) B (list 1.0 0.0) C (list 2.0 0.0) D (list 2.0 2.0)
       E (list 4.0 2.0) F (list 4.0 0.0)
+      U (list -1.0 2.0) V (list -1.0 3.0)
       G (list 10.0 0.0) H (list 10.0 2.0) I (list 12.0 2.0) J (list 12.0 0.0)
       P (list 30.0 0.0) Q (list 31.0 0.0) R (list 32.0 0.0)
       L (list 40.0 0.0) M (list 40.0 4.0) N (list 46.0 4.0)
@@ -47,6 +48,8 @@ $body = @'
 (setq e1 (cp-dap-trace-add-edge D E nil "L2" 'left-other e1))
 (setq e1 (cp-dap-trace-add-edge E F nil "L2" 'left-other e1))
 (setq e1 (cp-dap-trace-add-edge F C nil "L2" 'left-other e1))
+(setq e1 (cp-dap-trace-add-edge A U nil "L2" 'left-other e1))
+(setq e1 (cp-dap-trace-add-edge U V nil "L2" 'left-other e1))
 (setq e1 (cp-dap-trace-add-edge G H nil "L1" 'right-ring e1))
 (setq e1 (cp-dap-trace-add-edge H I nil "L2" 'right-other e1))
 (setq e1 (cp-dap-trace-add-edge I J nil "L2" 'right-other e1))
@@ -81,6 +84,8 @@ $body = @'
 (setq e5 (cp-dap-trace-add-edge C F nil "L2" 'left-other e5))
 (setq e5 (cp-dap-trace-add-edge F E nil "L2" 'left-other e5))
 (setq e5 (cp-dap-trace-add-edge E D nil "L2" 'left-other e5))
+(setq e5 (cp-dap-trace-add-edge V U nil "L2" 'left-other e5))
+(setq e5 (cp-dap-trace-add-edge U A nil "L2" 'left-other e5))
 (setq e5 (cp-dap-trace-add-edge D C nil "L1" 'left-ring e5))
 (setq e5 (cp-dap-trace-add-edge C B nil "L1" 'left-tail e5))
 (setq e5 (cp-dap-trace-add-edge B A nil "L1" 'left-tail e5))
