@@ -50,12 +50,12 @@ chỉ bảo đảm phạm vi lệnh được ObjectARX công bố, không phải
 | 14 | `functions/registration-box.lsp` | 377 | Hộp và chỉ mục đăng ký |
 | 15 | `functions/registration-one.lsp` | 149 | Giữ nguyên `cp-reg-one` |
 | 16 | `actions/giuak98.lsp` | 257 | Thao tác đăng ký lý trình riêng |
-| 17 | `inputs/keys.lsp` | 109 | Khóa/cấu hình đầu vào |
+| 17 | `inputs/keys.lsp` | 120 | Khóa/cấu hình đầu vào |
 | 18 | `inputs/layers.lsp` | 162 | Chọn/map layer |
 | 19 | `inputs/region.lsp` | 91 | Chụp vùng làm việc |
 | 20 | `screens/main.lsp` | 194 | Vòng `c:H566`, yêu cầu và định tuyến thao tác GUI |
 | 21 | `screens/station.lsp` | 189 | Màn hình lý trình |
-| 22 | `screens/pld.lsp` | 76 | Màn hình vẽ hình, Bo K95 |
+| 22 | `screens/pld.lsp` | 74 | Màn hình vẽ hình, ba đầu vào layer |
 | 23 | `screens/kl.lsp` | 156 | Màn hình khối lượng |
 | 24 | `screens/layers.lsp` | 137 | Màn hình layer |
 | 25 | `screens/conflict.lsp` | 110 | Hộp thoại xung đột |
@@ -72,26 +72,25 @@ chỉ bảo đảm phạm vi lệnh được ObjectARX công bố, không phải
 | 36 | `functions/station-resolve.lsp` | 360 | Ghép lý trình và dóng TK |
 | 37 | `functions/k98-layers.lsp` | 392 | Layer và nguồn K98 |
 | 38 | `actions/dongtk.lsp` | 115 | Thao tác vẽ dóng TK riêng |
-| 39 | `functions/dap-jobs.lsp` | 397 | Nguồn/job DAP lịch sử, `cp-dap-pt` |
-| 40 | `functions/dap-audit.lsp` | 331 | Audit nguồn DAP |
-| 41 | `functions/boundary-records.lsp` | 400 | Bản ghi/kiểm tra kết quả biên |
+| 39 | `functions/dap-jobs.lsp` | 118 | Helper DAP dùng chung: sở hữu, tia, pocket, đọc đỉnh |
+| 40 | `functions/dap-audit.lsp` | 5 | Module tương thích rỗng giữ đường dẫn manifest cũ |
+| 41 | `functions/boundary-records.lsp` | 271 | Bản ghi biên, CPDG/K98 và helper seed/pocket |
 | 42 | `functions/dap-topology.lsp` | 122 | Duyệt greedy CCW từ tia ngược, neo layer đầu và đóng điểm mút có nhãn |
 | 43 | `functions/dap-trace.lsp` | 256 | Noding nguồn, job/neo, tạo/readback DAP và chẩn đoán cạnh bổ sung |
-| 44 | `actions/boundary.lsp` | 552 | `cp-bo-run`, UNDO và ba wrapper CPDG/K98/DAP |
+| 44 | `actions/boundary.lsp` | 492 | `cp-bo-run`, UNDO và ba wrapper CPDG/K98/DAP |
 | 45 | `functions/csv-parse.lsp` | 392 | Đọc/chuẩn hóa CSV |
 | 46 | `functions/csv-export.lsp` | 412 | Xuất CSV, CPDGX riêng, `gui-snap-once` cuối |
 
 Mốc 200–400 dòng là mục tiêu mềm, không cắt nhỏ hàm stateful để vừa mốc.
 Có đúng ba ngoại lệ đo được: `trim-repair.lsp` **407** dòng giữ nhóm
-weld/layer/demo và trivia; `actions/boundary.lsp` **552** dòng giữ nguyên
-`cp-bo-run` dài **513** dòng cùng helper/wrapper/trivia; `csv-export.lsp`
-**412** dòng giữ exporter, thao tác riêng và snapshot cuối. Các module khác
-nằm trong **76–400** dòng. Kiểm tra layout từ chối vượt 400 ở file ngoài ba
-ngoại lệ này.
+weld/layer/demo và trivia; `actions/boundary.lsp` **492** dòng giữ nguyên
+`cp-bo-run` cùng helper/wrapper/trivia; `csv-export.lsp` **412** dòng giữ
+exporter, thao tác riêng và snapshot cuối. Các module khác nằm trong
+**5–400** dòng. Kiểm tra layout từ chối vượt 400 ở file ngoài ba ngoại lệ này.
 
-Kiểm tra bố cục hiện tại khóa đúng manifest **46 module**, startup dependencies
-(bao gồm lời gọi bắc cầu/đích quote), preflight loader, encoding và giới hạn thước; hiện có **525 defun** và **14 startup form**. Các ca âm kiểm tra module
-thiếu/trùng/không khai báo, cú pháp, encoding, thứ tự và vượt giới hạn.
+Bộ kiểm tra bố cục lịch sử (không có trong checkout này) từng khóa manifest
+**46 module**, startup dependencies, preflight loader, encoding và giới hạn
+thước. Cây hiện có **528 defun** và **14 startup form**.
 
 ## DAP trực tiếp: Bo K95
 
@@ -202,6 +201,19 @@ thêm thư mục cài đặt (`C:/h566/` trong ví dụ) và các thư mục con
 vào vị trí tin cậy bằng giao diện AutoCAD; không tắt bảo vệ để chạy cho nhanh.
 
 ## Kiểm tra offline
+
+Kiểm tra còn chạy được trong checkout này dùng Python 3 chuẩn thư viện và chỉ
+đọc mã nguồn; đây là kiểm tra hợp đồng tĩnh, **không** chạy AutoLISP/AutoCAD:
+
+```bash
+python -I -X utf8 scripts/check_drawing_inputs.py
+python -I -X utf8 scripts/check_drawing_inputs.py --inputs-only
+python -I -X utf8 scripts/check_drawing_inputs.py --live-only
+```
+
+`PASS` chỉ xác nhận phần nguồn tĩnh; không thay thế nghiệm thu bản vẽ. Các lệnh
+`uv run ... scripts/check_*.py` bên dưới thuộc bộ kiểm tra lịch sử không có
+trong checkout này và không được chạy lại cho quick 261101-lf2.
 
 Kiểm tra bố cục, manifest, loader (với host được stub) và các trường hợp lỗi:
 
@@ -334,9 +346,9 @@ trên **bản sao dùng một lần**, trong **phiên AutoCAD mới chưa nạp 
 3. Cấu hình thứ tự layer trong `Bo K95`, chạy trên bản sao và xác nhận mỗi
    mặt cắt được neo trên layer đầu, vòng kín đi theo các cạnh nguồn theo chiều
    kim đồng hồ; sau đó UNDO và kiểm tra nguồn/kết quả cũ không đổi. Đây là nghiệm
-   thu thủ công của đường chạy live. `case_dap_source_extent` chỉ bảo vệ helper
-   lịch sử `cp-dap-pt`: ROAD trong fixture là nét phân tích, không chứng minh
-   nét đó có thật trong bản vẽ hay là nguồn ẩn của DAP live.
+   thu thủ công của đường chạy live. Fixture `case_dap_source_extent` thuộc bộ
+   kiểm tra lịch sử không có trong checkout và không còn là bằng chứng cho DAP
+   live sau khi helper nguồn-pair bị xóa.
 
 Chỉ người dùng xác nhận mới được kết luận native đạt; không tự duyệt host gate.
 Lượt thay đổi Bo K95 này chưa triển khai và chưa chạy AutoCAD, DWG, GUI, MCP,
