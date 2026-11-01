@@ -5,6 +5,7 @@
 - **Rẽ sai nhánh:** quét CCW từ tia ngược 180°; không ưu tiên sang phải hoặc thử nhánh khác để ép kết quả.
 - **Nối nét thấp bị kẹt:** nhận cạnh ngược bằng identity nút; cho quay lại đúng cạnh ở nhánh cụt; chỉ coi lặp cạnh cùng hướng là chu trình.
 - **DAP sai vòng:** đi clockwise thực, dừng khi về đỉnh đầu; không đảo đỉnh, union hoặc chọn miền theo diện tích.
+- **Bo K95 bỏ sót bên có đoạn dẫn:** neo nhỏ nhất có thể nằm ngoài vòng; nếu cả hai hướng thất bại, thử neo nguồn kế tiếp theo thứ tự canonical trên cùng đồ thị. Neo thử lại phải khép bằng nguồn, không thêm cạnh đóng cắt tắt đoạn dẫn; chỉ giữ vòng hợp lệ đầu tiên mỗi cụm.
 - **Tự nối hình thiếu:** không snap/nới dung sai. Chỉ DAP được đóng cuối–đầu tại mút bậc 1, ghi rõ cạnh bổ sung không phải nguồn; vẫn từ chối tự cắt/tự chạm/diện tích 0.
 - **K98 đồng hạng giả:** nét chia lớp bị đếm thành đáy riêng. Chỉ loại khi mọi đầu mút khớp XYZ với đỉnh một profile cùng layer/space và mọi đoạn được đáy thấp hơn che. Không gộp nguồn theo layer/side/gap; giữ từ chối đồng hạng thật.
 - **Mất nguồn/kết quả cũ:** chỉ tạo bản sao; chỉ dọn entity chứng minh được do lượt chạy hiện tại tạo.

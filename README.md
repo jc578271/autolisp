@@ -76,7 +76,7 @@ chỉ bảo đảm phạm vi lệnh được ObjectARX công bố, không phải
 | 40 | `functions/dap-audit.lsp` | 5 | Module tương thích rỗng giữ đường dẫn manifest cũ |
 | 41 | `functions/boundary-records.lsp` | 271 | Bản ghi biên, CPDG/K98 và helper seed/pocket |
 | 42 | `functions/dap-topology.lsp` | 122 | Duyệt greedy CCW từ tia ngược, neo layer đầu và đóng điểm mút có nhãn |
-| 43 | `functions/dap-trace.lsp` | 256 | Noding nguồn, job/neo, tạo/readback DAP và chẩn đoán cạnh bổ sung |
+| 43 | `functions/dap-trace.lsp` | 266 | Noding nguồn, job/neo, tạo/readback DAP và chẩn đoán cạnh bổ sung |
 | 44 | `actions/boundary.lsp` | 492 | `cp-bo-run`, UNDO và ba wrapper CPDG/K98/DAP |
 | 45 | `functions/csv-parse.lsp` | 392 | Đọc/chuẩn hóa CSV |
 | 46 | `functions/csv-export.lsp` | 412 | Xuất CSV, CPDGX riêng, `gui-snap-once` cuối |
@@ -103,11 +103,14 @@ hướng đang đi, quét CCW lấy tia nguồn đầu tiên (trừ cạnh vừa
 ngay khi về đỉnh đầu. Không peel/backtrack, gom mặt/union hoặc triệt divider để
 đổi nhánh. Nét rời bên trong không tự phủ quyết đường đi bằng suy diễn lỗ/miền.
 
-Mỗi thành phần layer đầu lấy cạnh canonical nhỏ nhất theo X rồi Y; chỉ xét hai
-hướng xuất phát, giữ đường thực sự clockwise, không đảo đỉnh sau khi đi. Hướng
-clockwise hợp lệ đầu tiên thắng; nếu cả hai hợp lệ, hướng canonical nhỏ → lớn
-thắng, không chọn theo diện tích. Không phân loại đào/đắp, không từ chối theo
-role `Taluy` và không ép đổi nhánh hoặc thêm role bắt buộc.
+Mỗi thành phần layer đầu thử cạnh canonical nhỏ nhất theo X rồi Y trước, xét hai
+hướng xuất phát. Nếu cả hai thất bại, thử cạnh nguồn kế tiếp theo cùng thứ tự trên
+đồ thị đầy đủ, không bỏ cạnh khỏi đồ thị duyệt. Chỉ giữ một vòng clockwise hợp lệ
+đầu tiên mỗi thành phần, không đảo đỉnh sau khi đi. Nếu cả hai hướng hợp lệ,
+hướng canonical nhỏ → lớn thắng, không chọn theo diện tích. Không phân loại
+đào/đắp, không từ chối theo role `Taluy` và không ép đổi nhánh hoặc thêm role bắt buộc.
+Các neo thử lại chỉ nhận vòng khép bằng nguồn, không thêm đoạn đóng để cắt tắt
+đoạn dẫn; ngoại lệ đóng điểm mút ở neo canonical ban đầu vẫn giữ nguyên.
 
 **Chỉ DAP live** được phép thêm đúng **một đoạn thẳng cuối–đầu khi tới điểm mút
 thật (bậc 1)**. Không hàn/snap khe trung gian, kéo dài hay sửa nguồn; không đóng
@@ -214,6 +217,17 @@ python -I -X utf8 scripts/check_drawing_inputs.py --live-only
 `PASS` chỉ xác nhận phần nguồn tĩnh; không thay thế nghiệm thu bản vẽ. Các lệnh
 `uv run ... scripts/check_*.py` bên dưới thuộc bộ kiểm tra lịch sử không có
 trong checkout này và không được chạy lại cho quick 261101-lf2.
+
+Kiểm tra native chọn neo Bo K95 (AutoCAD đang mở và rảnh; chỉ tính toán, không
+sửa/lưu bản vẽ):
+
+```powershell
+powershell.exe -NoProfile -NonInteractive -File scripts/check_k95_anchor.ps1
+```
+
+Ca này chạy AutoLISP thật, kiểm tra đoạn dẫn trước vòng, giữ nguyên vòng bên phải,
+đảo thứ tự nguồn và các ca từ chối. `PASS` không thay thế nghiệm thu H5 bằng GUI,
+chạy lại không trùng và hoàn tác một `U` trên bản sao bản vẽ.
 
 Kiểm tra bố cục, manifest, loader (với host được stub) và các trường hợp lỗi:
 
