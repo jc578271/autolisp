@@ -70,7 +70,9 @@
                 ((= code 1) (vla-get-TextString obj))
                 ((= code 5) (vla-get-Handle obj))
                 ((= code 6) (vla-get-Linetype obj))
-                ((= code 8) (vla-get-Layer obj))
+                ;; Native names preserve \U+ escapes on pre-2021 hosts;
+                ;; COM converts unsupported layer characters to '?'.
+                ((= code 8) (cdr (assoc 8 (entget en))))
                 ((= code 10) (cp-reg-com-val (vla-get-StartPoint obj)))
                 ((= code 11) (cp-reg-com-val (vla-get-EndPoint obj)))
                 ((= code 38)
