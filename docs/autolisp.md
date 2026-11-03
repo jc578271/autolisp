@@ -11,3 +11,4 @@
 - **Mất nguồn/kết quả cũ:** chỉ tạo bản sao; chỉ dọn entity chứng minh được do lượt chạy hiện tại tạo.
 - **Báo thành công sai:** đọc lại hình học, provenance, layer/màu/space trước khi nhận; không coi “có tạo polyline” là đủ hoặc tạo trùng khi chạy lại.
 - **Nhầm offline với nghiệm thu:** chạy hồi quy actual parsed AutoLISP; AutoCAD UAT phải do người dùng xác nhận, không tự duyệt hoặc suy rộng một ca sang mọi DWG.
+- **Tiếng Việt trên AutoCAD cũ:** đọc text/layer/linetype/XData bằng DXF native, dùng `\U+XXXX` cho chuỗi LSP; giữ COM hình học/Undo. Người dùng xác nhận PASS trên AutoCAD 2020.
