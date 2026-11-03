@@ -25,7 +25,7 @@
     )
   )
   (setq *GUI-LAY* (reverse keep))
-  (foreach old (list "V\U+1EBFt b\U+00F9n" "N\U+1ED1i" "\U+0110\U+00E1nh c\U+1EA5p" "N\U+1ED1i \U+0111\U+00E1nh c\U+1EA5p (n\U+00E9t b\U+1ECB c\U+1EAFt tr\U+01B0\U+1EDBc)"
+  (foreach old (list "N\U+1ED1i n\U+00E9t th\U+1EA5p" "V\U+1EBFt b\U+00F9n" "N\U+1ED1i" "\U+0110\U+00E1nh c\U+1EA5p" "N\U+1ED1i \U+0111\U+00E1nh c\U+1EA5p (n\U+00E9t b\U+1ECB c\U+1EAFt tr\U+01B0\U+1EDBc)"
                      "N\U+1ED1i \U+0111\U+00E1nh c\U+1EA5p (n\U+00E9t b\U+1ECB c\U+1EAFt - n\U+00E9t ch\U+00EDnh - c\U+00E1c n\U+00E9t n\U+1ED1i)")
     (if (assoc old *GUI-LAY*)
       (progn

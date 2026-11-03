@@ -2,7 +2,7 @@
 
 (defun gui-actions ()
   (gui-tabs)
-  (action_tile "f_noinet" "(gui-request \"pld\" \"N\U+1ED1i n\U+00E9t th\U+1EA5p\" \"layers\")")
+  (action_tile "f_noinet" "(gui-request \"pld\" (tb-noi-lab) \"layers\")")
   (action_tile "f_duonghoanthien" "(gui-request \"pld\" \"\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n\" \"layers\")")
   (action_tile "f_k98" "(gui-request \"pld\" \"K98\" \"layers\")")
   (action_tile "f_bok95" "(gui-request \"pld\" \"Bo K95\" \"layers\")")

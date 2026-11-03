@@ -30,7 +30,7 @@ CHECKS = r'''
 (source-check "manifest" (= 46 (length *H566-MODULES*)))
 (source-check "public-command" (member "C:H566" (atoms-family 1)))
 (source-check "common-key" (member "L\U+00FD tr\U+00ECnh" (gui-common-keys)))
-(source-check "row-key" (equal (tb-noi-lab) "N\U+1ED1i n\U+00E9t th\U+1EA5p"))
+(source-check "row-key" (equal (tb-noi-lab) "\U+0110\U+01B0\U+1EDDng hi\U+1EC7n tr\U+1EA1ng"))
 (station-gui-actions)
 (eval (read (cdr (assoc "f_lytrinh" callbacks))))
 (source-check "station-callback" (equal *GUI-REQ* '("station" "L\U+00FD tr\U+00ECnh" "pick")))

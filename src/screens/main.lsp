@@ -58,8 +58,8 @@
   )
 )
 
-;; tb-noi-lab is the nối nét thấp row. The string is the saved layer-list key.
-(defun tb-noi-lab () "N\U+1ED1i n\U+00E9t th\U+1EA5p")
+;; tb-noi-lab is the existing-line row. The string is the saved layer-list key.
+(defun tb-noi-lab () "\U+0110\U+01B0\U+1EDDng hi\U+1EC7n tr\U+1EA1ng")
 
 ;; One literal request per callback keeps field names out of executable text.
 (defun gui-request (page field act)

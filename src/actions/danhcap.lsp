@@ -11,7 +11,7 @@
 
   (setq spec (if clockwise
                (list "\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n" "H566_duonghoanthien" 1)
-               (list (tb-noi-lab) "H566_noinetthap" 3)))
+               (list (tb-noi-lab) "H566_duonghientrang" 3)))
   (setq lab (car spec) outlay (cadr spec) aci (caddr spec) *tb-clockwise* clockwise)
   ;; install the handler before any prompt, and never bind the symbol T
   (setq olderr *error*)

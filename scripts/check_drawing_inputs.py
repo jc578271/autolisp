@@ -162,6 +162,8 @@ def check_input_ui():
         assert f'gui-lay-count-fill "{key}"' not in pld, f"pld still fills {key}"
     for label in RETIRED_INPUTS:
         assert f'label = "{label}"' not in dcl, f"DCL still shows {label}"
+    assert dcl.count('label = "Đường hiện trạng"') == 2
+    assert 'label = "Nối nét thấp"' not in dcl and 'label = "nối nét thấp"' not in dcl
     for key in RETAINED_KEYS:
         assert dcl.count(f'key = "{key}"') == 1, f"DCL must declare {key} once"
         assert f'action_tile "{key}"' in pld, f"pld must bind {key}"

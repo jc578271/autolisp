@@ -158,7 +158,7 @@ kcs_gui : dialog {
   }
   : row {
     : text {
-      label = "Nối nét thấp";
+      label = "Đường hiện trạng";
       width = 16;
     }
     : list_box {
@@ -237,7 +237,7 @@ kcs_gui : dialog {
   : row {
     : button {
       key = "op_danhcap";
-      label = "nối nét thấp";
+      label = "Đường hiện trạng";
     }
     : button {
       key = "op_duonghoanthien";

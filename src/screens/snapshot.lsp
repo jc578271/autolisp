@@ -99,7 +99,8 @@
                        (not (and (= (type val) 'STR)
                                  (= (length (tb-lay-list val)) 1))))
                 (setq ok nil)) )
-            ( (member key (gui-common-keys))
+            ( (or (member key (gui-common-keys))
+                  (= key "N\U+1ED1i n\U+00E9t th\U+1EA5p"))
               (if (and (not (null val)) (not (gui-snap-lay val)))
                 (setq ok nil)) )
             ;; Retired role surfaces and drawing inputs: reject a malformed
@@ -148,6 +149,10 @@
           (setq lay nil ver nil)
           (foreach e res
             (setq key (car e) val (cadr e))
+            ;; Presence in the validated snapshot wins, including an explicit clear.
+            (if (and (= key "N\U+1ED1i n\U+00E9t th\U+1EA5p")
+                     (not (assoc (tb-noi-lab) res)))
+              (setq key (tb-noi-lab)))
             (cond
               ( (= key "h566-ver") (setq ver val) )
               ( (member key (gui-common-keys))

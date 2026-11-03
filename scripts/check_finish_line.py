@@ -20,6 +20,7 @@ from check_drawing_inputs import (ROOT, SRC, balanced, check_manifest_and_comman
 from check_legacy_source import TOKENS
 
 LABEL = r"\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n"
+EXISTING_LABEL = r"\U+0110\U+01B0\U+1EDDng hi\U+1EC7n tr\U+1EA1ng"
 RUNTIME = ("functions/trim-repair.lsp", "functions/lowline-run.lsp",
            "actions/danhcap.lsp", "inputs/keys.lsp", "screens/pld.lsp", "hoang_566.dcl")
 
@@ -86,7 +87,7 @@ ENGINE = r'''
       (null (tb-path-poly before '((0.0 0.0 0.0)) 256 "H566_invalid_finish_check"))
       (equal prior (entlast)) (null (tblsearch "LAYER" "H566_invalid_finish_check"))))
     ;; Native ACI/readback here is not desktop h566-fixed-layer COM acceptance.
-    (foreach spec '(("H566_duonghoanthien" 1) ("H566_noinetthap" 3))
+    (foreach spec '(("H566_duonghoanthien" 1) ("H566_duonghientrang" 3))
       (cp-lay (car spec) (cadr spec))
       (setq pts (caar (finish-paths fixture (= 1 (cadr spec)))))
       (source-check "writer-created" (tb-path-poly (cons '(38 . 2.5) before) pts 256 (car spec)))
@@ -99,7 +100,7 @@ ENGINE = r'''
         (equal verts (mapcar '(lambda (p) (list (car p) (cadr p))) pts) 1e-6)
         (= (cadr spec) (cdr (assoc 62 (tblsearch "LAYER" (car spec))))))))
     (source-check "red-wrapper" (tb-red-poly before lower 256))
-    (source-check "red-wrapper-layer" (= "H566_noinetthap" (cdr (assoc 8 (entget (entlast))))))
+    (source-check "red-wrapper-layer" (= "H566_duonghientrang" (cdr (assoc 8 (entget (entlast))))))
     (source-check "sources-and-clayer-unchanged" (and (equal before (entget src)) (= clay (getvar "CLAYER"))))))
 '''
 
@@ -133,6 +134,49 @@ GUI = r'''
 (gui-snap-load)
 (source-check "old-snapshot-clears-new-field" (and (= "" (gui-lay-get finish-label))
   (= "LOW_B" (gui-lay-get (tb-noi-lab)))))
+(setq old-label "N\U+1ED1i n\U+00E9t th\U+1EA5p"
+      existing-label "\U+0110\U+01B0\U+1EDDng hi\U+1EC7n tr\U+1EA1ng")
+(source-check "canonical-existing-key" (and (equal (tb-noi-lab) existing-label)
+  (member existing-label (gui-common-keys)) (member existing-label (gui-multi-keys))
+  (not (member old-label (gui-common-keys)))))
+(setq alias-settings (list '("h566-ver" 1) (list old-label "OLD_A,OLD_B")
+  (list finish-label "KEEP_FIN") '("K98" "KEEP_K98")
+  '("L\U+00FD tr\U+00ECnh" "STATION") '("D\U+00F3ng TK" "GUIDE") '("Text TK" "TEXT")
+  '("cpg-rad" 2.5) '("cpg-off" 3.25) '("cpg-tk-off" 4.5)
+  '("lt-kl" ("QTY")) '("page" "kl")))
+(setenv "H566_GUI_SETTINGS_V1" (vl-prin1-to-string alias-settings))
+(gui-snap-load)
+(source-check "legacy-snapshot-migrates-and-preserves-settings" (and
+  (= "OLD_A,OLD_B" (gui-lay-get existing-label)) (not (assoc old-label *GUI-LAY*))
+  (= "KEEP_FIN" (gui-lay-get finish-label)) (= "KEEP_K98" (gui-lay-get "K98"))
+  (= "TEXT" (gui-lay-get "Text TK")) (equal *LT-TEXT* '("STATION"))
+  (equal *LT-DONG* '("GUIDE")) (= *CPDG-RAD* 2.5) (= *LT-RAD* 2.5)
+  (= *CPDG-OFF* 3.25) (= *CPDG-TK-OFF* 4.5)
+  (equal *LT-KL* '("QTY")) (= *GUI-PAGE* "kl") (= *H566-GUI-VER* 1)))
+(setenv "H566_GUI_SETTINGS_V1" (vl-prin1-to-string (list '("h566-ver" 1) (list old-label nil))))
+(gui-snap-load)
+(source-check "legacy-nil-snapshot-migrates" (and (assoc existing-label *GUI-LAY*)
+  (null (cdr (assoc existing-label *GUI-LAY*))) (not (assoc old-label *GUI-LAY*))))
+(foreach bad '(42 "" ("NOT_A_STRING") (progn (setq must-not-eval T)))
+  (source-check "malformed-legacy-alias-rejected"
+    (not (gui-snap-ok (list '("h566-ver" 1) (list old-label bad))))))
+(source-check "duplicate-legacy-alias-rejected" (not (gui-snap-ok
+  (list '("h566-ver" 1) (list old-label "A") (list old-label "B")))))
+(foreach value '(nil "CANON_A,CANON_B")
+  (foreach rev '(nil T)
+    (setq pairs (list (list old-label "OLD") (list existing-label value)))
+    (setenv "H566_GUI_SETTINGS_V1" (vl-prin1-to-string
+      (cons '("h566-ver" 1) (if rev (reverse pairs) pairs))))
+    (gui-snap-load)
+    (source-check (strcat "canonical-" (if value "value" "clear") (if rev "-first" "-last"))
+      (and (assoc existing-label *GUI-LAY*) (equal value (cdr (assoc existing-label *GUI-LAY*)))
+           (not (assoc old-label *GUI-LAY*))))))
+(setq *GUI-LAY* (list (cons old-label "LIVE_A,live_a,LIVE_B")
+  (cons finish-label "LIVE_FIN") '("K98" . "LIVE_K98")))
+(gui-seed)
+(source-check "live-alias-migrates" (and (= "LIVE_A,LIVE_B" (gui-lay-get existing-label))
+  (not (assoc old-label *GUI-LAY*)) (= "LIVE_FIN" (gui-lay-get finish-label))
+  (= "LIVE_K98" (gui-lay-get "K98"))))
 '''
 
 
@@ -155,9 +199,9 @@ def source_contracts(engine_only):
     assert writer.index("(< (length pts) 2)") < writer.index("tb-h566-lay")
     assert '(cons 62 col)' in writer and '(cons 70 0)' in writer and '(cons 8 lay)' in writer
     assert '(assoc 38 ed)' in writer and '420' not in writer
-    assert '(tb-path-poly ed pts col "H566_noinetthap")' in form_text(low, "tb-red-poly")
+    assert '(tb-path-poly ed pts col "H566_duonghientrang")' in form_text(low, "tb-red-poly")
     run = form_text(action, "tb-trace-run")
-    for token in (LABEL, '"H566_duonghoanthien" 1', '"H566_noinetthap" 3',
+    for token in (LABEL, '"H566_duonghoanthien" 1', '"H566_duonghientrang" 3',
                   '*tb-clockwise*', '(gui-lay-get lab)', '(gui-lay-put lab',
                   "'tb-low-paths (list items fuzz)", '(tb-path-poly ed (car path) 256 outlay)',
                   '(h566-fixed-layer outlay aci)', '(gui-zone-has e)', '(cp-source-visible-p e)',
@@ -177,6 +221,9 @@ def source_contracts(engine_only):
             assert dcl.count(f'key = "{key}"') == 1
             assert f'action_tile "{key}"' in pld
         assert dcl.count('label = "Đường hoàn thiện"') == 2
+        assert dcl.count('label = "Đường hiện trạng"') == 2
+        assert f'(defun tb-noi-lab () "{EXISTING_LABEL}")' in load(SRC / 'screens/main.lsp')
+        assert '(gui-lay-count-fill "f_noinet" (tb-noi-lab))' in norm(pld)
         assert f'(gui-lay-count-fill "f_duonghoanthien" "{LABEL}")' in norm(pld)
         dispatch = form_text(pld, 'gui-op')
         assert dispatch.count('"duonghoanthien"') == 2

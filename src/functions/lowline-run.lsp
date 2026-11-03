@@ -335,7 +335,7 @@
 
 ;; Compatibility: existing callers keep the low-line destination and arity.
 (defun tb-red-poly (ed pts col)
-  (tb-path-poly ed pts col "H566_noinetthap")
+  (tb-path-poly ed pts col "H566_duonghientrang")
 )
 
 ;; Temporary native timing: no host mutation; MILLISECS may wrap signed 32-bit.
