@@ -147,7 +147,8 @@
 ;; calibrated station TK X. Returns (role . record) pairs, or nil with
 ;; *CP-K98-WHY* naming the refusal.
 ;; More than two objects: the two farthest from TK are LDXKC, the rest TC.
-;; Ties wholly inside that pair are kept; a tie across the 2nd/3rd cutoff refuses.
+;; A 2nd/3rd cutoff tie is kept only when the farthest object is unique and
+;; exactly one tied object lies on the opposite side of TX; every other tie refuses.
 ;; Exactly two objects: two positive gaps are both LDXKC, two zero gaps are both
 ;; TC, and a mixed pair is a refusal.
 ;; cp-k98-handle is a stable printable identity for the source entity. Entity
@@ -180,6 +181,28 @@
     ( (> ga gb) T )
     ( (< ga gb) nil )
     ( T (cp-k98-geom-before (cadr a) (cadr b)) )
+  )
+)
+
+;; cp-k98-tie-picks resolves a 2nd/3rd gap tie with the role's own geometry.
+;; The two LDXKC roles are the outer object on each side of the TK axis, so a
+;; unique farthest object plus exactly one tied object on the opposite side is
+;; provable. A tied same-side pair, several opposite candidates, a tied
+;; farthest object or a zero cutoff stays ambiguous and returns nil.
+(defun cp-k98-tie-picks (rows tx / top cut side cand other r s)
+  (setq top (car rows) cut (cadr (mapcar 'car rows)))
+  (setq side (kb-side-sign (cadr top) tx) cand nil other nil)
+  (if (and side (> cut 1e-6) (> (- (car top) cut) 1e-6))
+    (foreach r (cdr rows)
+      (if (and (equal (car r) cut 1e-6)
+               (setq s (kb-side-sign (cadr r) tx))
+               (/= s side))
+        (if cand (setq other T) (setq cand r))
+      )
+    )
+  )
+  (if (and cand (null other))
+    (list (cadr top) (cadr cand))
   )
 )
 
@@ -222,7 +245,10 @@
                 ( T (setq *CP-K98-WHY* "hai-object-lech-nua") nil )
               ) )
             ( (<= (- (cadr gaps) (nth 2 gaps)) 1e-6)
-              (setq *CP-K98-WHY* "dong-hang-khong-xac-dinh") )
+              ;; Only a unique farthest object plus one tied partner on the
+              ;; opposite side proves the pair; every other cutoff tie refuses.
+              (setq picks (cp-k98-tie-picks rows tx))
+              (if (null picks) (setq *CP-K98-WHY* "dong-hang-khong-xac-dinh")) )
             ( T (setq cut (- (cadr gaps) 1e-6)) )
           )
           (if *CP-K98-WHY*
@@ -248,4 +274,40 @@
       )
     )
   )
+)
+
+;; cp-k98-tie-demo pins the provable side tie-break and every ambiguous form.
+;; Rows are (gap . record) sorted by gap, records (handle x0 y0 x1 y1), tx 0.
+(defun cp-k98-tie-demo (/ rows got)
+  (setq rows (list (list 8.459106670 (list "R4" 8.459106670 0.0 10.550000000 1.0))
+                   (list 8.000000000 (list "L2" -10.550000000 0.0 -8.000000000 1.0))
+                   (list 8.000000000 (list "R3" 8.000000000 0.0 8.459106670 1.0))
+                   (list 4.501124280 (list "L1" -8.000000000 0.0 -4.501124280 1.0))))
+  (setq got (cp-k98-tie-picks rows 0.0))
+  (if (or (not (equal (mapcar 'car got) (list "R4" "L2")))
+          ;; tied same-side pair: no provable second side
+          (cp-k98-tie-picks (list (list 8.459106670 (list "R4" 8.459106670 0.0 10.550000000 1.0))
+                                  (list 8.000000000 (list "R3" 8.000000000 0.0 8.459106670 1.0))
+                                  (list 8.000000000 (list "R5" 8.000000000 0.5 8.459106670 1.5))
+                                  (list 4.500000000 (list "L1" -8.000000000 0.0 -4.501124280 1.0))) 0.0)
+          ;; two opposite candidates: whichever one is not provable
+          (cp-k98-tie-picks (list (list 8.459106670 (list "R4" 8.459106670 0.0 10.550000000 1.0))
+                                  (list 8.000000000 (list "L2" -10.550000000 0.0 -8.000000000 1.0))
+                                  (list 8.000000000 (list "L3" -8.000000000 0.0 -7.000000000 1.0))
+                                  (list 4.501124280 (list "L1" -7.000000000 0.0 -4.501124280 1.0))) 0.0)
+          ;; zero cutoff: both roles would be TC, never two LDXKC
+          (cp-k98-tie-picks (list (list 0.0 (list "L1" -1.0 0.0 0.0 1.0))
+                                  (list 0.0 (list "R1" 0.0 0.0 1.0 1.0))
+                                  (list 0.0 (list "R2" 0.0 1.0 1.0 2.0))) 0.0)
+          ;; a tied farthest object has no unique first role
+          (cp-k98-tie-picks (list (list 8.0 (list "L2" -10.550000000 0.0 -8.000000000 1.0))
+                                  (list 8.0 (list "R4" 8.000000000 0.0 10.550000000 1.0))
+                                  (list 8.0 (list "R3" 8.000000000 0.5 8.459106670 1.0))
+                                  (list 4.5 (list "L1" -8.000000000 0.0 -4.500000000 1.0))) 0.0))
+    (princ "\ncp-k98-tie-demo failed")
+  )
+)
+
+(if (vl-catch-all-error-p (vl-catch-all-apply 'cp-k98-tie-demo nil))
+  (princ "\ncp-k98-tie-demo failed")
 )
