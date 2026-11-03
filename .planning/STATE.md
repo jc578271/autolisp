@@ -4,10 +4,10 @@ current_phase: 1
 current_phase_name: Sửa lỗi nối nét thấp theo chuỗi nguồn
 status: planning
 stopped_at: context exhaustion at 77% (2026-11-03)
-last_updated: "2026-11-03T10:40:37.774Z"
+last_updated: "2026-11-03T11:42:54.999Z"
 last_activity: 2026-11-03
 last_activity_desc: Legacy AutoCAD compatibility source fix complete; native readers and full loader pass LISPSYS 0/1; actual AutoCAD 2020 GUI/Undo UAT pending; see .planning/debug/legacy-acad-compat.md
-state_head: dfcf7b8fc92b95e0277e08b1129f12247568f7c1
+state_head: 5d6ab1e1c5483d94ee13460e1d5074b5ef7c6c3a
 progress:
   total_phases: 1
   completed_phases: 0
@@ -84,6 +84,7 @@ None yet.
 | 261101-lf2 | Bỏ Taluy và Đáy đắp khỏi Vẽ hình cùng logic riêng; offline PASS, chờ AutoCAD UAT | 2026-11-01 | a05baef | [261101-lf2-remove-taluy-and-day-dap-inputs-from-ve-](./quick/261101-lf2-remove-taluy-and-day-dap-inputs-from-ve-/) |
 | 261101-ncc | Fix Bo K95 bo sot vong trai H5; native regression va nguon H5 PASS; cho GUI/Undo UAT | 2026-11-01 | 8626d91 | [261101-ncc-fix-bo-k95-missing-left-boundary-at-sect](./quick/261101-ncc-fix-bo-k95-missing-left-boundary-at-sect/) |
 | 261101-pmx | Fix K95 C53: source-closed shoulder before false endpoint outline; native C53 jobs and H5 PASS; GUI/Undo UAT pending | 2026-11-01 | 748ecea | [261101-pmx-fix-k95-false-upper-left-outline-and-mis](./quick/261101-pmx-fix-k95-false-upper-left-outline-and-mis/) |
+| 5 | Đổi layer H566_noinetthap sang xanh lá ACI 3; nét mới ByLayer; kiểm tra tĩnh PASS, chưa kiểm tra AutoCAD | 2026-11-03 | 5d6ab1e | — |
 
 ## Deferred Items
 

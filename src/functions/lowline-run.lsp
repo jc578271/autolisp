@@ -306,13 +306,13 @@
   (if (= col 0) 7 col)
 )
 
-;; tb-red-poly draws an open LWPOLYLINE on H566_noinetthap in col.
+;; tb-path-poly draws an open LWPOLYLINE on the explicit destination layer.
 ;; Color sits in the header; tb-poly-data keeps 62 after AcDbPolyline and fails.
-(defun tb-red-poly (ed pts col / lay elev)
+(defun tb-path-poly (ed pts col layer / lay elev)
   (if (< (length pts) 2)
     nil
     (progn
-      (setq lay (tb-h566-lay "H566_noinetthap"))
+      (setq lay (tb-h566-lay layer))
       (setq elev (if ed (cdr (assoc 38 ed)) nil))
       (if (not (numberp col)) (setq col 7))
       (entmake
@@ -331,6 +331,11 @@
                     pts))))
     )
   )
+)
+
+;; Compatibility: existing callers keep the low-line destination and arity.
+(defun tb-red-poly (ed pts col)
+  (tb-path-poly ed pts col "H566_noinetthap")
 )
 
 ;; Temporary native timing: no host mutation; MILLISECS may wrap signed 32-bit.

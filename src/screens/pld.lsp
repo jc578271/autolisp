@@ -3,11 +3,13 @@
 (defun gui-actions ()
   (gui-tabs)
   (action_tile "f_noinet" "(gui-request \"pld\" \"N\U+1ED1i n\U+00E9t th\U+1EA5p\" \"layers\")")
+  (action_tile "f_duonghoanthien" "(gui-request \"pld\" \"\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n\" \"layers\")")
   (action_tile "f_k98" "(gui-request \"pld\" \"K98\" \"layers\")")
   (action_tile "f_bok95" "(gui-request \"pld\" \"Bo K95\" \"layers\")")
   (action_tile "op_bienk98" "(gui-request \"pld\" \"bienk98\" \"op\")")
   (action_tile "op_morongbienk98" "(gui-request \"pld\" \"morongbienk98\" \"op\")")
   (action_tile "op_danhcap" "(gui-request \"pld\" \"danhcap\" \"op\")")
+  (action_tile "op_duonghoanthien" "(gui-request \"pld\" \"duonghoanthien\" \"op\")")
   (action_tile "op_bok98" "(gui-request \"pld\" \"bok98\" \"op\")")
   (action_tile "op_bolopdap" "(gui-request \"pld\" \"bolopdap\" \"op\")")
   (action_tile "op_cpdg" "(gui-request \"pld\" \"cpdg\" \"op\")")
@@ -16,6 +18,7 @@
 
 (defun gui-fill ()
   (gui-lay-count-fill "f_noinet" (tb-noi-lab))
+  (gui-lay-count-fill "f_duonghoanthien" "\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n")
   (gui-lay-count-fill "f_k98" "K98")
   (gui-lay-count-fill "f_bok95" "Bo K95")
 )
@@ -26,7 +29,7 @@
 ;; so a native failure propagates instead of being claimed as success here.
 (defun gui-op (key / p1 p2 zone *GUI-ZONE*)
   (if (not (member key (list "giuak98" "bienk98" "morongbienk98" "danhcap"
-                             "cpdg" "dongtk" "bok98" "bolopdap")))
+                             "duonghoanthien" "cpdg" "dongtk" "bok98" "bolopdap")))
     (princ "\nThao t\U+00E1c kh\U+00F4ng h\U+1EE3p l\U+1EC7. Kh\U+00F4ng ch\U+1EA1y l\U+1EC7nh.")
     (progn
       (setq p1 (vl-catch-all-apply 'getpoint
@@ -54,6 +57,7 @@
                     ( (= key "bienk98") (h566-op-bienk98) )
                     ( (= key "morongbienk98") (h566-op-morongbienk98) )
                     ( (= key "danhcap") (h566-op-danhcap) )
+                    ( (= key "duonghoanthien") (h566-op-duonghoanthien) )
                     ( (= key "dongtk") (h566-op-dongtk) )
                     ( (= key "bok98") (h566-op-bok98) )
                     ( (= key "bolopdap") (h566-op-bolopdap) )

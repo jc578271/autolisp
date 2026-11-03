@@ -175,6 +175,23 @@ kcs_gui : dialog {
   }
   : row {
     : text {
+      label = "Đường hoàn thiện";
+      width = 16;
+    }
+    : list_box {
+      key = "f_duonghoanthien";
+      width = 8;
+      height = 2;
+      fixed_width = true;
+      fixed_height = true;
+      multiple_select = false;
+    }
+    : text {
+      label = "layer";
+    }
+  }
+  : row {
+    : text {
       label = "K98";
       width = 16;
     }
@@ -221,6 +238,10 @@ kcs_gui : dialog {
     : button {
       key = "op_danhcap";
       label = "nối nét thấp";
+    }
+    : button {
+      key = "op_duonghoanthien";
+      label = "Đường hoàn thiện";
     }
     : button {
       key = "op_bok98";

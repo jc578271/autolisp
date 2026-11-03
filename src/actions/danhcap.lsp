@@ -1,26 +1,35 @@
 ﻿
 
-(defun h566-op-danhcap ( / olderr osmd cmdch picked work
+;; Both drawing buttons share source selection, geometry and one owned lifecycle.
+(defun tb-trace-run (clockwise / olderr osmd cmdch picked work
                      p1 p2 flt ss i e ed lay all-lst
                      txtlay cens keep w1 w2
                      uopen fuzz cnt-closed
                      cnt-skip skip-typ cnt-join
-                     items pts path seen paths bad perf *tb-low-diag*)
+                     items pts path seen paths bad perf *tb-low-diag* *tb-clockwise*
+                     spec lab outlay aci prior ltab lrec changed ustate *cp-in-err*)
 
+  (setq spec (if clockwise
+               (list "\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n" "H566_duonghoanthien" 1)
+               (list (tb-noi-lab) "H566_noinetthap" 3)))
+  (setq lab (car spec) outlay (cadr spec) aci (caddr spec) *tb-clockwise* clockwise)
   ;; install the handler before any prompt, and never bind the symbol T
   (setq olderr *error*)
   (setq osmd (getvar "OSMODE") cmdch (getvar "CMDECHO") uopen nil)
   (defun *error* (msg)
-    (setq *GUI-FROM* nil *GUI-WIN* nil *GUI-ZONE* nil)
+    (setq *cp-in-err* T *GUI-FROM* nil *GUI-WIN* nil *GUI-ZONE* nil)
     (setq *error* olderr)
     (if (and msg (not (wcmatch (strcase msg) "*CANCEL*,*QUIT*")))
-      (princ (strcat "\n\U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng v\U+00EC l\U+1ED7i: " msg))
+      (princ (strcat "\n" lab " d\U+1EEBng v\U+00EC l\U+1ED7i: " msg))
     )
     (if (and uopen (= (getvar "CMDACTIVE") 0))
       (progn
-        (setq uopen nil)
-        (vl-catch-all-apply 'command (list "_.UNDO" "_End"))
-        (vl-catch-all-apply 'command (list "_.U"))
+        ;; An empty owned group must never U the user's preceding work.
+        (setq changed (or (not (equal prior (entlast)))
+          (not (equal ltab (if (setq lrec (tblobjname "LAYER" outlay)) (entget lrec))))))
+        (setq ustate (cp-undo-close uopen changed T) uopen (car ustate))
+        (if (or uopen (and changed (not (cadr ustate))))
+          (princ "\nCh\U+01B0a x\U+00E1c nh\U+1EADn ho\U+00E0n t\U+00E1c nh\U+00F3m; ki\U+1EC3m tra b\U+1EA3n sao."))
       )
     )
     (if (numberp osmd) (setvar "OSMODE" osmd))
@@ -29,22 +38,26 @@
   )
 
   (cond
+    ( (or (/= (getvar "CMDACTIVE") 0) (not (cp-undo-ready (getvar "UNDOCTL"))))
+      (princ (strcat "\n" lab " c\U+1EA7n host r\U+1EA3nh, UNDO All v\U+00E0 kh\U+00F4ng c\U+00F3 nh\U+00F3m UNDO \U+0111ang m\U+1EDF. Ch\U+01B0a s\U+1EEDa h\U+00ECnh h\U+1ECDc.")) )
+    ( (and *GUI-FROM* (or (null (car *GUI-WIN*)) (null (cadr *GUI-WIN*)) (null *GUI-ZONE*)))
+      (princ "\nCh\U+01B0a ch\U+1ECDn v\U+00F9ng. Kh\U+00F4ng k\U+1EBB.") )
 
     ;; ponytail: one list. Enter ends it. Order does not matter.
     ( (progn
         (setq picked (if *GUI-FROM*
-                       (tb-lay-list (gui-lay-get (tb-noi-lab)))
-                       (tb-pick-lays "\nN\U+1ED1i n\U+00E9t th\U+1EA5p (c\U+00E1c n\U+00E9t, kh\U+00F4ng c\U+1EA7n th\U+1EE9 t\U+1EF1, Enter \U+0111\U+1EC3 xong): ")))
+                       (tb-lay-list (gui-lay-get lab))
+                       (tb-pick-lays (strcat "\n" lab " (c\U+00E1c n\U+00E9t, kh\U+00F4ng c\U+1EA7n th\U+1EE9 t\U+1EF1, Enter \U+0111\U+1EC3 xong): "))))
         (setq work (cp-st-visible-lays picked))
         (null work))
-      (princ "\nCh\U+01B0a ch\U+1ECDn layer n\U+1ED1i. \U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng.") )
+      (princ (strcat "\nCh\U+01B0a ch\U+1ECDn layer n\U+1ED1i. " lab " d\U+1EEBng.")) )
     ( (tb-lays-wild work)
       (alert (strcat "T\U+00EAn layer ch\U+1EE9a k\U+00FD t\U+1EF1 \U+0111\U+1EB7c bi\U+1EC7t m\U+00E0 ssget hi\U+1EC3u l\U+00E0 wildcard."
-                     "\n\U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng.")) )
+                     "\n" lab " d\U+1EEBng.")) )
     ( (tb-lays-blocked work nil)
       (alert (strcat "Layer \U+0111ang \U+0111\U+00F3ng b\U+0103ng, \U+0111ang kh\U+00F3a,"
                      "\nho\U+1EB7c kh\U+00F4ng th\U+1EA5y layer trong b\U+1EA3n v\U+1EBD."
-                     "\n\U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng.")) )
+                     "\n" lab " d\U+1EEBng.")) )
 
     ;; -----------------------------------------------------------------------
     ;; the edit
@@ -59,9 +72,9 @@
         )
       )
       (if (and p1 (not p2))
-        (princ "\nCh\U+01B0a ch\U+1ECDn g\U+00F3c th\U+1EE9 hai. \U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng.")
+        (princ (strcat "\nCh\U+01B0a ch\U+1ECDn g\U+00F3c th\U+1EE9 hai. " lab " d\U+1EEBng."))
         (progn
-          (setq perf (h566-perf "bat-dau-danhcap" nil))
+          (setq perf (h566-perf (if clockwise "bat-dau-duonghoanthien" "bat-dau-danhcap") nil))
           (setq flt (list (cons 0 "LINE,ARC,SPLINE,LWPOLYLINE,POLYLINE")
                           (cons 8 (bc-lay-str work))))
           (if p1
@@ -104,7 +117,7 @@
               (if (null cens)
                 (progn
                   (setq all-lst nil)
-                  (princ "\nCh\U+01B0a \U+0111\U+1EE7 l\U+00FD tr\U+00ECnh v\U+00E0 b\U+00E1n k\U+00EDnh cho v\U+00F9ng ch\U+1ECDn. \U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng."))
+                  (princ (strcat "\nCh\U+01B0a \U+0111\U+1EE7 l\U+00FD tr\U+00ECnh v\U+00E0 b\U+00E1n k\U+00EDnh cho v\U+00F9ng ch\U+1ECDn. " lab " d\U+1EEBng.")))
                 (progn
                   (setq keep nil)
                   (foreach e all-lst
@@ -122,15 +135,12 @@
           (setq perf (h566-perf "loc-vong-tron-va-COM-box" perf))
 
           (if (null all-lst)
-            (princ "\nV\U+00F9ng ch\U+1ECDn kh\U+00F4ng c\U+00F3 n\U+00E9t n\U+1ED1i. \U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng.")
+            (princ (strcat "\nV\U+00F9ng ch\U+1ECDn kh\U+00F4ng c\U+00F3 n\U+00E9t n\U+1ED1i. " lab " d\U+1EEBng."))
             (progn
               (setvar "OSMODE" 0)
               (setvar "CMDECHO" 0)
-              (command "_.UNDO" "_Begin")
-              (setq uopen T)
 
-              ;; ponytail: 0.05 joins ends. At a fork the first branch CCW from
-              ;; the reverse incoming segment wins.
+              ;; ponytail: 0.05 joins ends; only the junction sweep varies.
               ;; A wider gap stays open. Source lines are not deleted.
               (setq fuzz 0.05)
               (setq cnt-closed 0 cnt-skip 0 skip-typ nil cnt-join 0)
@@ -165,51 +175,85 @@
               (setq perf (h566-perf "noi-net" perf))
               (if (vl-catch-all-error-p paths)
                 (progn
-                  (princ (strcat "\n\U+0111\U+00E1nh c\U+1EA5p l\U+1ED7i n\U+1ED1i: " (vl-catch-all-error-message paths)))
+                  (princ (strcat "\n" lab " l\U+1ED7i n\U+1ED1i: " (vl-catch-all-error-message paths)))
                   (setq paths nil)
                 )
               )
               (setq bad nil)
-              (foreach path paths
-                (setq ed (tb-prefer-ed (cadr path) picked))
-                (if (null ed)
-                  (setq ed (h566-read (car (cadr path)) '(8 38)))
-                )
-                (if (and (h566-fixed-layer "H566_noinetthap" 3) (tb-red-poly ed (car path) 256))
-                  (setq cnt-join (1+ cnt-join))
-                  (if (null bad)
+              (if paths
+                (progn
+                  ;; Snapshot full DXF (including TrueColor) before any output edit.
+                  (setq prior (entlast)
+                        ltab (if (setq lrec (tblobjname "LAYER" outlay)) (entget lrec)))
+                  (setq uopen (and (= (getvar "CMDACTIVE") 0)
+                                   (cp-undo-ready (getvar "UNDOCTL"))
+                                   (cp-cmd (list "_.UNDO" "_Begin"))
+                                   (= (getvar "CMDACTIVE") 0)
+                                   (= 8 (logand (getvar "UNDOCTL") 8))))
+                  (if (null uopen)
                     (progn
                       (setq bad T)
-                      (princ "\n\U+0111\U+00E1nh c\U+1EA5p kh\U+00F4ng t\U+1EA1o \U+0111\U+01B0\U+1EE3c polyline.")
+                      (princ "\nCh\U+01B0a m\U+1EDF \U+0111\U+01B0\U+1EE3c nh\U+00F3m ho\U+00E0n t\U+00E1c ri\U+00EAng. Ch\U+01B0a t\U+1EA1o n\U+00E9t."))
+                    (foreach path paths
+                      (setq ed (tb-prefer-ed (cadr path) picked))
+                      (if (null ed)
+                        (setq ed (h566-read (car (cadr path)) '(8 38)))
+                      )
+                      (if (and (h566-fixed-layer outlay aci) (tb-path-poly ed (car path) 256 outlay))
+                        (setq cnt-join (1+ cnt-join))
+                        (if (null bad)
+                          (progn
+                            (setq bad T)
+                            (princ (strcat "\n" lab " kh\U+00F4ng t\U+1EA1o \U+0111\U+01B0\U+1EE3c polyline."))
+                          )
+                        )
+                      )
                     )
                   )
                 )
               )
-              (gui-lay-put (tb-noi-lab) (cp-gui-join picked))
+              (gui-lay-put lab (cp-gui-join picked))
               (gui-snap-save)
 
-              (command "_.UNDO" "_End")
-              (setq uopen nil)
+              (if uopen
+                (progn
+                  (setq changed (or (not (equal prior (entlast)))
+                    (not (equal ltab (if (setq lrec (tblobjname "LAYER" outlay)) (entget lrec))))))
+                  (setq ustate (cp-undo-close uopen changed bad) uopen (car ustate))
+                  (if (and bad (cadr ustate)) (setq cnt-join 0))
+                  (if (or uopen (and bad changed (not (cadr ustate))))
+                    (princ "\nCh\U+01B0a x\U+00E1c nh\U+1EADn \U+0111\U+00F3ng/ho\U+00E0n t\U+00E1c nh\U+00F3m; ki\U+1EC3m tra b\U+1EA3n sao."))
+                )
+              )
               (setvar "OSMODE" osmd)
               (setvar "CMDECHO" cmdch)
               (setq *error* olderr)
 
               (h566-perf "tao-net-luu-cai-dat-Undo" perf)
-              (princ (strcat "\n\U+0111\U+00E1nh c\U+1EA5p \U+0111\U+00E3 v\U+1EBD " (itoa cnt-join)
+              (princ (strcat "\n" lab " \U+0111\U+00E3 v\U+1EBD " (itoa cnt-join)
                              " n\U+00E9t m\U+1EDBi t\U+1EEB " (itoa (length items))
                              " n\U+00E9t th\U+1EB3ng, kh\U+00F4ng x\U+00F3a n\U+00E9t c\U+0169, \U+0111\U+1EC3 l\U+1EA1i "
                              (itoa cnt-closed) " \U+0111\U+01B0\U+1EDDng k\U+00EDn, b\U+1ECF qua "
                              (itoa cnt-skip)
                              (if skip-typ (strcat " ki\U+1EC3u " skip-typ) "")
                              "."))
-              (princ "\nN\U+00E9t m\U+1EDBi n\U+1EB1m tr\U+00EAn layer H566_noinetthap. L\U+1EC7nh kh\U+00F4ng \U+0111\U+1ED5i layer hi\U+1EC7n h\U+00E0nh.")
-              (princ "\nM\U+1ED9t l\U+1EC7nh U ho\U+00E0n t\U+00E1c c\U+1EA3 nh\U+00F3m. Kh\U+00F4ng ghi b\U+1EA3n v\U+1EBD ra \U+0111\U+0129a.")
+              (princ (strcat "\nN\U+00E9t m\U+1EDBi n\U+1EB1m tr\U+00EAn layer " outlay ". L\U+1EC7nh kh\U+00F4ng \U+0111\U+1ED5i layer hi\U+1EC7n h\U+00E0nh."))
+              (if (and (> cnt-join 0) (not uopen) (not bad))
+                (princ "\nM\U+1ED9t l\U+1EC7nh U ho\U+00E0n t\U+00E1c c\U+1EA3 nh\U+00F3m. Kh\U+00F4ng ghi b\U+1EA3n v\U+1EBD ra \U+0111\U+0129a."))
             )
           )
         )
       )
     )
   )
-  (setq *error* olderr)
+  (setq *error* olderr *GUI-FROM* nil *GUI-WIN* nil *GUI-ZONE* nil)
   (princ)
+)
+
+(defun h566-op-danhcap ()
+  (tb-trace-run nil)
+)
+
+(defun h566-op-duonghoanthien ()
+  (tb-trace-run T)
 )

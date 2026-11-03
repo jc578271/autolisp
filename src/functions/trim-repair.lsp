@@ -278,15 +278,17 @@
   )
 )
 
-;; tb-best takes the first branch met counterclockwise from the reverse of the
-;; actual incoming direction. tb-low-p only breaks an equal-angle tie.
+;; tb-best sweeps from the reverse incoming direction: CCW by default, CW
+;; only inside a locally bound *tb-clockwise*. tb-low-p breaks equal-angle ties.
 (defun tb-best (cands dir tol / best bsweep b dx dy sweep back)
   (setq back (angle dir '(0.0 0.0)))
   (setq best nil bsweep nil)
   (foreach b cands
     (setq dx (- (car (cadddr b)) (car (caddr b)))
           dy (- (cadr (cadddr b)) (cadr (caddr b))))
-    (setq sweep (- (angle '(0.0 0.0) (list dx dy)) back))
+    (setq sweep (if *tb-clockwise*
+                  (- back (angle '(0.0 0.0) (list dx dy)))
+                  (- (angle '(0.0 0.0) (list dx dy)) back)))
     ;; One wrap at most: sweep sits in (-2*pi, 2*pi).
     (if (< sweep 0.0) (setq sweep (+ sweep (* 2.0 pi))))
     (if (>= sweep (* 2.0 pi)) (setq sweep (- sweep (* 2.0 pi))))
