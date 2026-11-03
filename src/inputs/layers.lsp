@@ -31,13 +31,13 @@
   (cond
     ( (member lab (gui-text-keys))
       (setq got (vl-catch-all-apply 'cpg-pick
-                  (list (strcat "\nChọn mẫu " lab ": ")
+                  (list (strcat "\nCh\U+1ECDn m\U+1EABu " lab ": ")
                         (cond
-                          ( (= lab "Lý trình") T )
+                          ( (= lab "L\U+00FD tr\U+00ECnh") T )
                           ( (= lab "Text TK") "tk" )
                           ( T nil )))))
       (if (or (vl-catch-all-error-p got) (null got))
-        (progn (princ "\nHủy chọn. Giữ nguyên.") nil)
+        (progn (princ "\nH\U+1EE7y ch\U+1ECDn. Gi\U+1EEF nguy\U+00EAn.") nil)
         (progn
           (setq lay (car got))
           (gui-lay-put lab lay)
@@ -46,25 +46,25 @@
           ;; sample invalidates the TK relationship, a new station sample only
           ;; the station offset.
           (cond
-            ( (= lab "Lý trình") (setq *CPDG-OFF* nil) )
-            ( (= lab "Dóng TK") (setq *CPDG-OFF* nil *CPDG-TK-OFF* nil) )
+            ( (= lab "L\U+00FD tr\U+00ECnh") (setq *CPDG-OFF* nil) )
+            ( (= lab "D\U+00F3ng TK") (setq *CPDG-OFF* nil *CPDG-TK-OFF* nil) )
             ( T (setq *CPDG-TK-OFF* nil) )
           )
           T
         )
       ) )
-    ( (= lab "Bán kính")
+    ( (= lab "B\U+00E1n k\U+00EDnh")
       (initget 6)
       (setq got (vl-catch-all-apply 'getreal
-                  (list "\nNhập bán kính CPDG dương. Enter giữ nguyên: ")))
+                  (list "\nNh\U+1EADp b\U+00E1n k\U+00EDnh CPDG d\U+01B0\U+01A1ng. Enter gi\U+1EEF nguy\U+00EAn: ")))
       (if (or (vl-catch-all-error-p got) (not (h566-radius-p got)))
-        (progn (princ "\nHủy nhập. Giữ nguyên.") nil)
+        (progn (princ "\nH\U+1EE7y nh\U+1EADp. Gi\U+1EEF nguy\U+00EAn.") nil)
         (progn (setq *CPDG-RAD* got) T)
       ) )
     ( (member lab (gui-common-keys))
-      (setq sel (vl-catch-all-apply 'entsel (list (strcat "\nChọn nét cho " lab ": "))))
+      (setq sel (vl-catch-all-apply 'entsel (list (strcat "\nCh\U+1ECDn n\U+00E9t cho " lab ": "))))
       (if (or (vl-catch-all-error-p sel) (null sel))
-        (progn (princ "\nHủy chọn. Giữ nguyên.") nil)
+        (progn (princ "\nH\U+1EE7y ch\U+1ECDn. Gi\U+1EEF nguy\U+00EAn.") nil)
         (progn
           (setq ed (h566-read (car sel) '(8)))
           (setq lay (if ed (cdr (assoc 8 ed)) nil))
@@ -76,14 +76,14 @@
           T
         )
       ) )
-    ( T (princ "\nDòng không hỗ trợ. Giữ nguyên.") nil )
+    ( T (princ "\nD\U+00F2ng kh\U+00F4ng h\U+1ED7 tr\U+1EE3. Gi\U+1EEF nguy\U+00EAn.") nil )
   )
 )
 
 (defun gui-field-bind (lab)
-  (if (member lab (cons "Bán kính" (gui-common-keys)))
+  (if (member lab (cons "B\U+00E1n k\U+00EDnh" (gui-common-keys)))
     (gui-field-pick lab)
-    (progn (princ "\nDòng không hỗ trợ. Giữ nguyên.") nil)
+    (progn (princ "\nD\U+00F2ng kh\U+00F4ng h\U+1ED7 tr\U+1EE3. Gi\U+1EEF nguy\U+00EAn.") nil)
   )
 )
 
@@ -94,7 +94,7 @@
   (while (and (null done)
               (not (vl-catch-all-error-p
                      (setq sel (vl-catch-all-apply 'tb-pick
-                                 (list (strcat "\nChọn một layer " lab " (Enter để xong): ")))))))
+                                 (list (strcat "\nCh\U+1ECDn m\U+1ED9t layer " lab " (Enter \U+0111\U+1EC3 xong): ")))))))
     (if (null sel)
       (setq done T)
       (progn
@@ -130,7 +130,7 @@
         T
         (progn
           (setq *LT-KL* old)
-          (princ "\nXóa trường KL thất bại: chưa ghi được cài đặt. Giữ nguyên.")
+          (princ "\nX\U+00F3a tr\U+01B0\U+1EDDng KL th\U+1EA5t b\U+1EA1i: ch\U+01B0a ghi \U+0111\U+01B0\U+1EE3c c\U+00E0i \U+0111\U+1EB7t. Gi\U+1EEF nguy\U+00EAn.")
           nil
         )
       )
@@ -144,8 +144,8 @@
       ;; Lý trình owns the station offset; Text TK owns the TK offset; the
       ;; shared guide invalidates both.
       (cond
-        ( (= lab "Lý trình") (setq *CPDG-OFF* nil) )
-        ( (= lab "Dóng TK") (setq *CPDG-OFF* nil *CPDG-TK-OFF* nil) )
+        ( (= lab "L\U+00FD tr\U+00ECnh") (setq *CPDG-OFF* nil) )
+        ( (= lab "D\U+00F3ng TK") (setq *CPDG-OFF* nil *CPDG-TK-OFF* nil) )
         ( (= lab "Text TK") (setq *CPDG-TK-OFF* nil) )
       )
       (if (gui-snap-save)
@@ -153,7 +153,7 @@
         (progn
           (setq *GUI-LAY* lay *GUI-ROWS* rows
                 *CPDG-OFF* off *CPDG-TK-OFF* tko)
-          (princ "\nXóa trường thất bại: chưa ghi được cài đặt. Giữ nguyên.")
+          (princ "\nX\U+00F3a tr\U+01B0\U+1EDDng th\U+1EA5t b\U+1EA1i: ch\U+01B0a ghi \U+0111\U+01B0\U+1EE3c c\U+00E0i \U+0111\U+1EB7t. Gi\U+1EEF nguy\U+00EAn.")
           nil
         )
       )

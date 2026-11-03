@@ -32,9 +32,9 @@
   )
   (cond
     ( (null tlay)
-      (setq stop "\nChưa chọn layer chữ lý trình. Tính dừng, không ghi file.") )
+      (setq stop "\nCh\U+01B0a ch\U+1ECDn layer ch\U+1EEF l\U+00FD tr\U+00ECnh. T\U+00EDnh d\U+1EEBng, kh\U+00F4ng ghi file.") )
     ( (null kl)
-      (setq stop "\nChưa chọn layer KL. Tính dừng, không ghi file.") )
+      (setq stop "\nCh\U+01B0a ch\U+1ECDn layer KL. T\U+00EDnh d\U+1EEBng, kh\U+00F4ng ghi file.") )
   )
 
   (setq perf (h566-perf "KL/kiem-tra-dau-vao" perf))
@@ -79,12 +79,12 @@
       )
       (if (null txts)
         (setq stop (if (> n1 0)
-                     (strcat "\nCó " (itoa n1)
-                             " chữ trên layer, không chữ nào trong vùng quét."
-                             " Tính dừng, không ghi file.")
-                     (strcat "\nKhông thấy chữ lý trình trên layer đã chọn."
-                             " Nếu lý trình nằm trong ATTRIB của block thì phải phá khối"
-                             " hoặc chọn layer chữ thật. Tính dừng, không ghi file.")))
+                     (strcat "\nC\U+00F3 " (itoa n1)
+                             " ch\U+1EEF tr\U+00EAn layer, kh\U+00F4ng ch\U+1EEF n\U+00E0o trong v\U+00F9ng qu\U+00E9t."
+                             " T\U+00EDnh d\U+1EEBng, kh\U+00F4ng ghi file.")
+                     (strcat "\nKh\U+00F4ng th\U+1EA5y ch\U+1EEF l\U+00FD tr\U+00ECnh tr\U+00EAn layer \U+0111\U+00E3 ch\U+1ECDn."
+                             " N\U+1EBFu l\U+00FD tr\U+00ECnh n\U+1EB1m trong ATTRIB c\U+1EE7a block th\U+00EC ph\U+1EA3i ph\U+00E1 kh\U+1ED1i"
+                             " ho\U+1EB7c ch\U+1ECDn layer ch\U+1EEF th\U+1EADt. T\U+00EDnh d\U+1EEBng, kh\U+00F4ng ghi file.")))
       )
     )
   )
@@ -102,7 +102,7 @@
       (setq drows (vl-sort drows '<))
       (cond
         ( (null drows)
-          (setq stop "\nKhông thấy mặt cắt nào đã Đăng ký trong vùng quét. Tính dừng, không ghi file.") )
+          (setq stop "\nKh\U+00F4ng th\U+1EA5y m\U+1EB7t c\U+1EAFt n\U+00E0o \U+0111\U+00E3 \U+0110\U+0103ng k\U+00FD trong v\U+00F9ng qu\U+00E9t. T\U+00EDnh d\U+1EEBng, kh\U+00F4ng ghi file.") )
         ( (cpg-dup-x drows)
           (setq keep nil prevr nil j 0)
           (foreach dx drows
@@ -112,7 +112,7 @@
             )
           )
           (setq drows (reverse keep))
-          (princ (strcat "\nGộp " (itoa j) " dóng trùng X thành một mặt cắt.")) )
+          (princ (strcat "\nG\U+1ED9p " (itoa j) " d\U+00F3ng tr\U+00F9ng X th\U+00E0nh m\U+1ED9t m\U+1EB7t c\U+1EAFt.")) )
       )
     )
   )
@@ -123,7 +123,7 @@
     (progn
       (setq lanes drows)
       (if (null cens)
-        (setq stop "\nKhông có mặt cắt đã Đăng ký. Tính dừng, không ghi file.")
+        (setq stop "\nKh\U+00F4ng c\U+00F3 m\U+1EB7t c\U+1EAFt \U+0111\U+00E3 \U+0110\U+0103ng k\U+00FD. T\U+00EDnh d\U+1EEBng, kh\U+00F4ng ghi file.")
       )
     )
   )
@@ -191,8 +191,8 @@
           (if (cp-source-visible-p (ssname sel i)) (setq nreg (1+ nreg)))
           (setq i (1+ i))))
       (if (> nreg 0)
-        (princ (strcat "\nBỏ qua " (itoa nreg)
-                       " REGION trên các layer KL; không cộng vào diện tích."))
+        (princ (strcat "\nB\U+1ECF qua " (itoa nreg)
+                       " REGION tr\U+00EAn c\U+00E1c layer KL; kh\U+00F4ng c\U+1ED9ng v\U+00E0o di\U+1EC7n t\U+00EDch."))
       )
     )
   )
@@ -238,7 +238,7 @@
           )
         )
         (foreach d drops
-          (princ (strcat "\nBỏ chữ lý trình thừa trên dóng: " d)))
+          (princ (strcat "\nB\U+1ECF ch\U+1EEF l\U+00FD tr\U+00ECnh th\U+1EEBa tr\U+00EAn d\U+00F3ng: " d)))
         (cond
           ( (null best) (setq nskip (1+ nskip)) )
           ( T
@@ -265,10 +265,10 @@
       (setq keep nil prevr nil)
       (foreach r rows
         (if (and prevr (= (car r) (car prevr)))
-          (princ (strcat "\nHai dóng cùng lý trình " (cpg-fixed (car r) 3 ".")
+          (princ (strcat "\nHai d\U+00F3ng c\U+00F9ng l\U+00FD tr\U+00ECnh " (cpg-fixed (car r) 3 ".")
                          " (X " (cpg-fixed (nth 2 prevr) 3 ".")
-                         " và X " (cpg-fixed (nth 2 r) 3 ".")
-                         "); giữ dóng X nhỏ hơn, bỏ dòng kia."))
+                         " v\U+00E0 X " (cpg-fixed (nth 2 r) 3 ".")
+                         "); gi\U+1EEF d\U+00F3ng X nh\U+1ECF h\U+01A1n, b\U+1ECF d\U+00F2ng kia."))
           (setq keep (cons r keep))
         )
         (setq prevr r)
@@ -293,8 +293,8 @@
       (cond
         ( (= ulab "raw")
           (progn
-            (princ (strcat "\nINSUNITS không phải mm, cm, hay mét."
-                           " Diện tích ghi theo đơn vị bản vẽ."))
+            (princ (strcat "\nINSUNITS kh\U+00F4ng ph\U+1EA3i mm, cm, hay m\U+00E9t."
+                           " Di\U+1EC7n t\U+00EDch ghi theo \U+0111\U+01A1n v\U+1ECB b\U+1EA3n v\U+1EBD."))
             (setq head (list "Ly trinh" "Ly trinh (m)"))
             (foreach lay kl
               (setq head (append head (list (strcat "DT " lay))))
@@ -308,7 +308,7 @@
           )
         )
       )
-      (if (and warn (= ins 0)) (princ "\nINSUNITS = 0, giả định mét."))
+      (if (and warn (= ins 0)) (princ "\nINSUNITS = 0, gi\U+1EA3 \U+0111\U+1ECBnh m\U+00E9t."))
     )
   )
 
@@ -324,8 +324,8 @@
       (foreach lay kl
         (if (null (cpg-safe-lay lay sep))
           (progn
-            (princ (strcat "\nLayer " lay " có dấu phân cách, dấu nháy, xuống dòng,"
-                           " hoặc ký tự công thức ở đầu. Tính dừng, không ghi file."))
+            (princ (strcat "\nLayer " lay " c\U+00F3 d\U+1EA5u ph\U+00E2n c\U+00E1ch, d\U+1EA5u nh\U+00E1y, xu\U+1ED1ng d\U+00F2ng,"
+                           " ho\U+1EB7c k\U+00FD t\U+1EF1 c\U+00F4ng th\U+1EE9c \U+1EDF \U+0111\U+1EA7u. T\U+00EDnh d\U+1EEBng, kh\U+00F4ng ghi file."))
             (setq safe nil)
           )
         )
@@ -334,12 +334,12 @@
         (progn
           (setq perf (h566-perf "KL/chuan-bi-CSV" perf))
           (h566-perf "KL/tong-truoc-hop-file" total)
-          (setq path (getfiled "Xuất CSV Ly Trinh" "" "csv" 1))
+          (setq path (getfiled "Xu\U+1EA5t CSV Ly Trinh" "" "csv" 1))
           (setq perf (h566-perf "KL/hop-chon-file" perf))
           (setq fp (if path (open path "w") nil))
           (cond
             ( (null fp)
-              (princ "\nChưa chọn đường dẫn hoặc không mở được file. Tính dừng, không ghi file.") )
+              (princ "\nCh\U+01B0a ch\U+1ECDn \U+0111\U+01B0\U+1EDDng d\U+1EABn ho\U+1EB7c kh\U+00F4ng m\U+1EDF \U+0111\U+01B0\U+1EE3c file. T\U+00EDnh d\U+1EEBng, kh\U+00F4ng ghi file.") )
             ( T
               (write-line (strcat "sep=" sep) fp)
               (write-line (cpg-csv head sep) fp)
@@ -359,10 +359,10 @@
                 (setq nrow (1+ nrow))
               )
               (close fp)
-              (princ (strcat "\nTính đã ghi " (itoa nrow) " mặt cắt vào " path
-                             ", bỏ " (itoa nskip) " dóng không có chữ, "
-                             (itoa nbad) " chữ không đọc được lý trình, "
-                             (itoa ndrop) " chữ thừa trên một dóng, "
+              (princ (strcat "\nT\U+00EDnh \U+0111\U+00E3 ghi " (itoa nrow) " m\U+1EB7t c\U+1EAFt v\U+00E0o " path
+                             ", b\U+1ECF " (itoa nskip) " d\U+00F3ng kh\U+00F4ng c\U+00F3 ch\U+1EEF, "
+                             (itoa nbad) " ch\U+1EEF kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c l\U+00FD tr\U+00ECnh, "
+                             (itoa ndrop) " ch\U+1EEF th\U+1EEBa tr\U+00EAn m\U+1ED9t d\U+00F3ng, "
                              (itoa nreg) " REGION."))
             )
           )
@@ -400,11 +400,11 @@
 ;; c:CPDGX selects a station layer, then exports its registered default layers.
 ;; It neither remeasures a source TK sample nor changes the shared GUI settings.
 (defun h566-op-cpdgx ( / txt)
-  (setq txt (cpg-pick "\nChọn chữ lý trình mẫu: " T))
+  (setq txt (cpg-pick "\nCh\U+1ECDn ch\U+1EEF l\U+00FD tr\U+00ECnh m\U+1EABu: " T))
   (if txt
     (cpg-export (list (car txt))
                 (list "566_CPDG_LDXKC" "566_CPDG_TC") nil nil)
-    (princ "\nChưa chọn chữ lý trình. CPDGX dừng, không ghi file.")
+    (princ "\nCh\U+01B0a ch\U+1ECDn ch\U+1EEF l\U+00FD tr\U+00ECnh. CPDGX d\U+1EEBng, kh\U+00F4ng ghi file.")
   )
   (princ)
 )

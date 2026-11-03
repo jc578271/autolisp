@@ -81,14 +81,14 @@
                           (setq near (list d (cadr g)))
                         )
                       )
-                      (princ (strcat "\nBỏ qua lý trình " (cdr (assoc 1 ed))
+                      (princ (strcat "\nB\U+1ECF qua l\U+00FD tr\U+00ECnh " (cdr (assoc 1 ed))
                         (if near
-                          (strcat ": dóng gần nhất lệch X " (rtos (car near) 2 7)
-                            ", cần X " (rtos (+ tx off) 2 7)
+                          (strcat ": d\U+00F3ng g\U+1EA7n nh\U+1EA5t l\U+1EC7ch X " (rtos (car near) 2 7)
+                            ", c\U+1EA7n X " (rtos (+ tx off) 2 7)
                             (if (kg-band-meet (cadr near) band)
-                              ", khớp dải Y nhưng khác X."
-                              ", ngoài dải Y của mặt cắt."))
-                          ": không có dóng trong vùng chọn.")))
+                              ", kh\U+1EDBp d\U+1EA3i Y nh\U+01B0ng kh\U+00E1c X."
+                              ", ngo\U+00E0i d\U+1EA3i Y c\U+1EE7a m\U+1EB7t c\U+1EAFt."))
+                          ": kh\U+00F4ng c\U+00F3 d\U+00F3ng trong v\U+00F9ng ch\U+1ECDn.")))
                     )
                   )
                   ;; Every candidate must also satisfy the sampled signed TK
@@ -120,17 +120,17 @@
                                   )
                                 )
                               )
-                              (princ (strcat "\nBỏ qua lý trình "
+                              (princ (strcat "\nB\U+1ECF qua l\U+00FD tr\U+00ECnh "
                                 (cdr (assoc 1 ed))
                                 ;; Seven decimals: the rejection threshold is
                                 ;; 1e-6, so a 3-decimal print would show "0.000"
                                 ;; for exactly the near-miss this message is for.
                                 (if (numberp tkres)
-                                  (strcat ": lệch X Text TK gần nhất "
+                                  (strcat ": l\U+1EC7ch X Text TK g\U+1EA7n nh\U+1EA5t "
                                           (rtos tkres 2 7)
-                                          " (mẫu tkoff " (rtos tkoff 2 7)
+                                          " (m\U+1EABu tkoff " (rtos tkoff 2 7)
                                           ", Text TK X " (rtos tkx 2 7) ").")
-                                  ": không có chữ Text TK trong vùng chọn.")))
+                                  ": kh\U+00F4ng c\U+00F3 ch\U+1EEF Text TK trong v\U+00F9ng ch\U+1ECDn.")))
                             )
                           )
                         )
@@ -194,15 +194,15 @@
         )
       (cond
         ( amb
-          (if *GUI-FROM* (princ "\nNhiều dóng cùng khớp lý trình và Text TK."))
+          (if *GUI-FROM* (princ "\nNhi\U+1EC1u d\U+00F3ng c\U+00F9ng kh\U+1EDBp l\U+00FD tr\U+00ECnh v\U+00E0 Text TK."))
           nil )
         ( (null out)
           (if *GUI-FROM*
             (princ (cond
-                     ( (= 0 nst) "\nKhông thấy chữ lý trình trong vùng chọn." )
+                     ( (= 0 nst) "\nKh\U+00F4ng th\U+1EA5y ch\U+1EEF l\U+00FD tr\U+00ECnh trong v\U+00F9ng ch\U+1ECDn." )
                      ( (> tkbad 0)
-                       "\nDóng tim không khớp khoảng X Text TK hiện tại." )
-                     ( T "\nKhông có dóng tim khớp X lý trình trong vùng chọn." ))))
+                       "\nD\U+00F3ng tim kh\U+00F4ng kh\U+1EDBp kho\U+1EA3ng X Text TK hi\U+1EC7n t\U+1EA1i." )
+                     ( T "\nKh\U+00F4ng c\U+00F3 d\U+00F3ng tim kh\U+1EDBp X l\U+00FD tr\U+00ECnh trong v\U+00F9ng ch\U+1ECDn." ))))
           nil )
         ( T (reverse out) )
       )
@@ -212,10 +212,10 @@
         (princ
           (cond
             ( (not (numberp off))
-              "\nChưa đo được khoảng X giữa lý trình và dóng TK." )
+              "\nCh\U+01B0a \U+0111o \U+0111\U+01B0\U+1EE3c kho\U+1EA3ng X gi\U+1EEFa l\U+00FD tr\U+00ECnh v\U+00E0 d\U+00F3ng TK." )
             ( (null tklay)
-              "\nThiếu mẫu Text TK. dóng TK dừng." )
-            ( T "\nChưa đo được khoảng X giữa dóng TK và Text TK." )
+              "\nThi\U+1EBFu m\U+1EABu Text TK. d\U+00F3ng TK d\U+1EEBng." )
+            ( T "\nCh\U+01B0a \U+0111o \U+0111\U+01B0\U+1EE3c kho\U+1EA3ng X gi\U+1EEFa d\U+00F3ng TK v\U+00E0 Text TK." )
           )))
       nil
     )

@@ -21,7 +21,7 @@
   (setq pts (if segs (kg-chain segs)))
   (if (or (null pts) (null (cdr pts)))
     (progn
-      (cp-reg-say "gốc dóng không có chuỗi thẳng hai đầu (block, cung hoặc đa giác cong)"
+      (cp-reg-say "g\U+1ED1c d\U+00F3ng kh\U+00F4ng c\U+00F3 chu\U+1ED7i th\U+1EB3ng hai \U+0111\U+1EA7u (block, cung ho\U+1EB7c \U+0111a gi\U+00E1c cong)"
                   (cdr (assoc 5 ed)) (if ted (cdr (assoc 5 ted))) txt)
       nil)
     (progn
@@ -40,7 +40,7 @@
               (<= (abs (- (cadr top) (cadr bot))) 1e-8)
               (<= (distance (cp-reg-xy top) (cp-reg-xy bot)) 1e-8))
         (progn
-          (cp-reg-say "thiếu handle/X trục hoặc dóng trùng đầu"
+          (cp-reg-say "thi\U+1EBFu handle/X tr\U+1EE5c ho\U+1EB7c d\U+00F3ng tr\U+00F9ng \U+0111\U+1EA7u"
                       sguide stag txt)
           nil)
         (progn
@@ -82,7 +82,7 @@
                                    (not (cp-lay-bad clayer))))
           (if (not done)
             (cp-reg-say
-              (strcat "layer đầu ra không dùng được (khóa/đóng băng/không có): "
+              (strcat "layer \U+0111\U+1EA7u ra kh\U+00F4ng d\U+00F9ng \U+0111\U+01B0\U+1EE3c (kh\U+00F3a/\U+0111\U+00F3ng b\U+0103ng/kh\U+00F4ng c\U+00F3): "
                       (if (= (type layer) 'STR) layer "nil"))
               sguide stag txt)
           )
@@ -99,8 +99,8 @@
               (setq done (and dt db))
               (if (not done)
                 (cp-reg-say
-                  (strcat "entmake/XDATA chấm "
-                          (if (null dt) "trên" "dưới") " thất bại")
+                  (strcat "entmake/XDATA ch\U+1EA5m "
+                          (if (null dt) "tr\U+00EAn" "d\U+01B0\U+1EDBi") " th\U+1EA5t b\U+1EA1i")
                   sguide stag txt)
               )
             )
@@ -137,7 +137,7 @@
               T)
             (progn
               (foreach en made (if (h566-live-p en) (entdel en)))
-              (if fault (h566-stop "tạo marker bị hủy/lỗi; đã bỏ bộ mới, giữ bộ cũ."))
+              (if fault (h566-stop "t\U+1EA1o marker b\U+1ECB h\U+1EE7y/l\U+1ED7i; \U+0111\U+00E3 b\U+1ECF b\U+1ED9 m\U+1EDBi, gi\U+1EEF b\U+1ED9 c\U+0169."))
               nil)
           )
         )
@@ -145,5 +145,5 @@
     )
   )
     )
-    (progn (cp-reg-say "bán kính chưa hợp lệ hoặc nguồn không hiển thị" nil nil nil) nil))
+    (progn (cp-reg-say "b\U+00E1n k\U+00EDnh ch\U+01B0a h\U+1EE3p l\U+1EC7 ho\U+1EB7c ngu\U+1ED3n kh\U+00F4ng hi\U+1EC3n th\U+1ECB" nil nil nil) nil))
 )

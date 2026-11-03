@@ -14,7 +14,7 @@
     (setq *GUI-FROM* nil *GUI-WIN* nil *GUI-ZONE* nil)
     (setq *error* olderr)
     (if (and msg (not (wcmatch (strcase msg) "*CANCEL*,*QUIT*")))
-      (princ (strcat "\nđánh cấp dừng vì lỗi: " msg))
+      (princ (strcat "\n\U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng v\U+00EC l\U+1ED7i: " msg))
     )
     (if (and uopen (= (getvar "CMDACTIVE") 0))
       (progn
@@ -34,17 +34,17 @@
     ( (progn
         (setq picked (if *GUI-FROM*
                        (tb-lay-list (gui-lay-get (tb-noi-lab)))
-                       (tb-pick-lays "\nNối nét thấp (các nét, không cần thứ tự, Enter để xong): ")))
+                       (tb-pick-lays "\nN\U+1ED1i n\U+00E9t th\U+1EA5p (c\U+00E1c n\U+00E9t, kh\U+00F4ng c\U+1EA7n th\U+1EE9 t\U+1EF1, Enter \U+0111\U+1EC3 xong): ")))
         (setq work (cp-st-visible-lays picked))
         (null work))
-      (princ "\nChưa chọn layer nối. đánh cấp dừng.") )
+      (princ "\nCh\U+01B0a ch\U+1ECDn layer n\U+1ED1i. \U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng.") )
     ( (tb-lays-wild work)
-      (alert (strcat "Tên layer chứa ký tự đặc biệt mà ssget hiểu là wildcard."
-                     "\nđánh cấp dừng.")) )
+      (alert (strcat "T\U+00EAn layer ch\U+1EE9a k\U+00FD t\U+1EF1 \U+0111\U+1EB7c bi\U+1EC7t m\U+00E0 ssget hi\U+1EC3u l\U+00E0 wildcard."
+                     "\n\U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng.")) )
     ( (tb-lays-blocked work nil)
-      (alert (strcat "Layer đang đóng băng, đang khóa,"
-                     "\nhoặc không thấy layer trong bản vẽ."
-                     "\nđánh cấp dừng.")) )
+      (alert (strcat "Layer \U+0111ang \U+0111\U+00F3ng b\U+0103ng, \U+0111ang kh\U+00F3a,"
+                     "\nho\U+1EB7c kh\U+00F4ng th\U+1EA5y layer trong b\U+1EA3n v\U+1EBD."
+                     "\n\U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng.")) )
 
     ;; -----------------------------------------------------------------------
     ;; the edit
@@ -52,14 +52,14 @@
       (if *GUI-FROM*
         (setq p1 (car *GUI-WIN*) p2 (cadr *GUI-WIN*))
         (progn
-          (setq p1 (getpoint "\nGóc thứ nhất, hoặc Enter để lấy cả bản vẽ: "))
+          (setq p1 (getpoint "\nG\U+00F3c th\U+1EE9 nh\U+1EA5t, ho\U+1EB7c Enter \U+0111\U+1EC3 l\U+1EA5y c\U+1EA3 b\U+1EA3n v\U+1EBD: "))
           (if p1
-            (setq p2 (getcorner p1 "\nGóc còn lại: "))
+            (setq p2 (getcorner p1 "\nG\U+00F3c c\U+00F2n l\U+1EA1i: "))
           )
         )
       )
       (if (and p1 (not p2))
-        (princ "\nChưa chọn góc thứ hai. đánh cấp dừng.")
+        (princ "\nCh\U+01B0a ch\U+1ECDn g\U+00F3c th\U+1EE9 hai. \U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng.")
         (progn
           (setq perf (h566-perf "bat-dau-danhcap" nil))
           (setq flt (list (cons 0 "LINE,ARC,SPLINE,LWPOLYLINE,POLYLINE")
@@ -91,7 +91,7 @@
           ;; station circles with a positive radius; source calibration is not needed.
           (if (and *GUI-FROM* p1 p2)
             (progn
-              (setq txtlay (tb-lay-list (gui-lay-get "Lý trình")))
+              (setq txtlay (tb-lay-list (gui-lay-get "L\U+00FD tr\U+00ECnh")))
               (setq w1 (trans p1 1 0) w2 (trans p2 1 0))
               (setq cens
                 (if (and txtlay (numberp *CPDG-RAD*) (> *CPDG-RAD* 0.0))
@@ -104,7 +104,7 @@
               (if (null cens)
                 (progn
                   (setq all-lst nil)
-                  (princ "\nChưa đủ lý trình và bán kính cho vùng chọn. đánh cấp dừng."))
+                  (princ "\nCh\U+01B0a \U+0111\U+1EE7 l\U+00FD tr\U+00ECnh v\U+00E0 b\U+00E1n k\U+00EDnh cho v\U+00F9ng ch\U+1ECDn. \U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng."))
                 (progn
                   (setq keep nil)
                   (foreach e all-lst
@@ -122,7 +122,7 @@
           (setq perf (h566-perf "loc-vong-tron-va-COM-box" perf))
 
           (if (null all-lst)
-            (princ "\nVùng chọn không có nét nối. đánh cấp dừng.")
+            (princ "\nV\U+00F9ng ch\U+1ECDn kh\U+00F4ng c\U+00F3 n\U+00E9t n\U+1ED1i. \U+0111\U+00E1nh c\U+1EA5p d\U+1EEBng.")
             (progn
               (setvar "OSMODE" 0)
               (setvar "CMDECHO" 0)
@@ -165,7 +165,7 @@
               (setq perf (h566-perf "noi-net" perf))
               (if (vl-catch-all-error-p paths)
                 (progn
-                  (princ (strcat "\nđánh cấp lỗi nối: " (vl-catch-all-error-message paths)))
+                  (princ (strcat "\n\U+0111\U+00E1nh c\U+1EA5p l\U+1ED7i n\U+1ED1i: " (vl-catch-all-error-message paths)))
                   (setq paths nil)
                 )
               )
@@ -180,7 +180,7 @@
                   (if (null bad)
                     (progn
                       (setq bad T)
-                      (princ "\nđánh cấp không tạo được polyline.")
+                      (princ "\n\U+0111\U+00E1nh c\U+1EA5p kh\U+00F4ng t\U+1EA1o \U+0111\U+01B0\U+1EE3c polyline.")
                     )
                   )
                 )
@@ -195,15 +195,15 @@
               (setq *error* olderr)
 
               (h566-perf "tao-net-luu-cai-dat-Undo" perf)
-              (princ (strcat "\nđánh cấp đã vẽ " (itoa cnt-join)
-                             " nét mới từ " (itoa (length items))
-                             " nét thẳng, không xóa nét cũ, để lại "
-                             (itoa cnt-closed) " đường kín, bỏ qua "
+              (princ (strcat "\n\U+0111\U+00E1nh c\U+1EA5p \U+0111\U+00E3 v\U+1EBD " (itoa cnt-join)
+                             " n\U+00E9t m\U+1EDBi t\U+1EEB " (itoa (length items))
+                             " n\U+00E9t th\U+1EB3ng, kh\U+00F4ng x\U+00F3a n\U+00E9t c\U+0169, \U+0111\U+1EC3 l\U+1EA1i "
+                             (itoa cnt-closed) " \U+0111\U+01B0\U+1EDDng k\U+00EDn, b\U+1ECF qua "
                              (itoa cnt-skip)
-                             (if skip-typ (strcat " kiểu " skip-typ) "")
+                             (if skip-typ (strcat " ki\U+1EC3u " skip-typ) "")
                              "."))
-              (princ "\nNét mới nằm trên layer H566_noinetthap. Lệnh không đổi layer hiện hành.")
-              (princ "\nMột lệnh U hoàn tác cả nhóm. Không ghi bản vẽ ra đĩa.")
+              (princ "\nN\U+00E9t m\U+1EDBi n\U+1EB1m tr\U+00EAn layer H566_noinetthap. L\U+1EC7nh kh\U+00F4ng \U+0111\U+1ED5i layer hi\U+1EC7n h\U+00E0nh.")
+              (princ "\nM\U+1ED9t l\U+1EC7nh U ho\U+00E0n t\U+00E1c c\U+1EA3 nh\U+00F3m. Kh\U+00F4ng ghi b\U+1EA3n v\U+1EBD ra \U+0111\U+0129a.")
             )
           )
         )

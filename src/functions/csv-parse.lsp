@@ -10,18 +10,22 @@
 )
 
 ;; cpg-flat-l keeps only K, k, M, m, digits, plus, dot, and comma.
+;; Legacy native text spells non-ANSI characters as \U+XXXX. Skip that whole
+;; escape: its '+' and hex digits are not part of the station number.
 (defun cpg-flat-l (cs out)
-  (if cs
-    (cpg-flat-l (cdr cs)
-      (if (or (and (>= (car cs) 48) (<= (car cs) 57))
-              (member (car cs) (list 43 44 46 75 77 107 109)))
-        (strcat out (vl-list->string (list (car cs))))
-        out
-      )
-    )
-    out
-  )
-)
+  (cond
+    ((null cs) out)
+    ((and (= (car cs) 92) (>= (length cs) 7)
+          (member (cadr cs) '(85 117)) (= (caddr cs) 43)
+          (wcmatch (vl-list->string (list (nth 3 cs) (nth 4 cs) (nth 5 cs) (nth 6 cs)))
+                   "[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]"))
+      (cpg-flat-l (cddddr (cdddr cs)) out))
+    (T
+      (cpg-flat-l (cdr cs)
+        (if (or (and (>= (car cs) 48) (<= (car cs) 57))
+                (member (car cs) (list 43 44 46 75 77 107 109)))
+          (strcat out (vl-list->string (list (car cs))))
+          out)))))
 
 ;; cpg-cut-k drops a font prefix so the station starts at its K.
 (defun cpg-cut-k (s / i)

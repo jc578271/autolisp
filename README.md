@@ -171,8 +171,32 @@ nhận ngoại lệ đóng điểm mút này. Chi tiết và checkpoint native t
    đúng file `C:/h566/hoang_566.lsp`, rồi gõ `H566` để mở GUI. Không đổi tên
    entry và không cần APPLOAD từng module.
 3. Có thể dùng thư mục khác thay `C:/h566/`, miễn giữ nguyên cấu trúc trên.
-   Thư mục có thể chứa dấu cách và ký tự Unicode; AutoLISP phải đọc được UTF-8
-   (mỗi LSP có đúng một BOM, newline CRLF) để chuỗi tiếng Việt hiển thị đúng.
+   Với AutoCAD đời cũ, nên dùng đường dẫn ASCII như `C:/h566/`; đường dẫn Unicode
+   còn phụ thuộc khả năng đọc đường dẫn của host. Mỗi LSP vẫn có đúng một BOM UTF-8
+   và newline CRLF.
+
+### Tương thích AutoCAD đời cũ
+
+- Các literal tiếng Việt trong LSP dùng Unicode escape `\U+XXXX`, không còn phụ
+  thuộc việc AutoLISP có đọc source UTF-8 hay không. Giá trị trong môi trường
+  Unicode được giữ nguyên; môi trường legacy nhận dạng escape native, không phải
+  chuỗi UTF-8 bị đọc sai thành `Chá»n...`. Không đổi Windows locale hoặc font.
+- Giữ DCL UTF-8 nguyên bản: Autodesk hỗ trợ UTF-8 DCL từ AutoCAD 2013. Không đổi
+  nhãn DCL sang không dấu hoặc thêm một bộ giao diện riêng.
+- Tên layer, linetype, TEXT/MTEXT và metadata H566REG được đọc bằng DXF native;
+  MTEXT dài ghép đủ các nhóm 3 và nhóm 1. Các API COM hình học, màu và Undo vẫn
+  được giữ, không phải mọi COM đều có lỗi Unicode.
+- Mốc lỗi thực tế là AutoCAD 2020 trên Windows bản đầy đủ. Kiểm tra tự động tại
+  đây dùng AutoCAD 2025 Core Console với `LISPSYS=0` và `1`, **không chứng minh**
+  đã chạy GUI/hình học trên mọi bản 2013–2020. Không tuyên bố hỗ trợ bản trước
+  2013 hoặc AutoCAD LT đời cũ. Không cần đặt `LISPSYS` trên AutoCAD 2020.
+- Sau cập nhật, sao chép đủ bộ nguồn, mở phiên AutoCAD mới và APPLOAD entry như
+  cũ. Chọn lại mẫu nếu cài đặt cũ lưu tên layer thành `?`; bản sửa không đoán
+  ngược ký tự đã mất. Nghiệm thu đăng ký, thao tác hình học và một lần Undo trên
+  **bản sao DWG** trước khi dùng cho bản vẽ chính.
+
+Tham chiếu: [Unicode DCL từ AutoCAD 2013](https://blog.autodesk.io/using-unicode-characters-in-dcl-files/),
+[LISPSYS và môi trường legacy](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-Core/files/GUID-1853092D-6E6D-4A06-8956-AD2C3DF203A3.htm).
 
 ### Xác định thư mục nguồn
 
@@ -219,6 +243,21 @@ python -I -X utf8 scripts/check_drawing_inputs.py --live-only
 `PASS` chỉ xác nhận phần nguồn tĩnh; không thay thế nghiệm thu bản vẽ. Các lệnh
 `uv run ... scripts/check_*.py` bên dưới thuộc bộ kiểm tra lịch sử không có
 trong checkout này và không được chạy lại cho quick 261101-lf2.
+
+Hồi quy tương thích legacy (Python chuẩn thư viện; mặc định chỉ kiểm tra nguồn):
+
+```bash
+python -I scripts/check_layer_lookup_legacy.py
+python -I scripts/check_legacy_native_reads.py
+python -I scripts/check_legacy_source.py
+```
+
+Thêm `--native "C:/Program Files/Autodesk/AutoCAD 2025/accoreconsole.exe"` để chạy
+fixture thật trong các Core Console profile riêng, khởi động lại giữa hai chế
+độ `LISPSYS=1/0`. Kiểm tra source nạp entry/46 module và đánh giá callback thật,
+nhưng không mở được DCL trong Core Console. Kiểm tra reader giữ rõ ranh giới
+COM được stub; không coi đó là thử ActiveX trên AutoCAD 2020 thật. Chỉ bản vẽ
+fixture tạm được dùng, không kết nối DWG đang mở của người dùng.
 
 Kiểm tra native chọn neo Bo K95 (AutoCAD đang mở và rảnh; chỉ tính toán, không
 sửa/lưu bản vẽ):

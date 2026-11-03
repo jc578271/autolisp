@@ -7,21 +7,21 @@
   (setq path (gui-path))
   (if (null path)
     (progn
-      (princ "\nKhông thấy hoang_566.dcl. H566 dừng.")
+      (princ "\nKh\U+00F4ng th\U+1EA5y hoang_566.dcl. H566 d\U+1EEBng.")
       (list 0 nil)
     )
     (progn
       (setq id (load_dialog path))
       (if (or (null id) (not (numberp id)) (< id 1))
         (progn
-          (princ "\nKhông mở được hộp thoại. H566 dừng.")
+          (princ "\nKh\U+00F4ng m\U+1EDF \U+0111\U+01B0\U+1EE3c h\U+1ED9p tho\U+1EA1i. H566 d\U+1EEBng.")
           (list 0 nil)
         )
         (progn
           (if (not (new_dialog "layers_gui" id))
             (progn
               (unload_dialog id)
-              (princ "\nKhông mở được hộp thoại. H566 dừng.")
+              (princ "\nKh\U+00F4ng m\U+1EDF \U+0111\U+01B0\U+1EE3c h\U+1ED9p tho\U+1EA1i. H566 d\U+1EEBng.")
               (list 0 nil)
             )
             (progn
@@ -51,7 +51,7 @@
 (defun gui-lay-loop (req / field rc res sel names n keep i x old)
   (setq field (cadr req))
   (if (not (or (= field "KL") (member field (gui-multi-keys))))
-    (princ "\nDòng layer không hợp lệ.")
+    (princ "\nD\U+00F2ng layer kh\U+00F4ng h\U+1EE3p l\U+1EC7.")
     (progn
       (setq rc 1)
       (while (and rc (/= rc 0))
@@ -83,7 +83,7 @@
                           (setq *LT-KL* old)
                           (gui-lay-put field old)
                         )
-                        (princ "\nXóa layer thất bại: chưa ghi được cài đặt. Giữ nguyên.")
+                        (princ "\nX\U+00F3a layer th\U+1EA5t b\U+1EA1i: ch\U+01B0a ghi \U+0111\U+01B0\U+1EE3c c\U+00E0i \U+0111\U+1EB7t. Gi\U+1EEF nguy\U+00EAn.")
                       )
                     )
                   )
@@ -130,7 +130,7 @@
             *GUI-TICK* (nth 14 old) *LT-PICK* (nth 15 old)
             *H566-MIG* (nth 16 old) *H566-GUI-VER* (nth 17 old)
             *CPDG-TK-OFF* (nth 18 old))
-      (princ "\nXóa tất cả thất bại: chưa ghi được cài đặt. Đã giữ nguyên giá trị.")
+      (princ "\nX\U+00F3a t\U+1EA5t c\U+1EA3 th\U+1EA5t b\U+1EA1i: ch\U+01B0a ghi \U+0111\U+01B0\U+1EE3c c\U+00E0i \U+0111\U+1EB7t. \U+0110\U+00E3 gi\U+1EEF nguy\U+00EAn gi\U+00E1 tr\U+1ECB.")
       nil
     )
   )

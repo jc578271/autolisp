@@ -73,33 +73,34 @@
 
 ;; Read only owned-marker metadata, not source geometry. Nil means the caller
 ;; must stop the operation; a successful no-app read still returns type/layer.
-(defun cp-reg-com-data (obj / codes vals app bad)
-  (vla-GetXData obj "H566REG" 'codes 'vals)
-  (setq codes (cp-reg-com-val codes) vals (cp-reg-com-val vals))
-  (if (and (listp codes) (listp vals) (= (length codes) (length vals))
-           (or (null codes) (and (= (car codes) 1001)
-                                (= (cp-reg-com-val (car vals)) "H566REG"))))
+;; Native entget with an explicit app filter preserves the stored layer and key
+;; characters; COM GetXData converted unsupported characters to '?'. The
+;; historical "com" names stay to avoid a cross-module symbol rename.
+(defun cp-reg-com-data (en / ed app bad p)
+  (setq ed (vl-catch-all-apply 'entget (list en '("H566REG"))))
+  (if (and (not (vl-catch-all-error-p ed)) ed)
     (progn
-      (if codes
+      (setq app (cp-reg-app-of ed))
+      (if app
         (progn
-          (setq app (list "H566REG") codes (cdr codes) vals (cdr vals))
-          (while codes
-            (if (numberp (car codes))
-              (setq app (cons (cons (car codes) (cp-reg-com-val (car vals))) app))
-              (setq bad T))
-            (setq codes (cdr codes) vals (cdr vals)))
-          (setq app (reverse app))))
-      (if (not bad) (list T app)))))
+          (foreach p (cdr app)
+            (if (not (numberp (car p))) (setq bad T)))
+          (if (not bad) (list T app)))
+        (list T nil)))))
 
-(defun cp-reg-com-ed (en / obj xd etyp layer)
-  (setq obj (vlax-ename->vla-object en) xd (cp-reg-com-data obj)
-        etyp (vla-get-ObjectName obj)
-        etyp (cond ((= etyp "AcDbText") "TEXT")
-                   ;; SOLID shares AcDbTrace metadata; ssget excludes TRACE.
-                   ((or (= etyp "AcDbSolid") (= etyp "AcDbTrace")) "SOLID")
-                   ((= etyp "AcDbLine") "LINE")
-                   ((= etyp "AcDbCircle") "CIRCLE"))
-        layer (vla-get-Layer obj))
-  (if (and xd etyp (= (type layer) 'STR))
-    (append (list (cons 0 etyp) (cons 8 layer))
-            (if (cadr xd) (list (list -3 (cadr xd)))))))
+(defun cp-reg-com-ed (en / ed xd etyp layer)
+  (setq ed (vl-catch-all-apply 'entget (list en)))
+  (if (vl-catch-all-error-p ed)
+    nil
+    (progn
+      (setq xd (cp-reg-com-data en)
+            etyp (cdr (assoc 0 ed))
+            etyp (cond ((= etyp "TEXT") "TEXT")
+                       ;; SOLID and TRACE share one marker shape; ssget excludes TRACE.
+                       ((or (= etyp "SOLID") (= etyp "TRACE")) "SOLID")
+                       ((= etyp "LINE") "LINE")
+                       ((= etyp "CIRCLE") "CIRCLE"))
+            layer (cdr (assoc 8 ed)))
+      (if (and xd etyp (= (type layer) 'STR))
+        (append (list (cons 0 etyp) (cons 8 layer))
+                (if (cadr xd) (list (list -3 (cadr xd)))))))))

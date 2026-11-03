@@ -123,7 +123,7 @@
       (if (findfile (strcat root "/hoang_566.lsp"))
         root
         (progn
-          (princ (strcat "\nH566: *H566-LOAD-ROOT* không chứa hoang_566.lsp: " root))
+          (princ (strcat "\nH566: *H566-LOAD-ROOT* kh\U+00F4ng ch\U+1EE9a hoang_566.lsp: " root))
           nil)))
     (progn
       (setq dirs (h566-loader-push (findfile "hoang_566.lsp") nil))
@@ -132,13 +132,13 @@
         (setq dirs (h566-loader-push "C:/h566/hoang_566.lsp" dirs)))
       (cond
         ( (null dirs)
-          (princ "\nH566: không xác định được thư mục chứa hoang_566.lsp.")
-          (princ "\nĐặt *H566-LOAD-ROOT* bằng thư mục autolisp rồi APPLOAD lại.")
+          (princ "\nH566: kh\U+00F4ng x\U+00E1c \U+0111\U+1ECBnh \U+0111\U+01B0\U+1EE3c th\U+01B0 m\U+1EE5c ch\U+1EE9a hoang_566.lsp.")
+          (princ "\n\U+0110\U+1EB7t *H566-LOAD-ROOT* b\U+1EB1ng th\U+01B0 m\U+1EE5c autolisp r\U+1ED3i APPLOAD l\U+1EA1i.")
           nil )
         ( (cdr dirs)
-          (princ "\nH566: nhiều thư mục chứa hoang_566.lsp, không tự chọn:")
+          (princ "\nH566: nhi\U+1EC1u th\U+01B0 m\U+1EE5c ch\U+1EE9a hoang_566.lsp, kh\U+00F4ng t\U+1EF1 ch\U+1ECDn:")
           (foreach dir (reverse dirs) (princ (strcat "\n  " dir)))
-          (princ "\nĐặt *H566-LOAD-ROOT* đúng thư mục autolisp rồi APPLOAD lại.")
+          (princ "\n\U+0110\U+1EB7t *H566-LOAD-ROOT* \U+0111\U+00FAng th\U+01B0 m\U+1EE5c autolisp r\U+1ED3i APPLOAD l\U+1EA1i.")
           nil )
         ( T (car dirs) )))))
 
@@ -151,10 +151,10 @@
         (setq paths (cons path paths))
         (if (null (findfile path))
           (setq missing (cons path missing))))
-      (setq missing (cons (strcat "mục manifest không hợp lệ: " module) missing))))
+      (setq missing (cons (strcat "m\U+1EE5c manifest kh\U+00F4ng h\U+1EE3p l\U+1EC7: " module) missing))))
   (if missing
     (progn
-      (princ "\nH566: kiểm tra module thất bại; không nạp file nào:")
+      (princ "\nH566: ki\U+1EC3m tra module th\U+1EA5t b\U+1EA1i; kh\U+00F4ng n\U+1EA1p file n\U+00E0o:")
       (foreach path (reverse missing) (princ (strcat "\n  " path)))
       nil)
     (reverse paths)))
@@ -167,9 +167,9 @@
         (setq res (vl-catch-all-apply 'load (list path)))
         (if (vl-catch-all-error-p res)
           (progn
-            (princ (strcat "\nH566: lỗi nạp module " path ": "
+            (princ (strcat "\nH566: l\U+1ED7i n\U+1EA1p module " path ": "
                            (vl-catch-all-error-message res)))
-            (princ "\nĐã dừng nạp tiếp. Các defun và side effect của module trước có thể còn trong phiên; không có rollback.")
+            (princ "\n\U+0110\U+00E3 d\U+1EEBng n\U+1EA1p ti\U+1EBFp. C\U+00E1c defun v\U+00E0 side effect c\U+1EE7a module tr\U+01B0\U+1EDBc c\U+00F3 th\U+1EC3 c\U+00F2n trong phi\U+00EAn; kh\U+00F4ng c\U+00F3 rollback.")
             (setq ok nil))
           (setq ok T)))))
   ok)
@@ -187,8 +187,8 @@
           (if ok
             (progn
               (setq *H566-LOAD-OK* T)
-              (princ (strcat "\nH566: đã nạp " (itoa (length paths))
-                             " module từ " root))))))))
+              (princ (strcat "\nH566: \U+0111\U+00E3 n\U+1EA1p " (itoa (length paths))
+                             " module t\U+1EEB " root))))))))
   *H566-LOAD-OK*)
 
 (setq *H566-MODULES*

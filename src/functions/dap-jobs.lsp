@@ -25,7 +25,7 @@
   (setq ed (if it (h566-read (car it) '(5 8)) nil))
   (strcat (if ed (cdr (assoc 5 ed)) "?")
           " [" (if ed (cdr (assoc 8 ed)) "?") "]"
-          " tâm=(" (rtos (bc-mid it 0) 2 3) "," (rtos (bc-mid it 1) 2 3) ")")
+          " t\U+00E2m=(" (rtos (bc-mid it 0) 2 3) "," (rtos (bc-mid it 1) 2 3) ")")
 )
 
 (defun cp-seg-pairs (items / it sa s out)

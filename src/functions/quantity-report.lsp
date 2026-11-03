@@ -26,15 +26,15 @@
   (setq clays (if kl (cp-st-visible-lays kl)))
   (cond
     ( (null tlay)
-      (setq stop "\nChưa chọn layer chữ lý trình. Quét X/cao độ dừng, không ghi file.") )
+      (setq stop "\nCh\U+01B0a ch\U+1ECDn layer ch\U+1EEF l\U+00FD tr\U+00ECnh. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file.") )
     ( (null kl)
-      (setq stop "\nChưa chọn layer KL. Quét X/cao độ dừng, không ghi file.") )
+      (setq stop "\nCh\U+01B0a ch\U+1ECDn layer KL. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file.") )
     ( (null clays)
-      (setq stop "\nKhông có layer KL nào đang hiện. Quét X/cao độ dừng, không ghi file.") )
+      (setq stop "\nKh\U+00F4ng c\U+00F3 layer KL n\U+00E0o \U+0111ang hi\U+1EC7n. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file.") )
     ( (null tklays)
-      (setq stop "\nChưa chọn layer Text TK. Quét X/cao độ dừng, không ghi file.") )
+      (setq stop "\nCh\U+01B0a ch\U+1ECDn layer Text TK. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file.") )
     ( (not (numberp tkoff))
-      (setq stop "\nChưa có hiệu chuẩn Text TK/Dóng TK. Quét X/cao độ dừng, không ghi file.") )
+      (setq stop "\nCh\U+01B0a c\U+00F3 hi\U+1EC7u chu\U+1EA9n Text TK/D\U+00F3ng TK. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file.") )
   )
   (if (null stop)
     (progn
@@ -43,10 +43,10 @@
         (if (null (cpg-safe-lay lay sep))
           (progn
             (setq safe nil)
-            (princ (strcat "\nLayer " lay " có dấu phân cách, dấu nháy, hoặc"
-                           " ký tự công thức ở đầu.")))))
+            (princ (strcat "\nLayer " lay " c\U+00F3 d\U+1EA5u ph\U+00E2n c\U+00E1ch, d\U+1EA5u nh\U+00E1y, ho\U+1EB7c"
+                           " k\U+00FD t\U+1EF1 c\U+00F4ng th\U+1EE9c \U+1EDF \U+0111\U+1EA7u.")))))
       (if (not safe)
-        (setq stop "\nLayer KL không an toàn cho CSV. Quét X/cao độ dừng, không ghi file."))
+        (setq stop "\nLayer KL kh\U+00F4ng an to\U+00E0n cho CSV. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file."))
     )
   )
   ;; The new report is confined to the space the user is working in. A nil
@@ -59,7 +59,7 @@
       (if (and (numberp cvport) (> cvport 1)) (setq ctab "Model"))
       (if (not (and (numberp cvport) (>= cvport 1)
                     (= (type ctab) 'STR) (/= ctab "")))
-        (setq stop "\nKhông xác định được không gian bản vẽ hiện tại. Quét X/cao độ dừng, không ghi file."))
+        (setq stop "\nKh\U+00F4ng x\U+00E1c \U+0111\U+1ECBnh \U+0111\U+01B0\U+1EE3c kh\U+00F4ng gian b\U+1EA3n v\U+1EBD hi\U+1EC7n t\U+1EA1i. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file."))
     )
   )
   (setq perf (h566-perf "XH/kiem-tra-dau-vao" perf))
@@ -67,7 +67,7 @@
     (progn
       (setq tkres (vl-catch-all-apply 'ltq-tks (list tklays ctab)))
       (if (vl-catch-all-error-p tkres)
-        (setq stop "\nLỗi đọc Text TK; quét dừng, không ghi file."))))
+        (setq stop "\nL\U+1ED7i \U+0111\U+1ECDc Text TK; qu\U+00E9t d\U+1EEBng, kh\U+00F4ng ghi file."))))
   (if (and (null stop) (= (car tkres) "err"))
     (setq stop (strcat "\n" (cadr tkres) ".")))
   (if (null stop) (setq tks (cadr tkres)))
@@ -78,7 +78,7 @@
     (progn
       (setq stres (vl-catch-all-apply 'ltq-sts (list tlay ctab)))
       (if (vl-catch-all-error-p stres)
-        (setq stop "\nLỗi đọc chữ lý trình; quét dừng, không ghi file."))))
+        (setq stop "\nL\U+1ED7i \U+0111\U+1ECDc ch\U+1EEF l\U+00FD tr\U+00ECnh; qu\U+00E9t d\U+1EEBng, kh\U+00F4ng ghi file."))))
   (if (and (null stop) (= (car stres) "err"))
     (setq stop (strcat "\n" (cadr stres) ".")))
   (if (null stop) (setq sts (cadr stres)))
@@ -93,7 +93,7 @@
     (setq off (cpg-off)))
   (if (null stop)
     (if (null all)
-      (setq stop "\nKhông thấy mặt cắt nào đã Đăng ký. Quét X/cao độ dừng, không ghi file.")
+      (setq stop "\nKh\U+00F4ng th\U+1EA5y m\U+1EB7t c\U+1EAFt n\U+00E0o \U+0111\U+00E3 \U+0110\U+0103ng k\U+00FD. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file.")
       (progn
         (setq wr nil)
         (foreach row all
@@ -102,7 +102,7 @@
             (setq wr (cons row wr))))
         (setq wr (reverse wr))
         (if (null wr)
-          (setq stop "\nKhông có mặt cắt đã Đăng ký trong vùng quét. Quét X/cao độ dừng, không ghi file."))
+          (setq stop "\nKh\U+00F4ng c\U+00F3 m\U+1EB7t c\U+1EAFt \U+0111\U+00E3 \U+0110\U+0103ng k\U+00FD trong v\U+00F9ng qu\U+00E9t. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file."))
       )
     )
   )
@@ -134,7 +134,7 @@
                                   (cons 410 ctab)))))
       (setq detail (h566-perf "XH/nguon/chon-KL" detail))
       (if (vl-catch-all-error-p sel)
-        (setq stop "\nLỗi chọn đối tượng theo layer KL. Quét X/cao độ dừng, không ghi file.")
+        (setq stop "\nL\U+1ED7i ch\U+1ECDn \U+0111\U+1ED1i t\U+01B0\U+1EE3ng theo layer KL. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file.")
         (setq rows nil i 0))
       (if (and (null stop) sel)
         (while (< i (sslength sel))
@@ -143,7 +143,7 @@
           (setq owner-ms (+ owner-ms (h566-perf nil tick)))
           (if (null osp)
             (setq line (ltq-line nil (ltq-token en 5) (ltq-token en 8)
-                                 nil "không xác định được không gian bản vẽ"
+                                 nil "kh\U+00F4ng x\U+00E1c \U+0111\U+1ECBnh \U+0111\U+01B0\U+1EE3c kh\U+00F4ng gian b\U+1EA3n v\U+1EBD"
                                  nil nil nil nil dec))
             (progn
               ;; ponytail: cache per OwnerID for this report only, not per object.
@@ -180,7 +180,7 @@
               (setq geom-ms (+ geom-ms (h566-perf nil tick)))
               (if (vl-catch-all-error-p line)
                 (setq line (ltq-line nil (ltq-token en 5) (ltq-token en 8)
-                                     nil "lỗi đọc thuộc tính đối tượng"
+                                     nil "l\U+1ED7i \U+0111\U+1ECDc thu\U+1ED9c t\U+00EDnh \U+0111\U+1ED1i t\U+01B0\U+1EE3ng"
                                      nil nil nil nil dec)))))
           (if line
             (progn
@@ -189,8 +189,8 @@
                 (setq nok (1+ nok))
                 (progn
                   (setq nbad (1+ nbad))
-                  (princ (strcat "\nBỏ qua đối tượng " (cadr line)
-                                 " tại " (car (caddr line))
+                  (princ (strcat "\nB\U+1ECF qua \U+0111\U+1ED1i t\U+01B0\U+1EE3ng " (cadr line)
+                                 " t\U+1EA1i " (car (caddr line))
                                  " (layer " (nth 1 (caddr line)) "): "
                                  (nth 7 (caddr line))))))))
           (setq i (1+ i))
@@ -200,7 +200,7 @@
       (h566-perf "XH/nguon/KL-metadata-bbox-hinh" (list geom-ms))
       (setq rows (reverse rows))
       (if (and (null stop) (null rows))
-        (setq stop "\nKhông có đối tượng nào trên layer KL trong vùng quét. Quét X/cao độ dừng, không ghi file."))
+        (setq stop "\nKh\U+00F4ng c\U+00F3 \U+0111\U+1ED1i t\U+01B0\U+1EE3ng n\U+00E0o tr\U+00EAn layer KL trong v\U+00F9ng qu\U+00E9t. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file."))
     )
   )
   (setq perf (h566-perf "XH/chon-nguon-TK-va-hinh-hoc" perf))
@@ -218,22 +218,22 @@
       (setq perf (h566-perf "XH/tao-CSV" perf))
       (h566-perf "XH/tong-truoc-hop-file" total)
       (setq path (vl-catch-all-apply 'getfiled
-                   (list "Xuất CSV X/cao độ đỉnh trên" "" "csv" 1)))
+                   (list "Xu\U+1EA5t CSV X/cao \U+0111\U+1ED9 \U+0111\U+1EC9nh tr\U+00EAn" "" "csv" 1)))
       (setq perf (h566-perf "XH/hop-chon-file" perf))
       (cond
         ( (vl-catch-all-error-p path)
-          (princ "\nLỗi hộp chọn file. Quét X/cao độ dừng, không ghi file.") )
+          (princ "\nL\U+1ED7i h\U+1ED9p ch\U+1ECDn file. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file.") )
         ( (or (null path) (/= (type path) 'STR))
-          (princ "\nChưa chọn đường dẫn. Quét X/cao độ dừng, không ghi file.") )
+          (princ "\nCh\U+01B0a ch\U+1ECDn \U+0111\U+01B0\U+1EDDng d\U+1EABn. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file.") )
         ( (vl-catch-all-error-p (vl-catch-all-apply 'findfile (list path)))
-          (princ "\nLỗi kiểm tra file đích. Quét X/cao độ dừng, không ghi file.") )
+          (princ "\nL\U+1ED7i ki\U+1EC3m tra file \U+0111\U+00EDch. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file.") )
         ( (findfile path)
-          (princ "\nFile đã tồn tại; chọn tên mới. Quét X/cao độ dừng, không ghi file.") )
+          (princ "\nFile \U+0111\U+00E3 t\U+1ED3n t\U+1EA1i; ch\U+1ECDn t\U+00EAn m\U+1EDBi. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file.") )
         ( T
           (setq fp (vl-catch-all-apply 'open (list path "w")))
           (cond
             ( (or (vl-catch-all-error-p fp) (null fp))
-              (princ "\nKhông mở được file. Quét X/cao độ dừng, không ghi file.") )
+              (princ "\nKh\U+00F4ng m\U+1EDF \U+0111\U+01B0\U+1EE3c file. Qu\U+00E9t X/cao \U+0111\U+1ED9 d\U+1EEBng, kh\U+00F4ng ghi file.") )
             ( T
               (setq werr nil)
               (foreach ln (cons (strcat "sep=" sep) (cons (ltq-csv head sep) body))
@@ -244,11 +244,11 @@
               (if (vl-catch-all-error-p (vl-catch-all-apply 'close (list fp)))
                 (setq werr T))
               (if werr
-                (princ (strcat "\nGhi file lỗi tại " path
-                               "; đã đóng file và không coi là thành công."))
-                (princ (strcat "\nQuét X/cao độ đã ghi " (itoa nok)
-                               " đối tượng vào " path ", bỏ " (itoa nbad)
-                               " đối tượng."))))))
+                (princ (strcat "\nGhi file l\U+1ED7i t\U+1EA1i " path
+                               "; \U+0111\U+00E3 \U+0111\U+00F3ng file v\U+00E0 kh\U+00F4ng coi l\U+00E0 th\U+00E0nh c\U+00F4ng."))
+                (princ (strcat "\nQu\U+00E9t X/cao \U+0111\U+1ED9 \U+0111\U+00E3 ghi " (itoa nok)
+                               " \U+0111\U+1ED1i t\U+01B0\U+1EE3ng v\U+00E0o " path ", b\U+1ECF " (itoa nbad)
+                               " \U+0111\U+1ED1i t\U+01B0\U+1EE3ng."))))))
       )
     )
   )

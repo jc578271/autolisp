@@ -38,19 +38,19 @@
                      dest dflag src-ed prior newent owned status moved failed lbad)
 
   ;; install the handler before any prompt, and never bind the symbol T
-  (setq opname (if (= side-mode "sides") "mở rộng biên K98" "mở rộng đáy k98")
+  (setq opname (if (= side-mode "sides") "m\U+1EDF r\U+1ED9ng bi\U+00EAn K98" "m\U+1EDF r\U+1ED9ng \U+0111\U+00E1y k98")
         olderr *error*)
   (setq osmd (getvar "OSMODE") cmdch (getvar "CMDECHO") uopen nil)
   (defun *error* (msg)
     (setq *GUI-FROM* nil *GUI-WIN* nil *GUI-ZONE* nil)
     (setq *error* olderr)
     (if (and msg (not (wcmatch (strcase msg) "*CANCEL*,*QUIT*")))
-      (princ (strcat "\n" opname " dừng vì lỗi: " msg))
+      (princ (strcat "\n" opname " d\U+1EEBng v\U+00EC l\U+1ED7i: " msg))
     )
     ;; A busy host is reported, not cancelled from an error handler: no
     ;; command, entity, view or undo work runs until the host is idle.
     (if (/= (getvar "CMDACTIVE") 0)
-      (princ "\nlệnh còn bận; chưa tự hủy. Kiểm tra bản sao trước khi tiếp tục.")
+      (princ "\nl\U+1EC7nh c\U+00F2n b\U+1EADn; ch\U+01B0a t\U+1EF1 h\U+1EE7y. Ki\U+1EC3m tra b\U+1EA3n sao tr\U+01B0\U+1EDBc khi ti\U+1EBFp t\U+1EE5c.")
       (progn
         (if (numberp mode)
           (vl-catch-all-apply 'setvar (list "TRIMEXTENDMODE" mode))
@@ -60,7 +60,7 @@
           (progn
             (setq ustate (cp-undo-close uopen T nil) uopen (car ustate))
             (if uopen
-              (princ "\nChưa xác nhận đóng nhóm hoàn tác của lệnh; kiểm tra bản sao."))
+              (princ "\nCh\U+01B0a x\U+00E1c nh\U+1EADn \U+0111\U+00F3ng nh\U+00F3m ho\U+00E0n t\U+00E1c c\U+1EE7a l\U+1EC7nh; ki\U+1EC3m tra b\U+1EA3n sao."))
           )
         )
       )
@@ -77,10 +77,10 @@
         (setq lays nil)
         (if *GUI-FROM*
           (setq lays (kb-k98-lays))
-          (setq lays (tb-pick-lays "\nChọn layer K98 (Enter để xong): "))
+          (setq lays (tb-pick-lays "\nCh\U+1ECDn layer K98 (Enter \U+0111\U+1EC3 xong): "))
         )
         (null lays))
-      (princ (strcat "\nChưa chọn layer K98. " opname " dừng.")) )
+      (princ (strcat "\nCh\U+01B0a ch\U+1ECDn layer K98. " opname " d\U+1EEBng.")) )
 
     ;; a wildcard inside the layer name would make ssget match more than the
     ;; user asked for, and no escaper is written here
@@ -93,8 +93,8 @@
           )
         )
         badch)
-      (alert (strcat "Tên layer chứa ký tự đặc biệt mà ssget hiểu là wildcard."
-                     "\n" opname " dừng.")) )
+      (alert (strcat "T\U+00EAn layer ch\U+1EE9a k\U+00FD t\U+1EF1 \U+0111\U+1EB7c bi\U+1EC7t m\U+00E0 ssget hi\U+1EC3u l\U+00E0 wildcard."
+                     "\n" opname " d\U+1EEBng.")) )
 
     ;; a frozen layer cannot be edited, and neither can a locked one
     ( (progn
@@ -113,38 +113,38 @@
           )
         )
         badch)
-      (alert (strcat "Layer đang đóng băng, đang khóa,"
-                     "\nhoặc không thấy layer trong bản vẽ."
-                     "\n" opname " dừng.")) )
+      (alert (strcat "Layer \U+0111ang \U+0111\U+00F3ng b\U+0103ng, \U+0111ang kh\U+00F3a,"
+                     "\nho\U+1EB7c kh\U+00F4ng th\U+1EA5y layer trong b\U+1EA3n v\U+1EBD."
+                     "\n" opname " d\U+1EEBng.")) )
 
     ;; CPDG radius and the PLD sample pair decide every candidate. No radius
     ;; means no geometry and no whole-drawing gather.
     ( (or (not (numberp *CPDG-RAD*)) (<= *CPDG-RAD* 0.0))
-      (princ (strcat "\nChưa nhập bán kính CPDG. " opname " dừng.")) )
+      (princ (strcat "\nCh\U+01B0a nh\U+1EADp b\U+00E1n k\U+00EDnh CPDG. " opname " d\U+1EEBng.")) )
 
     ( (progn
-        (setq txtlay (tb-lay-list (gui-lay-get "Lý trình")))
+        (setq txtlay (tb-lay-list (gui-lay-get "L\U+00FD tr\U+00ECnh")))
         (null txtlay))
-      (princ (strcat "\nChưa chọn chữ lý trình. " opname " dừng.")) )
+      (princ (strcat "\nCh\U+01B0a ch\U+1ECDn ch\U+1EEF l\U+00FD tr\U+00ECnh. " opname " d\U+1EEBng.")) )
 
 
     ;; -----------------------------------------------------------------------
     ;; the edit
     ( T
       (if (null txtlay)
-        (princ (strcat "\nChưa chọn chữ lý trình. " opname " dừng."))
+        (princ (strcat "\nCh\U+01B0a ch\U+1ECDn ch\U+1EEF l\U+00FD tr\U+00ECnh. " opname " d\U+1EEBng."))
         (progn
       (if *GUI-FROM*
         (setq p1 (car *GUI-WIN*) p2 (cadr *GUI-WIN*))
         (progn
-          (setq p1 (getpoint "\nGóc thứ nhất, hoặc Enter để lấy cả bản vẽ: "))
+          (setq p1 (getpoint "\nG\U+00F3c th\U+1EE9 nh\U+1EA5t, ho\U+1EB7c Enter \U+0111\U+1EC3 l\U+1EA5y c\U+1EA3 b\U+1EA3n v\U+1EBD: "))
           (if p1
-            (setq p2 (getcorner p1 "\nGóc còn lại: "))
+            (setq p2 (getcorner p1 "\nG\U+00F3c c\U+00F2n l\U+1EA1i: "))
           )
         )
       )
       (if (and p1 (not p2))
-        (princ (strcat "\nChưa chọn góc thứ hai. " opname " dừng."))
+        (princ (strcat "\nCh\U+01B0a ch\U+1ECDn g\U+00F3c th\U+1EE9 hai. " opname " d\U+1EEBng."))
         (progn
           ;; The picked window selects station anchors in WCS, as in c:CPDG.
           ;; Source bottoms are filtered by those station circles, not the window.
@@ -168,7 +168,7 @@
           (setq rrows (cp-reg-dongs box txtlay))
           (setq cens (if rrows (mapcar 'car rrows)))
           (if (null cens)
-            (princ (strcat "\nKhông thấy lý trình khớp dóng trong cửa sổ. " opname " dừng."))
+            (princ (strcat "\nKh\U+00F4ng th\U+1EA5y l\U+00FD tr\U+00ECnh kh\U+1EDBp d\U+00F3ng trong c\U+1EEDa s\U+1ED5. " opname " d\U+1EEBng."))
             (progn
               ;; One source entity is one object: no join, no pairwise scan.
               (setq items '())
@@ -179,7 +179,7 @@
                 )
               )
               (if (null items)
-                (princ (strcat "\nVùng chọn không có nét K98. " opname " dừng."))
+                (princ (strcat "\nV\U+00F9ng ch\U+1ECDn kh\U+00F4ng c\U+00F3 n\U+00E9t K98. " opname " d\U+1EEBng."))
                 (if (= side-mode "sides")
                   (progn
                     (setq buckets (cp-k98-buckets items cens *CPDG-RAD* rrows))
@@ -241,15 +241,15 @@
                     (if *CP-K98-WHY*
                       (progn
                         (setq specs nil)
-                        (princ (strcat "\nKhông mở rộng biên K98: " *CP-K98-WHY*
-                                       ". Chưa sửa hình học.")))
+                        (princ (strcat "\nKh\U+00F4ng m\U+1EDF r\U+1ED9ng bi\U+00EAn K98: " *CP-K98-WHY*
+                                       ". Ch\U+01B0a s\U+1EEDa h\U+00ECnh h\U+1ECDc.")))
                     )
                   )
                   (progn
                     (setq sides (kb-out-sides items cens *CPDG-RAD* rrows))
                     (if (and (null sides) *CP-K98-WHY*)
-                      (princ (strcat "\nKhông phân loại được đáy K98: " *CP-K98-WHY*
-                                     ". mở rộng đáy k98 dừng, chưa sửa hình học."))
+                      (princ (strcat "\nKh\U+00F4ng ph\U+00E2n lo\U+1EA1i \U+0111\U+01B0\U+1EE3c \U+0111\U+00E1y K98: " *CP-K98-WHY*
+                                     ". m\U+1EDF r\U+1ED9ng \U+0111\U+00E1y k98 d\U+1EEBng, ch\U+01B0a s\U+1EEDa h\U+00ECnh h\U+1ECDc."))
                       (foreach pr sides
                         (setq cl (car pr) sb (kb-bottom cl (cadr pr)))
                         (if sb
@@ -284,18 +284,18 @@
                 (progn
                   (setq specs nil)
                   (if (= side-mode "sides")
-                    (princ (strcat "\nKhông mở rộng biên K98: " *CP-K98-WHY*
-                                   ". Chưa sửa hình học."))
-                    (princ (strcat "\nKhông mở rộng đáy K98: " *CP-K98-WHY*
-                                   ". Chưa sửa hình học.")))))))
+                    (princ (strcat "\nKh\U+00F4ng m\U+1EDF r\U+1ED9ng bi\U+00EAn K98: " *CP-K98-WHY*
+                                   ". Ch\U+01B0a s\U+1EEDa h\U+00ECnh h\U+1ECDc."))
+                    (princ (strcat "\nKh\U+00F4ng m\U+1EDF r\U+1ED9ng \U+0111\U+00E1y K98: " *CP-K98-WHY*
+                                   ". Ch\U+01B0a s\U+1EEDa h\U+00ECnh h\U+1ECDc.")))))))
           (if (null specs)
             (progn
               (if (= side-mode "sides")
-                (princ (strcat "\n" opname " đọc " (itoa (length items))
-                               " biên K98, bỏ qua " (itoa cnt-skip) " biên."))
-                (princ (strcat "\nmở rộng đáy k98 đọc " (itoa (length items))
-                               " đáy K98, bỏ qua " (itoa cnt-skip) " biên.")))
-              (princ "\nKhông có gì để vẽ. Không ghi bản vẽ ra đĩa.")
+                (princ (strcat "\n" opname " \U+0111\U+1ECDc " (itoa (length items))
+                               " bi\U+00EAn K98, b\U+1ECF qua " (itoa cnt-skip) " bi\U+00EAn."))
+                (princ (strcat "\nm\U+1EDF r\U+1ED9ng \U+0111\U+00E1y k98 \U+0111\U+1ECDc " (itoa (length items))
+                               " \U+0111\U+00E1y K98, b\U+1ECF qua " (itoa cnt-skip) " bi\U+00EAn.")))
+              (princ "\nKh\U+00F4ng c\U+00F3 g\U+00EC \U+0111\U+1EC3 v\U+1EBD. Kh\U+00F4ng ghi b\U+1EA3n v\U+1EBD ra \U+0111\U+0129a.")
             )
                 (progn
                   (setvar "OSMODE" 0)
@@ -312,7 +312,7 @@
                                    (= (getvar "CMDACTIVE") 0)
                                    (= 8 (logand (getvar "UNDOCTL") 8))))
                   (if (null uopen)
-                    (princ (strcat "\nChưa mở được nhóm hoàn tác riêng. " opname " dừng, chưa sửa hình học."))
+                    (princ (strcat "\nCh\U+01B0a m\U+1EDF \U+0111\U+01B0\U+1EE3c nh\U+00F3m ho\U+00E0n t\U+00E1c ri\U+00EAng. " opname " d\U+1EEBng, ch\U+01B0a s\U+1EEDa h\U+00ECnh h\U+1ECDc."))
                     (progn
                       (if (= side-mode "sides")
                         (progn
@@ -360,8 +360,8 @@
                                 (if (h566-live-p (car pr)) (entdel (car pr))))
                               (setq cnt-draw 0)
                               (if lbad
-                                (princ "\nKhông tạo hoặc không đặt được màu layer H566_bienk98; đã dọn các pline mới của lượt này. Không sửa nguồn hoặc kết quả cũ.")
-                                (princ "\nMở rộng biên K98 không xác nhận được mọi đầu trên; đã dọn các pline mới của lượt này. Không sửa nguồn hoặc kết quả cũ.")))
+                                (princ "\nKh\U+00F4ng t\U+1EA1o ho\U+1EB7c kh\U+00F4ng \U+0111\U+1EB7t \U+0111\U+01B0\U+1EE3c m\U+00E0u layer H566_bienk98; \U+0111\U+00E3 d\U+1ECDn c\U+00E1c pline m\U+1EDBi c\U+1EE7a l\U+01B0\U+1EE3t n\U+00E0y. Kh\U+00F4ng s\U+1EEDa ngu\U+1ED3n ho\U+1EB7c k\U+1EBFt qu\U+1EA3 c\U+0169.")
+                                (princ "\nM\U+1EDF r\U+1ED9ng bi\U+00EAn K98 kh\U+00F4ng x\U+00E1c nh\U+1EADn \U+0111\U+01B0\U+1EE3c m\U+1ECDi \U+0111\U+1EA7u tr\U+00EAn; \U+0111\U+00E3 d\U+1ECDn c\U+00E1c pline m\U+1EDBi c\U+1EE7a l\U+01B0\U+1EE3t n\U+00E0y. Kh\U+00F4ng s\U+1EEDa ngu\U+1ED3n ho\U+1EB7c k\U+1EBFt qu\U+1EA3 c\U+0169.")))
                           )
                         )
                         (progn
@@ -389,13 +389,13 @@
                           ;; Preserve the existing bottom route and its EXTEND tokens.
                           (setq done (if todo (cp-cmd (append (list "_.EXTEND" "") todo (list "")))))
                           (if (and todo (not done))
-                            (princ "\nExtend không xác nhận hoàn tất; kiểm tra các pline mới."))
+                            (princ "\nExtend kh\U+00F4ng x\U+00E1c nh\U+1EADn ho\U+00E0n t\U+1EA5t; ki\U+1EC3m tra c\U+00E1c pline m\U+1EDBi."))
                         )
                       )
                       (setq ustate (cp-undo-close uopen (> cnt-draw 0) nil))
                       (setq uopen (car ustate))
                       (if uopen
-                        (princ "\nChưa xác nhận đóng nhóm hoàn tác; kiểm tra bản sao."))
+                        (princ "\nCh\U+01B0a x\U+00E1c nh\U+1EADn \U+0111\U+00F3ng nh\U+00F3m ho\U+00E0n t\U+00E1c; ki\U+1EC3m tra b\U+1EA3n sao."))
                     )
                   )
                   (if (numberp mode) (setvar "TRIMEXTENDMODE" mode))
@@ -405,19 +405,19 @@
                   (setq *error* olderr)
                   (if (= side-mode "sides")
                     (if (and (not failed) (= moved (length specs)))
-                      (princ (strcat "\nMở rộng biên K98 đã tạo và Extend " (itoa cnt-draw)
-                                     " pline theo hai cạnh K98, bỏ qua " (itoa cnt-skip)
-                                     " biên. Nét mới nằm trên layer H566_bienk98, màu tím (ACI 6). Một lệnh U hoàn tác cả nhóm. Không ghi bản vẽ ra đĩa."))
+                      (princ (strcat "\nM\U+1EDF r\U+1ED9ng bi\U+00EAn K98 \U+0111\U+00E3 t\U+1EA1o v\U+00E0 Extend " (itoa cnt-draw)
+                                     " pline theo hai c\U+1EA1nh K98, b\U+1ECF qua " (itoa cnt-skip)
+                                     " bi\U+00EAn. N\U+00E9t m\U+1EDBi n\U+1EB1m tr\U+00EAn layer H566_bienk98, m\U+00E0u t\U+00EDm (ACI 6). M\U+1ED9t l\U+1EC7nh U ho\U+00E0n t\U+00E1c c\U+1EA3 nh\U+00F3m. Kh\U+00F4ng ghi b\U+1EA3n v\U+1EBD ra \U+0111\U+0129a."))
                       (if (not failed)
-                        (princ "\nMở rộng biên K98 không xác nhận hoàn tất; không ghi nhận thành công.")))
+                        (princ "\nM\U+1EDF r\U+1ED9ng bi\U+00EAn K98 kh\U+00F4ng x\U+00E1c nh\U+1EADn ho\U+00E0n t\U+1EA5t; kh\U+00F4ng ghi nh\U+1EADn th\U+00E0nh c\U+00F4ng.")))
                     (if failed
                       (if lbad
-                        (princ "\nKhông tạo hoặc không đặt được màu layer H566_dayk98; chưa ghi nhận thành công.")
-                        (princ "\nmở rộng đáy k98 không tạo được pline; chưa ghi nhận thành công."))
-                      (princ (strcat "\nmở rộng đáy k98 đã đè " (itoa cnt-draw)
-                                     " pline lên đáy K98 và Extend các đầu biên ngoài, bỏ qua "
+                        (princ "\nKh\U+00F4ng t\U+1EA1o ho\U+1EB7c kh\U+00F4ng \U+0111\U+1EB7t \U+0111\U+01B0\U+1EE3c m\U+00E0u layer H566_dayk98; ch\U+01B0a ghi nh\U+1EADn th\U+00E0nh c\U+00F4ng.")
+                        (princ "\nm\U+1EDF r\U+1ED9ng \U+0111\U+00E1y k98 kh\U+00F4ng t\U+1EA1o \U+0111\U+01B0\U+1EE3c pline; ch\U+01B0a ghi nh\U+1EADn th\U+00E0nh c\U+00F4ng."))
+                      (princ (strcat "\nm\U+1EDF r\U+1ED9ng \U+0111\U+00E1y k98 \U+0111\U+00E3 \U+0111\U+00E8 " (itoa cnt-draw)
+                                     " pline l\U+00EAn \U+0111\U+00E1y K98 v\U+00E0 Extend c\U+00E1c \U+0111\U+1EA7u bi\U+00EAn ngo\U+00E0i, b\U+1ECF qua "
                                      (itoa cnt-skip)
-                                     " biên. Nét mới nằm trên layer H566_dayk98, màu tím (ACI 6). Một lệnh U hoàn tác cả nhóm. Không ghi bản vẽ ra đĩa."))))
+                                     " bi\U+00EAn. N\U+00E9t m\U+1EDBi n\U+1EB1m tr\U+00EAn layer H566_dayk98, m\U+00E0u t\U+00EDm (ACI 6). M\U+1ED9t l\U+1EC7nh U ho\U+00E0n t\U+00E1c c\U+1EA3 nh\U+00F3m. Kh\U+00F4ng ghi b\U+1EA3n v\U+1EBD ra \U+0111\U+0129a."))))
                 )
               )
             )

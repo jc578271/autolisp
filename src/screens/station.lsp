@@ -3,8 +3,8 @@
 ;; gui-dong-dx is the picked dóng X minus the picked station-text X.
 ;; nil until both rows are registered.
 (defun gui-dong-dx (/ den ten sg pts sdx stx)
-  (setq den (gui-src "Dóng TK"))
-  (setq ten (gui-src "Lý trình"))
+  (setq den (gui-src "D\U+00F3ng TK"))
+  (setq ten (gui-src "L\U+00FD tr\U+00ECnh"))
   (setq sg (if den (tb-segs den) nil))
   (setq pts (if sg (kg-chain sg) nil))
   (setq sdx (if (and pts (cdr pts)) (kg-chain-x pts) nil))
@@ -15,7 +15,7 @@
 ;; gui-tk-dx is the picked dóng X minus the picked Text TK alignment X. It is a
 ;; second, independent calibration: Text TK is not a lý trình label.
 (defun gui-tk-dx (/ den ken)
-  (setq den (gui-src "Dóng TK") ken (gui-src "Text TK"))
+  (setq den (gui-src "D\U+00F3ng TK") ken (gui-src "Text TK"))
   (if (and den ken) (cpg-tk-offset ken den) nil)
 )
 
@@ -28,8 +28,8 @@
 (defun gui-stat (row / lab)
   (setq lab (car row))
   (cond
-    ( (= lab "Khoảng cách X") (gui-dx-text) )
-    ( (= lab "Bán kính") (if (numberp *CPDG-RAD*) (rtos *CPDG-RAD* 2 3) "") )
+    ( (= lab "Kho\U+1EA3ng c\U+00E1ch X") (gui-dx-text) )
+    ( (= lab "B\U+00E1n k\U+00EDnh") (if (numberp *CPDG-RAD*) (rtos *CPDG-RAD* 2 3) "") )
     ( (= lab "KL") (gui-lay-count "KL") )
     ( (member lab (gui-multi-keys)) (gui-lay-count lab) )
     ( T (gui-lay-get lab) )
@@ -59,19 +59,19 @@
 
 (defun station-gui-actions ()
   (gui-tabs)
-  (action_tile "f_lytrinh" "(gui-request \"station\" \"Lý trình\" \"pick\")")
-  (action_tile "c_lytrinh" "(gui-request \"station\" \"Lý trình\" \"field-clear\")")
-  (action_tile "f_dong" "(gui-request \"station\" \"Dóng TK\" \"pick\")")
-  (action_tile "c_dong" "(gui-request \"station\" \"Dóng TK\" \"field-clear\")")
+  (action_tile "f_lytrinh" "(gui-request \"station\" \"L\U+00FD tr\U+00ECnh\" \"pick\")")
+  (action_tile "c_lytrinh" "(gui-request \"station\" \"L\U+00FD tr\U+00ECnh\" \"field-clear\")")
+  (action_tile "f_dong" "(gui-request \"station\" \"D\U+00F3ng TK\" \"pick\")")
+  (action_tile "c_dong" "(gui-request \"station\" \"D\U+00F3ng TK\" \"field-clear\")")
   (action_tile "f_texttk" "(gui-request \"station\" \"Text TK\" \"pick\")")
   (action_tile "c_texttk" "(gui-request \"station\" \"Text TK\" \"field-clear\")")
-  (action_tile "f_rad" "(gui-request \"station\" \"Bán kính\" \"pick\")")
+  (action_tile "f_rad" "(gui-request \"station\" \"B\U+00E1n k\U+00EDnh\" \"pick\")")
   (action_tile "op_dangky" "(gui-request \"station\" \"giuak98\" \"op\")")
 )
 
 (defun station-gui-fill ()
-  (set_tile "v_lytrinh" (gui-lay-get "Lý trình"))
-  (set_tile "v_dong" (gui-lay-get "Dóng TK"))
+  (set_tile "v_lytrinh" (gui-lay-get "L\U+00FD tr\U+00ECnh"))
+  (set_tile "v_dong" (gui-lay-get "D\U+00F3ng TK"))
   (set_tile "v_texttk" (gui-lay-get "Text TK"))
   (set_tile "v_rad" (if (numberp *CPDG-RAD*) (rtos *CPDG-RAD* 2 3) ""))
   (set_tile "v_dx" (gui-dx-text))
@@ -109,7 +109,7 @@
 ;; otherwise the remembered scalar is reused. The scalar is only trusted when
 ;; the per-section resolver finds local geometry that confirms it.
 (defun cpg-tk-off (/ den ken off)
-  (setq den (gui-src "Dóng TK") ken (gui-src "Text TK"))
+  (setq den (gui-src "D\U+00F3ng TK") ken (gui-src "Text TK"))
   (if (and den ken) (setq off (cpg-tk-offset ken den)))
   (if (numberp off) off *CPDG-TK-OFF*)
 )
@@ -119,13 +119,13 @@
 ;; text on the Lý trình layer and a current dóng on the Dóng TK layer still sit
 ;; exactly that far apart. Without a current match there is no calibration.
 (defun cpg-off (/ tent dent off tlays dlays tl txs dxs tx dx it ok)
-  (setq tent (gui-src "Lý trình") dent (gui-src "Dóng TK"))
+  (setq tent (gui-src "L\U+00FD tr\U+00ECnh") dent (gui-src "D\U+00F3ng TK"))
   (if (and tent dent) (setq off (cpg-offset tent dent)))
   (if (numberp off)
     off
     (progn
-      (setq tlays (cp-st-visible-lays (tb-lay-list (gui-lay-get "Lý trình"))))
-      (setq dlays (cp-st-visible-lays (tb-lay-list (gui-lay-get "Dóng TK"))))
+      (setq tlays (cp-st-visible-lays (tb-lay-list (gui-lay-get "L\U+00FD tr\U+00ECnh"))))
+      (setq dlays (cp-st-visible-lays (tb-lay-list (gui-lay-get "D\U+00F3ng TK"))))
       (if (and (numberp *CPDG-OFF*) tlays dlays)
         (progn
           (foreach tl tlays
@@ -168,10 +168,10 @@
       (setq x (vl-catch-all-apply (if textp 'kg-text-x 'cpg-dong-x) (list en)))
       (cond
         ( (or (vl-catch-all-error-p x) (not (numberp x)))
-          (princ (if textp "\nChọn chữ TEXT/MTEXT có điểm căn."
-                          "\nChọn dóng TK mở gồm các đoạn thẳng, như PLD.")) nil )
+          (princ (if textp "\nCh\U+1ECDn ch\U+1EEF TEXT/MTEXT c\U+00F3 \U+0111i\U+1EC3m c\U+0103n."
+                          "\nCh\U+1ECDn d\U+00F3ng TK m\U+1EDF g\U+1ED3m c\U+00E1c \U+0111o\U+1EA1n th\U+1EB3ng, nh\U+01B0 PLD.")) nil )
         ( (and (= textp T) (null (cpg-station-m (cdr (assoc 1 (h566-read en '(1)))))))
-          (princ "\nKhông đọc được lý trình từ chữ mẫu. Giữ nguyên đăng ký.") nil )
+          (princ "\nKh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c l\U+00FD tr\U+00ECnh t\U+1EEB ch\U+1EEF m\U+1EABu. Gi\U+1EEF nguy\U+00EAn \U+0111\U+0103ng k\U+00FD.") nil )
         ( T (list lay en) )
       )
     )

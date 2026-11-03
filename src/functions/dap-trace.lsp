@@ -188,7 +188,7 @@
         (setq *CP-DAP-WHY* nil jobs (cp-dap-trace-bucket-job bucket lays rows))
         (if jobs
           (setq out (append out jobs))
-          (if *CP-DAP-WHY* (princ (strcat "\nBỏ qua DAP " (rtos (car (car bucket)) 2 3)
+          (if *CP-DAP-WHY* (princ (strcat "\nB\U+1ECF qua DAP " (rtos (car (car bucket)) 2 3)
                                          "," (rtos (cadr (car bucket)) 2 3) ": " *CP-DAP-WHY*))))
       out))))
 (defun cp-dap-trace-normalize (pts / out i n prev p next best changed)
@@ -261,7 +261,7 @@
           (if ok
             (progn
               (if (nth 6 job)
-                (princ (strcat "\nDAP nối bổ sung cuối-đầu [endpoint-final-to-first; không phải nét nguồn]: ("
+                (princ (strcat "\nDAP n\U+1ED1i b\U+1ED5 sung cu\U+1ED1i-\U+0111\U+1EA7u [endpoint-final-to-first; kh\U+00F4ng ph\U+1EA3i n\U+00E9t ngu\U+1ED3n]: ("
                   (rtos (car (nth 1 (nth 6 job))) 2 8) "," (rtos (cadr (nth 1 (nth 6 job))) 2 8)
                   ")->(" (rtos (car (nth 2 (nth 6 job))) 2 8) "," (rtos (cadr (nth 2 (nth 6 job))) 2 8)
                   "), L=" (rtos (nth 3 (nth 6 job)) 2 10))))

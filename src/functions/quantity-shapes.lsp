@@ -10,14 +10,14 @@
   (setq obj (vl-catch-all-apply 'vlax-ename->vla-object (list en)))
   (cond
     ( (or (vl-catch-all-error-p obj) (null obj))
-      (list "err" "không đọc được đối tượng") )
+      (list "err" "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c \U+0111\U+1ED1i t\U+01B0\U+1EE3ng") )
     ( T
       (setq oname (vl-catch-all-apply 'vla-get-ObjectName (list obj)))
       (cond
         ( (vl-catch-all-error-p oname)
-          (list "err" "không đọc được tên đối tượng (ObjectName)") )
+          (list "err" "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c t\U+00EAn \U+0111\U+1ED1i t\U+01B0\U+1EE3ng (ObjectName)") )
         ( (not (member oname (list "AcDbPolyline" "AcDb2dPolyline")))
-          (list "err" (strcat "không phải LWPOLYLINE/POLYLINE 2D ("
+          (list "err" (strcat "kh\U+00F4ng ph\U+1EA3i LWPOLYLINE/POLYLINE 2D ("
                               (if (= (type oname) 'STR) oname "?") ")")) )
         ( T
           ;; Compare with the documented VLAX True symbol, like tb-closed-p; a
@@ -26,14 +26,14 @@
           (setq cl (vl-catch-all-apply 'vla-get-Closed (list obj)))
           (cond
             ( (vl-catch-all-error-p cl)
-              (list "err" "không đọc được trạng thái đóng polyline (Closed)") )
+              (list "err" "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c tr\U+1EA1ng th\U+00E1i \U+0111\U+00F3ng polyline (Closed)") )
             ( (/= cl :vlax-true)
-              (list "err" "polyline không đóng") )
+              (list "err" "polyline kh\U+00F4ng \U+0111\U+00F3ng") )
             ( T
               (setq res (vl-catch-all-apply 'h566-polyverts (list en)))
               (cond
                 ( (or (vl-catch-all-error-p res) (null res))
-                  (list "err" "không đọc được đỉnh (polyline đã fit hoặc lỗi ActiveX)") )
+                  (list "err" "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c \U+0111\U+1EC9nh (polyline \U+0111\U+00E3 fit ho\U+1EB7c l\U+1ED7i ActiveX)") )
                 ( T
                   (setq ok T)
                   (foreach item res
@@ -43,7 +43,7 @@
                             (not (numberp (cadr item))))
                       (setq ok nil)))
                   (cond
-                    ( (not ok) (list "err" "không đọc được đỉnh polyline") )
+                    ( (not ok) (list "err" "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c \U+0111\U+1EC9nh polyline") )
                     ( T
                       (setq raw (mapcar 'car res))
                       (ltq-log-angles raw)
@@ -54,7 +54,7 @@
                         (if (> (abs (cadr item)) 1e-9) (setq ok nil)))
                       (cond
                         ( (not ok)
-                          (list "err" "polyline có cung (bulge)") )
+                          (list "err" "polyline c\U+00F3 cung (bulge)") )
                         ( (setq why (ltq-ring-error raw nil))
                           (list "err" why) )
                         ( T
@@ -69,18 +69,18 @@
                               (setq nrm (vl-catch-all-apply 'h566-read (list en '(210))))
                               (cond
                                 ( (or (vl-catch-all-error-p nrm) (not (listp nrm)))
-                                  (list "err" "không đọc được pháp tuyến polyline") )
+                                  (list "err" "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c ph\U+00E1p tuy\U+1EBFn polyline") )
                                 ( T
                                   (setq nrm (cdr (assoc 210 nrm)))
                                   (if (and nrm
                                            (not (and (<= (abs (car nrm)) 1e-9)
                                                      (<= (abs (cadr nrm)) 1e-9)
                                                      (> (caddr nrm) 0.0))))
-                                    (list "err" "mặt phẳng OCS không hỗ trợ")
+                                    (list "err" "m\U+1EB7t ph\U+1EB3ng OCS kh\U+00F4ng h\U+1ED7 tr\U+1EE3")
                                     (progn
                                       (setq pair (ltq-upper-pair vs))
                                       (if (null pair)
-                                        (list "err" "cạnh trên không xác định (biên trái/phải không tách được)")
+                                        (list "err" "c\U+1EA1nh tr\U+00EAn kh\U+00F4ng x\U+00E1c \U+0111\U+1ECBnh (bi\U+00EAn tr\U+00E1i/ph\U+1EA3i kh\U+00F4ng t\U+00E1ch \U+0111\U+01B0\U+1EE3c)")
                                         (list "ok" pair)) ) ) ) ) ) ) )
                         )
                       )
@@ -127,7 +127,7 @@
   (foreach r rows
     (setq sp (ltq-space-of (cp-reg-tdot (cadr r))))
     (if (null sp)
-      (h566-stop "không đọc được không gian mặt cắt đã đăng ký; không bỏ qua mốc."))
+      (h566-stop "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c kh\U+00F4ng gian m\U+1EB7t c\U+1EAFt \U+0111\U+00E3 \U+0111\U+0103ng k\U+00FD; kh\U+00F4ng b\U+1ECF qua m\U+1ED1c."))
     (if (and osp sp (equal sp osp)) (setq out (cons r out)))
   )
   (reverse out)
@@ -177,6 +177,6 @@
   (h566-perf "XH/TextTK/bbox" (list box-ms))
   (h566-perf "XH/TextTK/text-handle" (list text-ms))
   (if bad
-    (list "err" "không đọc được một Text TK; hủy báo cáo, không ghi file")
+    (list "err" "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c m\U+1ED9t Text TK; h\U+1EE7y b\U+00E1o c\U+00E1o, kh\U+00F4ng ghi file")
     (list "ok" (reverse out)))
 )

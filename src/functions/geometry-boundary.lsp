@@ -337,7 +337,7 @@
     nil
     (progn
       ;; Trace only: these markers cannot interrupt the native command.
-      (cp-stage "gọi -BOUNDARY")
+      (cp-stage "g\U+1ECDi -BOUNDARY")
       ;; Advanced / Boundary set / New, the exact selection set, then back to
       ;; the internal point. International option tokens only; one call.
       ;; DAP/BOUNDARY times only this native -BOUNDARY request. The DAP worker
@@ -346,33 +346,33 @@
       (if (equal outlay "566_LOPDAP") (setq tick (getvar "MILLISECS")))
       (setq ok (cp-cmd (list "_.-BOUNDARY" "_A" "_B" "_N" bset "" "" (trans pt 0 1) "")))
       (if (equal outlay "566_LOPDAP") (h566-perf "DAP/BOUNDARY" tick))
-      (cp-stage "-BOUNDARY trả điều khiển")
+      (cp-stage "-BOUNDARY tr\U+1EA3 \U+0111i\U+1EC1u khi\U+1EC3n")
       (cp-stage (strcat "sau bo CMDACTIVE=" (itoa (getvar "CMDACTIVE"))))
       (cond
         ( (= (getvar "CMDACTIVE") 0)
           (if ok
             (progn
-              (cp-stage "đếm nét sau bo")
+              (cp-stage "\U+0111\U+1EBFm n\U+00E9t sau bo")
               (setq news (h566-tail last) n (length news))
-              (cp-stage (strcat "đếm nét mới " (itoa n)))
+              (cp-stage (strcat "\U+0111\U+1EBFm n\U+00E9t m\U+1EDBi " (itoa n)))
               (if (> n 0)
                 (progn
                   (foreach nxt news
                     (h566-retag nxt outlay))
-                  (cp-stage "gán layer xong")
+                  (cp-stage "g\U+00E1n layer xong")
                 )
               )
               n )
             ;; A failed request may still have appended objects: inspect only
             ;; once idle, and report a negative count rather than a made outline.
             (progn
-              (cp-stage "đếm phần bo đã hủy")
+              (cp-stage "\U+0111\U+1EBFm ph\U+1EA7n bo \U+0111\U+00E3 h\U+1EE7y")
               (setq n (bc-count last))
               (if (> n 0) (- 0 n))
             )
           ) )
         ( T
-          (princ "\nLệnh bo còn hoạt động; dừng đọc entity.")
+          (princ "\nL\U+1EC7nh bo c\U+00F2n ho\U+1EA1t \U+0111\U+1ED9ng; d\U+1EEBng \U+0111\U+1ECDc entity.")
           nil
         )
       )

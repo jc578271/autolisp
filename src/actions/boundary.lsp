@@ -50,12 +50,12 @@
     (setq *GUI-FROM* nil *GUI-WIN* nil *GUI-ZONE* nil *CPDG-FROM* nil)
     (setq *error* olderr)
     (if (and msg (not (wcmatch (strcase msg) "*CANCEL*,*QUIT*")))
-      (princ (strcat "\nCPDG dừng vì lỗi: " msg))
+      (princ (strcat "\nCPDG d\U+1EEBng v\U+00EC l\U+1ED7i: " msg))
     )
     ;; A busy host is reported, not cancelled from an error handler: no
     ;; command, entity, view or undo work runs until the host is idle.
     (if (/= (getvar "CMDACTIVE") 0)
-      (princ "\nCPDG còn bận; chưa tự hủy. Kiểm tra bản sao trước khi tiếp tục.")
+      (princ "\nCPDG c\U+00F2n b\U+1EADn; ch\U+01B0a t\U+1EF1 h\U+1EE7y. Ki\U+1EC3m tra b\U+1EA3n sao tr\U+01B0\U+1EDBc khi ti\U+1EBFp t\U+1EE5c.")
       (progn
         (if (numberp oldgap)
           (vl-catch-all-apply 'setvar (list "HPGAPTOL" oldgap))
@@ -64,7 +64,7 @@
           (progn
             (setq vneed nil)
             (if (not (if vget (cp-view-put vget) (cp-zoom-back)))
-              (princ "\nChưa xác nhận khôi phục khung nhìn ban đầu; kiểm tra bản vẽ."))
+              (princ "\nCh\U+01B0a x\U+00E1c nh\U+1EADn kh\U+00F4i ph\U+1EE5c khung nh\U+00ECn ban \U+0111\U+1EA7u; ki\U+1EC3m tra b\U+1EA3n v\U+1EBD."))
           )
         )
         ;; Only this run's own group is closed, through the guarded owned
@@ -75,7 +75,7 @@
                           (vl-some '(lambda (name) (tblsearch "LAYER" name)) newlays)))
             (setq ustate (cp-undo-close uopen chg T) uopen (car ustate))
             (if (or uopen (not (cadr ustate)))
-              (princ "\nChưa xác nhận hoàn tác nhóm CPDG; kiểm tra bản sao trước khi tiếp tục."))
+              (princ "\nCh\U+01B0a x\U+00E1c nh\U+1EADn ho\U+00E0n t\U+00E1c nh\U+00F3m CPDG; ki\U+1EC3m tra b\U+1EA3n sao tr\U+01B0\U+1EDBc khi ti\U+1EBFp t\U+1EE5c."))
           )
         )
       )
@@ -93,9 +93,9 @@
 
   (cond
     ( (not (member kind '("CPDG" "K98" "DAP")))
-      (princ "\nThao tác bo không hợp lệ. Không chạy lệnh.") )
+      (princ "\nThao t\U+00E1c bo kh\U+00F4ng h\U+1EE3p l\U+1EC7. Kh\U+00F4ng ch\U+1EA1y l\U+1EC7nh.") )
     ( (not (cp-undo-ready (getvar "UNDOCTL")))
-      (princ "\nCPDG cần UNDO All và không có nhóm UNDO đang mở. CPDG dừng, chưa sửa hình học.") )
+      (princ "\nCPDG c\U+1EA7n UNDO All v\U+00E0 kh\U+00F4ng c\U+00F3 nh\U+00F3m UNDO \U+0111ang m\U+1EDF. CPDG d\U+1EEBng, ch\U+01B0a s\U+1EEDa h\U+00ECnh h\U+1ECDc.") )
     ( T
       (if *GUI-FROM*
         (setq lays (if (equal kind "DAP")
@@ -103,12 +103,12 @@
                      (kb-k98-lays)))
         (setq lays (tb-pick-lays
                      (if (equal kind "DAP")
-                       "\nChọn layer Bo K95 (Enter để xong): "
-                       "\nChọn layer K98 (Enter để xong): ")))
+                       "\nCh\U+1ECDn layer Bo K95 (Enter \U+0111\U+1EC3 xong): "
+                       "\nCh\U+1ECDn layer K98 (Enter \U+0111\U+1EC3 xong): ")))
       )
       (cond
         ( (null lays)
-          (princ "\nChưa có layer nào. CPDG dừng.") )
+          (princ "\nCh\U+01B0a c\U+00F3 layer n\U+00E0o. CPDG d\U+1EEBng.") )
         ( (progn
             (setq bad nil)
             (foreach lay outlays
@@ -119,18 +119,18 @@
                                 (/= 0 (logand 4 f70))))
                 (setq bad T)))
             bad)
-          (alert "Layer kết quả đang đóng băng hoặc đang khóa. CPDG dừng.") )
+          (alert "Layer k\U+1EBFt qu\U+1EA3 \U+0111ang \U+0111\U+00F3ng b\U+0103ng ho\U+1EB7c \U+0111ang kh\U+00F3a. CPDG d\U+1EEBng.") )
         ( (or (not (numberp *CPDG-RAD*)) (<= *CPDG-RAD* 0.0))
-          (princ "\nChưa nhập bán kính CPDG. CPDG dừng.") )
+          (princ "\nCh\U+01B0a nh\U+1EADp b\U+00E1n k\U+00EDnh CPDG. CPDG d\U+1EEBng.") )
         ( (progn
-            (setq txtlay (tb-lay-list (gui-lay-get "Lý trình")))
+            (setq txtlay (tb-lay-list (gui-lay-get "L\U+00FD tr\U+00ECnh")))
             (null txtlay))
-          (princ "\nChưa chọn chữ lý trình. CPDG dừng.") )
+          (princ "\nCh\U+01B0a ch\U+1ECDn ch\U+1EEF l\U+00FD tr\U+00ECnh. CPDG d\U+1EEBng.") )
         ( T
             (progn
           (if *GUI-FROM*
             (setq p1 (car *GUI-WIN*) p2 (cadr *GUI-WIN*))
-            (setq p1 (getpoint "\nGóc thứ nhất, hoặc Enter để lấy cả bản vẽ: ") p2 nil)
+            (setq p1 (getpoint "\nG\U+00F3c th\U+1EE9 nh\U+1EA5t, ho\U+1EB7c Enter \U+0111\U+1EC3 l\U+1EA5y c\U+1EA3 b\U+1EA3n v\U+1EBD: ") p2 nil)
           )
           (setq box nil)
           (if (null p1)
@@ -142,10 +142,10 @@
             )
             (progn
               (if (null p2)
-                (setq p2 (getcorner p1 "\nGóc còn lại: "))
+                (setq p2 (getcorner p1 "\nG\U+00F3c c\U+00F2n l\U+1EA1i: "))
               )
               (if (null p2)
-                (princ "\nChưa chọn góc thứ hai. CPDG dừng.")
+                (princ "\nCh\U+01B0a ch\U+1ECDn g\U+00F3c th\U+1EE9 hai. CPDG d\U+1EEBng.")
                 (progn
                   (setq p1 (trans p1 1 0) p2 (trans p2 1 0))
                   (setq box (list
@@ -164,7 +164,7 @@
               ;; added to a phase or counted twice.
               (setq dapt (if (equal kind "DAP") (getvar "MILLISECS") nil)
                     dapph dapt)
-              (cp-stage "đọc nét mặt cắt")
+              (cp-stage "\U+0111\U+1ECDc n\U+00E9t m\U+1EB7t c\U+1EAFt")
               (setq rrows (cp-reg-dongs box txtlay))
               (setq cens (if rrows (mapcar 'car rrows)))
               (if dapt (setq dapph (h566-perf "DAP/doc-ly-trinh" dapph)))
@@ -197,7 +197,7 @@
                   (if dapt (setq dapph (h566-perf "DAP/doc-ket-qua-cu" dapph)))
                   (if (equal kind "K98")
                     (setq obuck (cp-out-buckets old-out cens *CPDG-RAD* rrows)))
-                  (cp-stage "đọc U")
+                  (cp-stage "\U+0111\U+1ECDc U")
                   (setq jobs (cond
                                ( (equal kind "K98")
                                  (if (null *CP-K98-WHY*)
@@ -234,20 +234,20 @@
               )
               (cond
                 ( notim
-                  (princ "\nKhông thấy lý trình khớp dóng trong cửa sổ. CPDG dừng.") )
+                  (princ "\nKh\U+00F4ng th\U+1EA5y l\U+00FD tr\U+00ECnh kh\U+1EDBp d\U+00F3ng trong c\U+1EEDa s\U+1ED5. CPDG d\U+1EEBng.") )
                 ( (and (null cells) (not (equal kind "DAP")))
-                  (princ "\nKhông thấy nét mặt cắt trong cửa sổ. CPDG dừng.") )
+                  (princ "\nKh\U+00F4ng th\U+1EA5y n\U+00E9t m\U+1EB7t c\U+1EAFt trong c\U+1EEDa s\U+1ED5. CPDG d\U+1EEBng.") )
                 ( (null jobs)
                   (if *CP-K98-WHY*
-                    (princ (strcat "\nKhông "
+                    (princ (strcat "\nKh\U+00F4ng "
                                    (if (equal kind "DAP")
-                                     "đọc được trạm/quyền sở hữu nguồn K95: "
-                                     "phân loại được object U: ")
-                                   *CP-K98-WHY* ". CPDG dừng, chưa sửa hình học."))
+                                     "\U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c tr\U+1EA1m/quy\U+1EC1n s\U+1EDF h\U+1EEFu ngu\U+1ED3n K95: "
+                                     "ph\U+00E2n lo\U+1EA1i \U+0111\U+01B0\U+1EE3c object U: ")
+                                   *CP-K98-WHY* ". CPDG d\U+1EEBng, ch\U+01B0a s\U+1EEDa h\U+00ECnh h\U+1ECDc."))
                     (princ (cond
-                             ((equal kind "DAP") "\nKhông có vòng K95 kín hợp lệ. Kiểm tra các layer Bo K95 và nét khép trong vùng chọn.")
-                             ((equal kind "K98") "\nKhông có K98 đủ điều kiện bo trong cửa sổ. CPDG dừng.")
-                             (T "\nKhông thấy object U trong cửa sổ. CPDG dừng.")))) )
+                             ((equal kind "DAP") "\nKh\U+00F4ng c\U+00F3 v\U+00F2ng K95 k\U+00EDn h\U+1EE3p l\U+1EC7. Ki\U+1EC3m tra c\U+00E1c layer Bo K95 v\U+00E0 n\U+00E9t kh\U+00E9p trong v\U+00F9ng ch\U+1ECDn.")
+                             ((equal kind "K98") "\nKh\U+00F4ng c\U+00F3 K98 \U+0111\U+1EE7 \U+0111i\U+1EC1u ki\U+1EC7n bo trong c\U+1EEDa s\U+1ED5. CPDG d\U+1EEBng.")
+                             (T "\nKh\U+00F4ng th\U+1EA5y object U trong c\U+1EEDa s\U+1ED5. CPDG d\U+1EEBng.")))) )
                 ( T
                   (progn
                     (setq nmiss 0 nleft 0 nmade 0)
@@ -273,13 +273,13 @@
                     (if bad
                       (progn
                         (if uopen
-                          (princ "\nKhông tạo được layer kết quả. CPDG dừng.")
-                          (princ "\nChưa xác nhận mở được nhóm UNDO riêng. CPDG không tiếp tục sửa hình học."))
+                          (princ "\nKh\U+00F4ng t\U+1EA1o \U+0111\U+01B0\U+1EE3c layer k\U+1EBFt qu\U+1EA3. CPDG d\U+1EEBng.")
+                          (princ "\nCh\U+01B0a x\U+00E1c nh\U+1EADn m\U+1EDF \U+0111\U+01B0\U+1EE3c nh\U+00F3m UNDO ri\U+00EAng. CPDG kh\U+00F4ng ti\U+1EBFp t\U+1EE5c s\U+1EEDa h\U+00ECnh h\U+1ECDc."))
                         (setq ustate (cp-undo-close uopen chg T) uopen (car ustate))
                         (if (cadr ustate)
-                          (princ "\nĐã gửi lệnh U cho nhóm CPDG; kiểm tra lại bản sao.")
+                          (princ "\n\U+0110\U+00E3 g\U+1EEDi l\U+1EC7nh U cho nh\U+00F3m CPDG; ki\U+1EC3m tra l\U+1EA1i b\U+1EA3n sao.")
                           (if (or uopen chg)
-                            (princ "\nChưa xác nhận hoàn tác nhóm CPDG; kiểm tra lại bản sao.")))
+                            (princ "\nCh\U+01B0a x\U+00E1c nh\U+1EADn ho\U+00E0n t\U+00E1c nh\U+00F3m CPDG; ki\U+1EC3m tra l\U+1EA1i b\U+1EA3n sao.")))
                       )
                       (progn
                         (setq njob 0 njobs (length jobs))
@@ -288,7 +288,7 @@
                             (if (not hang)
                               (progn
                                 (setq njob (1+ njob))
-                                (cp-stage (strcat "mặt cắt " (itoa njob) "/" (itoa njobs)))
+                                (cp-stage (strcat "m\U+1EB7t c\U+1EAFt " (itoa njob) "/" (itoa njobs)))
                                 (if (cp-dap-trace-taken job obuck)
                                   (setq nleft (1+ nleft))
                                   (progn
@@ -297,16 +297,16 @@
                                       ((= tres 1) (setq nmade (1+ nmade) chg T))
                                       ((= tres 0)
                                         (setq nmiss (1+ nmiss))
-                                        (princ "\nDAP không tạo được vòng đã kiểm chứng."))
+                                        (princ "\nDAP kh\U+00F4ng t\U+1EA1o \U+0111\U+01B0\U+1EE3c v\U+00F2ng \U+0111\U+00E3 ki\U+1EC3m ch\U+1EE9ng."))
                                       (T
                                         (setq nmiss (1+ nmiss) chg T dapfail T hang T)
-                                        (princ "\nDAP không xác nhận được quyền sở hữu/dọn nét mới; dừng lượt.")))))))))
+                                        (princ "\nDAP kh\U+00F4ng x\U+00E1c nh\U+1EADn \U+0111\U+01B0\U+1EE3c quy\U+1EC1n s\U+1EDF h\U+1EEFu/d\U+1ECDn n\U+00E9t m\U+1EDBi; d\U+1EEBng l\U+01B0\U+1EE3t.")))))))))
                         (if (not (equal kind "DAP"))
                           (foreach job jobs
                           (if (not hang)
                             (progn
                               (setq njob (1+ njob))
-                              (cp-stage (strcat "điểm " (itoa njob) "/" (itoa njobs)))
+                              (cp-stage (strcat "\U+0111i\U+1EC3m " (itoa njob) "/" (itoa njobs)))
                               (setq outlay (car job) seed (cadr job) it (caddr job))
                                   (setq cov (if seed (bc-cover seed cells) nil))
                                   (if (and (null cov) it)
@@ -320,17 +320,17 @@
                                       (setq nmiss (1+ nmiss)) )
                                     ( (null cov)
                                       (setq nmiss (1+ nmiss))
-                                      (princ (strcat "\nBỏ qua tâm U X=" (rtos (car seed) 2 3)
+                                      (princ (strcat "\nB\U+1ECF qua t\U+00E2m U X=" (rtos (car seed) 2 3)
                                                      " Y=" (rtos (cadr seed) 2 3)
-                                                     ", không có vùng mặt cắt.")) )
+                                                     ", kh\U+00F4ng c\U+00F3 v\U+00F9ng m\U+1EB7t c\U+1EAFt.")) )
                                     ( T
                                       (setq cell (car cov) cbox (bc-union cell))
                                       (cond
                                         ( (not (bc-in seed (bc-grow cbox 1.0)))
                                           (setq nmiss (1+ nmiss))
-                                          (princ (strcat "\nBỏ qua tâm U X=" (rtos (car seed) 2 3)
+                                          (princ (strcat "\nB\U+1ECF qua t\U+00E2m U X=" (rtos (car seed) 2 3)
                                                          " Y=" (rtos (cadr seed) 2 3)
-                                                         ", ngoài vùng mặt cắt.")) )
+                                                         ", ngo\U+00E0i v\U+00F9ng m\U+1EB7t c\U+1EAFt.")) )
                                         ( (cond
                                             ( (equal kind "K98")
                                               (cp-k98-taken obuck seed job it) )
@@ -338,7 +338,7 @@
                                           (setq nleft (1+ nleft)) )
                                         ( T
                                           (setq pick seed)
-                                          (cp-stage "tìm bao")
+                                          (cp-stage "t\U+00ECm bao")
                                           (setq pkt (cp-pocket cell pick))
                                           (setq grp (if pkt (car pkt) nil))
                                           (setq far (if pkt (cadr pkt) nil))
@@ -365,7 +365,7 @@
                                                 (progn
                                                   (setq caught (vl-catch-all-apply 'setvar (list "HPGAPTOL" 0.0)))
                                                   (if (vl-catch-all-error-p caught)
-                                                    (princ "\nKhông đặt được dung sai bo. Không tự nối khe.")
+                                                    (princ "\nKh\U+00F4ng \U+0111\U+1EB7t \U+0111\U+01B0\U+1EE3c dung sai bo. Kh\U+00F4ng t\U+1EF1 n\U+1ED1i khe.")
                                                     (setq nnew (cp-bo-one pick bset outlay))))
                                                 (setq nnew (cp-bo-one pick bset outlay)))
                                               (if (/= (getvar "CMDACTIVE") 0) (cp-esc))
@@ -383,12 +383,12 @@
                                                     (if (and (numberp nnew) (< nnew 0))
                                                       (progn
                                                         (setq chg T)
-                                                        (princ (strcat "\nBo đã hủy; còn "
+                                                        (princ (strcat "\nBo \U+0111\U+00E3 h\U+1EE7y; c\U+00F2n "
                                                                        (itoa (- 0 nnew))
-                                                                       " bản ghi mới. Kiểm tra/hoàn tác nhóm trước khi dùng số liệu."))))
-                                                    (princ (strcat "\nCPDG chưa bo vùng X=" (rtos (car pick) 2 3)
+                                                                       " b\U+1EA3n ghi m\U+1EDBi. Ki\U+1EC3m tra/ho\U+00E0n t\U+00E1c nh\U+00F3m tr\U+01B0\U+1EDBc khi d\U+00F9ng s\U+1ED1 li\U+1EC7u."))))
+                                                    (princ (strcat "\nCPDG ch\U+01B0a bo v\U+00F9ng X=" (rtos (car pick) 2 3)
                                                                    " Y=" (rtos (cadr pick) 2 3)
-                                                                   ", nét=" (itoa (length grp)) "."))
+                                                                   ", n\U+00E9t=" (itoa (length grp)) "."))
                                                   )
                                                 )
                                               )
@@ -396,10 +396,10 @@
                                               ;; bo. A snapshot keeps the loop in the bo windows.
                                               (if (and (null vget) zoomed)
                                                 (progn
-                                                  (cp-stage "trả khung nhìn")
+                                                  (cp-stage "tr\U+1EA3 khung nh\U+00ECn")
                                                   (setq vneed nil)
                                                   (if (not (cp-zoom-back))
-                                                    (princ "\nChưa xác nhận trả khung nhìn sau bo; kiểm tra bản vẽ."))
+                                                    (princ "\nCh\U+01B0a x\U+00E1c nh\U+1EADn tr\U+1EA3 khung nh\U+00ECn sau bo; ki\U+1EC3m tra b\U+1EA3n v\U+1EBD."))
                                                 )
                                               )
                                             )
@@ -420,7 +420,7 @@
                           (progn
                             (setq vneed nil)
                             (if (not (if vget (cp-view-put vget) (cp-zoom-back)))
-                              (princ "\nChưa xác nhận khôi phục khung nhìn ban đầu; kiểm tra bản vẽ."))
+                              (princ "\nCh\U+01B0a x\U+00E1c nh\U+1EADn kh\U+00F4i ph\U+1EE5c khung nh\U+00ECn ban \U+0111\U+1EA7u; ki\U+1EC3m tra b\U+1EA3n v\U+1EBD."))
                           )
                         )
                         (if dapt (setq dapph (h566-perf "DAP/tra-khung-nhin" dapph)))
@@ -433,31 +433,31 @@
                           (progn
                             (cond
                               ( rolled
-                                (princ (strcat "\nCPDG không tạo được đường bo nào. Đã gửi lệnh hoàn tác nhóm của lần chạy này;"
-                                               " chưa xác nhận khôi phục (bỏ qua " (itoa nmiss) ").")) )
+                                (princ (strcat "\nCPDG kh\U+00F4ng t\U+1EA1o \U+0111\U+01B0\U+1EE3c \U+0111\U+01B0\U+1EDDng bo n\U+00E0o. \U+0110\U+00E3 g\U+1EEDi l\U+1EC7nh ho\U+00E0n t\U+00E1c nh\U+00F3m c\U+1EE7a l\U+1EA7n ch\U+1EA1y n\U+00E0y;"
+                                               " ch\U+01B0a x\U+00E1c nh\U+1EADn kh\U+00F4i ph\U+1EE5c (b\U+1ECF qua " (itoa nmiss) ").")) )
                               ( uopen
-                                (princ "\nCPDG không tạo được đường bo nào. Chưa xác nhận đóng nhóm CPDG; chưa tự hoàn tác.") )
+                                (princ "\nCPDG kh\U+00F4ng t\U+1EA1o \U+0111\U+01B0\U+1EE3c \U+0111\U+01B0\U+1EDDng bo n\U+00E0o. Ch\U+01B0a x\U+00E1c nh\U+1EADn \U+0111\U+00F3ng nh\U+00F3m CPDG; ch\U+01B0a t\U+1EF1 ho\U+00E0n t\U+00E1c.") )
                               ( (not chg)
-                                (princ "\nCPDG không tạo được đường bo nào. Không ghi nhận thay đổi cần hoàn tác; không tự gửi U.") )
+                                (princ "\nCPDG kh\U+00F4ng t\U+1EA1o \U+0111\U+01B0\U+1EE3c \U+0111\U+01B0\U+1EDDng bo n\U+00E0o. Kh\U+00F4ng ghi nh\U+1EADn thay \U+0111\U+1ED5i c\U+1EA7n ho\U+00E0n t\U+00E1c; kh\U+00F4ng t\U+1EF1 g\U+1EEDi U.") )
                               ( T
-                                (princ "\nCPDG không tạo được đường bo nào. Chưa xác nhận hoàn tác; kiểm tra lịch sử trên bản sao trước khi tiếp tục.") )
+                                (princ "\nCPDG kh\U+00F4ng t\U+1EA1o \U+0111\U+01B0\U+1EE3c \U+0111\U+01B0\U+1EDDng bo n\U+00E0o. Ch\U+01B0a x\U+00E1c nh\U+1EADn ho\U+00E0n t\U+00E1c; ki\U+1EC3m tra l\U+1ECBch s\U+1EED tr\U+00EAn b\U+1EA3n sao tr\U+01B0\U+1EDBc khi ti\U+1EBFp t\U+1EE5c.") )
                             )
-                            (princ "\nKiểm tra lại bản vẽ trước khi dùng số liệu.")
+                            (princ "\nKi\U+1EC3m tra l\U+1EA1i b\U+1EA3n v\U+1EBD tr\U+01B0\U+1EDBc khi d\U+00F9ng s\U+1ED1 li\U+1EC7u.")
                           )
                           (progn
                             (if (not *cp-quiet*)
-                              (princ (strcat "\n" kind " đã bo " (itoa nmade)
-                                             " đường trên " (cp-gui-join outlays)
-                                             ", bỏ qua " (itoa nmiss)
-                                             ", để nguyên " (itoa nleft) ".")))
+                              (princ (strcat "\n" kind " \U+0111\U+00E3 bo " (itoa nmade)
+                                             " \U+0111\U+01B0\U+1EDDng tr\U+00EAn " (cp-gui-join outlays)
+                                             ", b\U+1ECF qua " (itoa nmiss)
+                                             ", \U+0111\U+1EC3 nguy\U+00EAn " (itoa nleft) ".")))
                             (if uopen
-                              (princ "\nChưa xác nhận đóng nhóm CPDG; kiểm tra bản sao trước khi tiếp tục.")
+                              (princ "\nCh\U+01B0a x\U+00E1c nh\U+1EADn \U+0111\U+00F3ng nh\U+00F3m CPDG; ki\U+1EC3m tra b\U+1EA3n sao tr\U+01B0\U+1EDBc khi ti\U+1EBFp t\U+1EE5c.")
                               (if (not *cp-quiet*)
-                                (princ "\nMột lệnh U hoàn tác cả nhóm. Không ghi bản vẽ ra đĩa.")))
+                                (princ "\nM\U+1ED9t l\U+1EC7nh U ho\U+00E0n t\U+00E1c c\U+1EA3 nh\U+00F3m. Kh\U+00F4ng ghi b\U+1EA3n v\U+1EBD ra \U+0111\U+0129a.")))
                           )
                         )
-                        (if cap (princ "\nĐã dừng ở 2000 mặt cắt."))
-                        (if (and hang (not dapfail)) (princ "\nLệnh bo còn treo. CPDG dừng phần còn lại."))
+                        (if cap (princ "\n\U+0110\U+00E3 d\U+1EEBng \U+1EDF 2000 m\U+1EB7t c\U+1EAFt."))
+                        (if (and hang (not dapfail)) (princ "\nL\U+1EC7nh bo c\U+00F2n treo. CPDG d\U+1EEBng ph\U+1EA7n c\U+00F2n l\U+1EA1i."))
                       )
                     )
                   )

@@ -1,13 +1,13 @@
 ﻿
 
 (defun gui-common-keys ()
-  (list "Đường tự nhiên" (tb-noi-lab) "K98" "Bo K95" "Dóng TK" "Lý trình" "Text TK")
+  (list "\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn" (tb-noi-lab) "K98" "Bo K95" "D\U+00F3ng TK" "L\U+00FD tr\U+00ECnh" "Text TK")
 )
 
 ;; Text TK is the independently picked label beside the centreline guide. It is
 ;; a single-layer field like Lý trình and does not replace the station sample.
 (defun gui-text-keys ()
-  (list "Lý trình" "Dóng TK" "Text TK")
+  (list "L\U+00FD tr\U+00ECnh" "D\U+00F3ng TK" "Text TK")
 )
 
 (defun gui-multi-keys ()
@@ -25,8 +25,8 @@
     )
   )
   (setq *GUI-LAY* (reverse keep))
-  (foreach old (list "Vết bùn" "Nối" "Đánh cấp" "Nối đánh cấp (nét bị cắt trước)"
-                     "Nối đánh cấp (nét bị cắt - nét chính - các nét nối)")
+  (foreach old (list "V\U+1EBFt b\U+00F9n" "N\U+1ED1i" "\U+0110\U+00E1nh c\U+1EA5p" "N\U+1ED1i \U+0111\U+00E1nh c\U+1EA5p (n\U+00E9t b\U+1ECB c\U+1EAFt tr\U+01B0\U+1EDBc)"
+                     "N\U+1ED1i \U+0111\U+00E1nh c\U+1EA5p (n\U+00E9t b\U+1ECB c\U+1EAFt - n\U+00E9t ch\U+00EDnh - c\U+00E1c n\U+00E9t n\U+1ED1i)")
     (if (assoc old *GUI-LAY*)
       (progn
         (gui-lay-add (tb-noi-lab) (gui-lay-get old))
@@ -45,7 +45,7 @@
   )
   ;; The two retired role surfaces and the two retired drawing inputs never come
   ;; back into a live session. Every duplicate association is dropped.
-  (foreach old (list "Lề GC" "Mặt đường" "Taluy" "Đáy đắp")
+  (foreach old (list "L\U+1EC1 GC" "M\U+1EB7t \U+0111\U+01B0\U+1EDDng" "Taluy" "\U+0110\U+00E1y \U+0111\U+1EAFp")
     (setq keep nil)
     (foreach pair *GUI-LAY*
       (if (not (equal (car pair) old)) (setq keep (cons pair keep)))
@@ -55,7 +55,7 @@
   (setq keep nil)
   (foreach pair *GUI-ROWS*
     (if (not (and (listp pair)
-                  (member (car pair) (list "Taluy" "Đáy đắp"))))
+                  (member (car pair) (list "Taluy" "\U+0110\U+00E1y \U+0111\U+1EAFp"))))
       (setq keep (cons pair keep))
     )
   )

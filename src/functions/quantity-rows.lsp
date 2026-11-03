@@ -41,7 +41,7 @@
     )
   )
   (if bad
-    (list "err" "không đọc được một chữ lý trình; hủy báo cáo, không ghi file")
+    (list "err" "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c m\U+1ED9t ch\U+1EEF l\U+00FD tr\U+00ECnh; h\U+1EE7y b\U+00E1o c\U+00E1o, kh\U+00F4ng ghi file")
     (list "ok" (reverse out)))
 )
 
@@ -164,38 +164,38 @@
                (and owner (equal owner (nth 4 tk)))
                (cp-reg-same-space (cp-reg-tdot (cadr row)) (caddr tk))))
       (setq same (1+ same))))
-  (princ (strcat "\n[TK] Lý trình " (ltq-station (cadr row))
-                 " | Xtim đã ĐK=" (if (numberp ax) (rtos ax 2 7) "?")
-                 " | tkoff đã lưu=" (if (numberp tkoff) (rtos tkoff 2 7) "?")
-                 " | dX = Xtim - XText | XText cần="
+  (princ (strcat "\n[TK] L\U+00FD tr\U+00ECnh " (ltq-station (cadr row))
+                 " | Xtim \U+0111\U+00E3 \U+0110K=" (if (numberp ax) (rtos ax 2 7) "?")
+                 " | tkoff \U+0111\U+00E3 l\U+01B0u=" (if (numberp tkoff) (rtos tkoff 2 7) "?")
+                 " | dX = Xtim - XText | XText c\U+1EA7n="
                  (if (and (numberp ax) (numberp tkoff)) (rtos (- ax tkoff) 2 7) "?")
-                 " | cùng X toàn không gian=" (itoa same)
-                 " | cùng hàng=" (itoa (length hits))
-                 " | số cùng hàng=" (itoa numhits)
-                 " | số tại Y cao nhất=" (itoa (length top))))
+                 " | c\U+00F9ng X to\U+00E0n kh\U+00F4ng gian=" (itoa same)
+                 " | c\U+00F9ng h\U+00E0ng=" (itoa (length hits))
+                 " | s\U+1ED1 c\U+00F9ng h\U+00E0ng=" (itoa numhits)
+                 " | s\U+1ED1 t\U+1EA1i Y cao nh\U+1EA5t=" (itoa (length top))))
   (cond
     ( (= (length top) 1)
       (setq tk (car top) raw (cdr (assoc 1 (cadddr tk)))
             h (cdr (assoc 5 (cadddr tk))))
-      (princ (strcat "\n  highest-position-Y | chọn hình học handle="
+      (princ (strcat "\n  highest-position-Y | ch\U+1ECDn h\U+00ECnh h\U+1ECDc handle="
                      (if (= (type h) 'STR) h "?")
                      " raw=" (vl-prin1-to-string raw)
                      " midY=" (rtos (bc-mid (cadr tk) 1) 2 7)
-                     " | kiểm tra dùng chung: xem trạng thái CSV")) )
+                     " | ki\U+1EC3m tra d\U+00F9ng chung: xem tr\U+1EA1ng th\U+00E1i CSV")) )
     ( (> (length top) 1)
-      (princ "\n  highest-position-Y | từ chối: nhiều Text TK cùng Y cao nhất") )
+      (princ "\n  highest-position-Y | t\U+1EEB ch\U+1ED1i: nhi\U+1EC1u Text TK c\U+00F9ng Y cao nh\U+1EA5t") )
   )
   (if (and hits (/= numhits 1))
     (foreach tk hits
       (setq raw (cdr (assoc 1 (cadddr tk)))
             h (cdr (assoc 5 (cadddr tk)))
             dxx (if (numberp ax) (- ax (car tk))))
-      (princ (strcat "\n  ứng viên " (if (= (type h) 'STR) h "?")
+      (princ (strcat "\n  \U+1EE9ng vi\U+00EAn " (if (= (type h) 'STR) h "?")
                      " " (vl-prin1-to-string (if (= (type raw) 'STR) raw ""))
                      " dX=" (if (numberp dxx) (rtos dxx 2 7) "?")
                      " X=" (rtos (car tk) 2 7)
                      " Y=" (rtos (bc-mid (cadr tk) 1) 2 7)
-                     " " (if (numberp (ltq-tknum raw)) "số" "không số"))))
+                     " " (if (numberp (ltq-tknum raw)) "s\U+1ED1" "kh\U+00F4ng s\U+1ED1"))))
   )
   (princ)
 )
@@ -210,14 +210,14 @@
           ranked (ltq-tk-top hits) numhits (car ranked) top (cadr ranked))
     (cond
       ( (null hits)
-        (setq entries (cons (list row nil nil nil "không có Text TK cục bộ") entries)) )
+        (setq entries (cons (list row nil nil nil "kh\U+00F4ng c\U+00F3 Text TK c\U+1EE5c b\U+1ED9") entries)) )
       ( (null numhits)
         (setq entry (if (= (length hits) 1) (car hits))
               raw (if entry (cdr (assoc 1 (cadddr entry))))
               h (if entry (cdr (assoc 5 (cadddr entry)))))
         (setq entries (cons (list row nil h raw
-                                  (if entry "Text TK không phải số"
-                                    (strcat "Text TK không phải số ("
+                                  (if entry "Text TK kh\U+00F4ng ph\U+1EA3i s\U+1ED1"
+                                    (strcat "Text TK kh\U+00F4ng ph\U+1EA3i s\U+1ED1 ("
                                             (itoa (length hits)) ")"))
                                   (if entry (caddr entry)))
                             entries)) )
@@ -229,8 +229,8 @@
         (setq entries (cons (list row val h raw nil (caddr entry)) entries)) )
       ( T
         (setq entries (cons (list row nil nil nil
-                                  (strcat "nhiều Text TK cùng Y cao nhất ("
-                                          (itoa (length top)) "); không xác định được cao độ tim"))
+                                  (strcat "nhi\U+1EC1u Text TK c\U+00F9ng Y cao nh\U+1EA5t ("
+                                          (itoa (length top)) "); kh\U+00F4ng x\U+00E1c \U+0111\U+1ECBnh \U+0111\U+01B0\U+1EE3c cao \U+0111\U+1ED9 tim"))
                             entries)) ))
   )
   (setq entries (reverse entries))
@@ -240,7 +240,7 @@
   (foreach entry rows
     (setq why (nth 4 entry))
     (if (and (null why) (ltq-shared own (nth 5 entry)))
-      (setq why "Text TK dùng chung nhiều mặt cắt"))
+      (setq why "Text TK d\U+00F9ng chung nhi\U+1EC1u m\U+1EB7t c\U+1EAFt"))
     (setq entries (cons (list (car entry) (cadr entry) (nth 2 entry)
                               (nth 3 entry) why (nth 5 entry)) entries))
   )
@@ -332,14 +332,14 @@
   (cond
     ( (not (and (= (type lay) 'STR)
                 (member (strcase lay) (mapcar 'strcase kl))))
-      (ltq-line nil h lay nil "layer không nằm trong danh sách KL đã chọn"
+      (ltq-line nil h lay nil "layer kh\U+00F4ng n\U+1EB1m trong danh s\U+00E1ch KL \U+0111\U+00E3 ch\U+1ECDn"
                 nil nil nil nil dec) )
     ( (not (cp-source-visible-p en)) nil )
     ( T
       (setq it (vl-catch-all-apply 'bc-ent-box (list en)))
       (cond
         ( (vl-catch-all-error-p it)
-          (ltq-line nil h lay nil "không đọc được khung" nil nil nil nil dec) )
+          (ltq-line nil h lay nil "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c khung" nil nil nil nil dec) )
         ( T
           (setq in (or (null box) (bc-meet it box)))
           (if (and (not in) (numberp rad) (> rad 0.0))
@@ -357,10 +357,10 @@
                 ( (= (car shape) "err")
                   (ltq-line bind h lay entry (cadr shape) nil nil nil nil dec) )
                 ( (null bind)
-                  (ltq-line nil h lay nil "không xác định được mặt cắt"
+                  (ltq-line nil h lay nil "kh\U+00F4ng x\U+00E1c \U+0111\U+1ECBnh \U+0111\U+01B0\U+1EE3c m\U+1EB7t c\U+1EAFt"
                             nil nil nil nil dec) )
                 ( (null entry)
-                  (ltq-line bind h lay nil "không có Text TK cục bộ"
+                  (ltq-line bind h lay nil "kh\U+00F4ng c\U+00F3 Text TK c\U+1EE5c b\U+1ED9"
                             nil nil nil nil dec) )
                 ( (nth 4 entry)
                   (ltq-line bind h lay entry (nth 4 entry) nil nil nil nil dec) )

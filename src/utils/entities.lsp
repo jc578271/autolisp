@@ -12,14 +12,14 @@
         (progn
           (setq ss (ssget "X"))
           (if (and ss (ssmemb en ss))
-            (h566-stop "không đọc được đối tượng còn tồn tại; không bỏ qua nguồn.")))
+            (h566-stop "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c \U+0111\U+1ED1i t\U+01B0\U+1EE3ng c\U+00F2n t\U+1ED3n t\U+1EA1i; kh\U+00F4ng b\U+1ECF qua ngu\U+1ED3n.")))
         (if (and obj (not (vlax-erased-p obj))) obj)))))
 
 (defun h566-live-p (en)
   (if (h566-object en) T))
 
 (defun h566-stop (msg)
-  (princ (strcat "\nH566 dừng an toàn: " msg))
+  (princ (strcat "\nH566 d\U+1EEBng an to\U+00E0n: " msg))
   (exit))
 
 (defun h566-kind (obj / name hit)
@@ -56,23 +56,43 @@
         (if (null first) (setq first sw))
         (if (or (/= sw first) (/= ew first)) (setq varied T))
         (setq coords (cddr coords) i (1+ i)))
-      (if (not varied) (h566-stop "không đọc được bề rộng polyline.")))
+      (if (not varied) (h566-stop "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c b\U+1EC1 r\U+1ED9ng polyline.")))
     value))
 
-(defun h566-read (en codes / obj out code val xd)
+;; Long MTEXT stores 250-character chunks in repeated DXF 3 groups, then the
+;; final DXF 1 remainder. Concatenate in entity order so no chunk is dropped;
+;; native strings also avoid the COM conversion to '?' on pre-2021 hosts.
+(defun h566-text (ed / txt p)
+  (if (= (cdr (assoc 0 ed)) "MTEXT")
+    (progn
+      (setq txt "")
+      (foreach p ed
+        (if (= (car p) 3) (setq txt (strcat txt (cdr p)))))
+      (strcat txt (if (assoc 1 ed) (cdr (assoc 1 ed)) "")))
+    (if (assoc 1 ed) (cdr (assoc 1 ed)) "")))
+
+;; DXF 6 is omitted for BYLAYER, which COM reported as "ByLayer". A named
+;; linetype reaches entmake exactly as stored, without COM character loss.
+(defun h566-ltype (ed / lt)
+  (if (setq lt (cdr (assoc 6 ed))) lt "ByLayer"))
+
+(defun h566-read (en codes / obj out code val xd ed)
   ;; The liveness check already obtained this object; do not marshal it twice.
   (if (setq obj (h566-object en))
     (progn
+          ;; Native data: one read per call for text, linetype, layer and
+          ;; H566REG. Numeric/COM fields below stay unchanged.
+          (setq ed (entget en))
           (foreach code codes
             (setq val
               (cond
                 ((= code 0) (h566-kind obj))
-                ((= code 1) (vla-get-TextString obj))
+                ((= code 1) (h566-text ed))
                 ((= code 5) (vla-get-Handle obj))
-                ((= code 6) (vla-get-Linetype obj))
+                ((= code 6) (h566-ltype ed))
                 ;; Native names preserve \U+ escapes on pre-2021 hosts;
                 ;; COM converts unsupported layer characters to '?'.
-                ((= code 8) (cdr (assoc 8 (entget en))))
+                ((= code 8) (cdr (assoc 8 ed)))
                 ((= code 10) (cp-reg-com-val (vla-get-StartPoint obj)))
                 ((= code 11) (cp-reg-com-val (vla-get-EndPoint obj)))
                 ((= code 38)
@@ -89,10 +109,10 @@
                 ((= code 370) (vla-get-Lineweight obj))
                 ((= code 420) (h566-rgb obj))
                 ((= code -3)
-                  (setq xd (cp-reg-com-data obj))
-                  (if (null xd) (h566-stop "không đọc được H566REG của nguồn."))
+                  (setq xd (cp-reg-com-data en))
+                  (if (null xd) (h566-stop "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c H566REG c\U+1EE7a ngu\U+1ED3n."))
                   (if (cadr xd) (list (cadr xd))))
-                (T (h566-stop "mã trường đọc không được hỗ trợ."))))
+                (T (h566-stop "m\U+00E3 tr\U+01B0\U+1EDDng \U+0111\U+1ECDc kh\U+00F4ng \U+0111\U+01B0\U+1EE3c h\U+1ED7 tr\U+1EE3."))))
             (if val (setq out (cons (cons code val) out))))
           (reverse out))))
 
@@ -106,7 +126,7 @@
       (setq coords (cp-reg-com-val (vla-get-Coordinates obj))
             stride (if (= name "AcDbPolyline") 2 3) i 0)
       (if (/= (* (/ (length coords) stride) stride) (length coords))
-        (h566-stop "mảng tọa độ polyline không đầy đủ."))
+        (h566-stop "m\U+1EA3ng t\U+1ECDa \U+0111\U+1ED9 polyline kh\U+00F4ng \U+0111\U+1EA7y \U+0111\U+1EE7."))
       (while coords
         (setq p (if (= stride 2) (list (car coords) (cadr coords))
                   (list (car coords) (cadr coords)
@@ -127,7 +147,7 @@
       (if names
         (progn
           (setq main (ssget "X"))
-          (if (null main) (h566-stop "không đọc được tập entity chính sau bo."))
+          (if (null main) (h566-stop "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c t\U+1EADp entity ch\U+00EDnh sau bo."))
           (foreach en names
             (if (and main (ssmemb en main)) (setq out (cons en out))))))))
   out)

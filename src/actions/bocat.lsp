@@ -13,7 +13,7 @@
     (setq *GUI-FROM* nil *GUI-WIN* nil *GUI-ZONE* nil)
     (setq *error* olderr)
     (if (and msg (not (wcmatch (strcase msg) "*CANCEL*,*QUIT*")))
-      (princ (strcat "\nBOCAT dừng vì lỗi: " msg))
+      (princ (strcat "\nBOCAT d\U+1EEBng v\U+00EC l\U+1ED7i: " msg))
     )
     (if uopen
       (progn
@@ -32,8 +32,8 @@
   (setvar "OSMODE" 0)
   (setvar "CMDECHO" 0)
   (cond
-    ( (not (setq bc-p1 (if *GUI-FROM* (gui-mid (car *GUI-WIN*) (cadr *GUI-WIN*)) (getpoint "\nĐiểm trong vùng kín của mặt cắt: "))))
-      (princ "\nChưa chọn điểm bo. BOCAT dừng.") )
+    ( (not (setq bc-p1 (if *GUI-FROM* (gui-mid (car *GUI-WIN*) (cadr *GUI-WIN*)) (getpoint "\n\U+0110i\U+1EC3m trong v\U+00F9ng k\U+00EDn c\U+1EE7a m\U+1EB7t c\U+1EAFt: "))))
+      (princ "\nCh\U+01B0a ch\U+1ECDn \U+0111i\U+1EC3m bo. BOCAT d\U+1EEBng.") )
     ( T
       (command "_.UNDO" "_Begin")
       (setq uopen T bc-hang nil bc-made 0 bc-miss 0 bc-cap nil bc-iso nil)
@@ -45,29 +45,29 @@
           (command "_.UNDO" "_End")
           (command "_.U")
           (setq uopen nil)
-          (princ "\nKhông thấy vùng kín. Bấm vào khoảng trống bên trong, zoom sát rồi chạy lại.")
+          (princ "\nKh\U+00F4ng th\U+1EA5y v\U+00F9ng k\U+00EDn. B\U+1EA5m v\U+00E0o kho\U+1EA3ng tr\U+1ED1ng b\U+00EAn trong, zoom s\U+00E1t r\U+1ED3i ch\U+1EA1y l\U+1EA1i.")
         )
         (progn
           (setq bc-lays (bc-hit-lays bc-last))
           (if bc-lays
             (progn
-              (princ "\nĐã thấy nét bọc trên layer ")
+              (princ "\n\U+0110\U+00E3 th\U+1EA5y n\U+00E9t b\U+1ECDc tr\U+00EAn layer ")
               (princ (car bc-lays))
               (foreach bc-lay (cdr bc-lays)
                 (princ ", ")
                 (princ bc-lay)
               )
             )
-            (princ "\nKhông tách được nét bọc. Bo theo mọi nét đang thấy.")
+            (princ "\nKh\U+00F4ng t\U+00E1ch \U+0111\U+01B0\U+1EE3c n\U+00E9t b\U+1ECDc. Bo theo m\U+1ECDi n\U+00E9t \U+0111ang th\U+1EA5y.")
           )
           (cond
             ( (and (not *GUI-FROM*)
-                   (setq bc-c1 (getpoint "\nZoom ra. Góc thứ nhất, hoặc Enter để lấy cả bản vẽ: "))
-                   (not (setq bc-c2 (getcorner bc-c1 "\nGóc còn lại: "))))
+                   (setq bc-c1 (getpoint "\nZoom ra. G\U+00F3c th\U+1EE9 nh\U+1EA5t, ho\U+1EB7c Enter \U+0111\U+1EC3 l\U+1EA5y c\U+1EA3 b\U+1EA3n v\U+1EBD: "))
+                   (not (setq bc-c2 (getcorner bc-c1 "\nG\U+00F3c c\U+00F2n l\U+1EA1i: "))))
               (command "_.UNDO" "_End")
               (command "_.U")
               (setq uopen nil)
-              (princ "\nChưa chọn góc thứ hai. BOCAT dừng.") )
+              (princ "\nCh\U+01B0a ch\U+1ECDn g\U+00F3c th\U+1EE9 hai. BOCAT d\U+1EEBng.") )
             ( T
               (if *GUI-FROM*
                 (setq bc-c1 (car *GUI-WIN*) bc-c2 (cadr *GUI-WIN*))
@@ -85,7 +85,7 @@
               (setq bc-got (bc-gather bc-box bc-lays))
               (if (and bc-lays (null (car bc-got)) (null (cadr bc-got)))
                 (progn
-                  (princ "\nNét vừa thấy không nằm trong vùng chọn. Bo theo mọi nét đang thấy.")
+                  (princ "\nN\U+00E9t v\U+1EEBa th\U+1EA5y kh\U+00F4ng n\U+1EB1m trong v\U+00F9ng ch\U+1ECDn. Bo theo m\U+1ECDi n\U+00E9t \U+0111ang th\U+1EA5y.")
                   (setq bc-lays nil)
                   (setq bc-got (bc-gather bc-box nil))
                 )
@@ -157,12 +157,12 @@
               (if (/= (getvar "CMDACTIVE") 0) (command nil))
               (command "_.UNDO" "_End")
               (setq uopen nil)
-              (princ (strcat "\nBOCAT thấy " (itoa bc-n) " mặt cắt, tạo "
-                             (itoa bc-made) " đường bao, bỏ qua "
-                             (itoa bc-miss) " mặt cắt không kín."))
-              (princ "\nMột lệnh U hoàn tác cả nhóm. Không ghi bản vẽ ra đĩa.")
-              (if bc-cap (princ "\nĐã dừng ở 2000 mặt cắt."))
-              (if bc-hang (princ "\nLệnh bo còn treo. BOCAT dừng phần còn lại."))
+              (princ (strcat "\nBOCAT th\U+1EA5y " (itoa bc-n) " m\U+1EB7t c\U+1EAFt, t\U+1EA1o "
+                             (itoa bc-made) " \U+0111\U+01B0\U+1EDDng bao, b\U+1ECF qua "
+                             (itoa bc-miss) " m\U+1EB7t c\U+1EAFt kh\U+00F4ng k\U+00EDn."))
+              (princ "\nM\U+1ED9t l\U+1EC7nh U ho\U+00E0n t\U+00E1c c\U+1EA3 nh\U+00F3m. Kh\U+00F4ng ghi b\U+1EA3n v\U+1EBD ra \U+0111\U+0129a.")
+              (if bc-cap (princ "\n\U+0110\U+00E3 d\U+1EEBng \U+1EDF 2000 m\U+1EB7t c\U+1EAFt."))
+              (if bc-hang (princ "\nL\U+1EC7nh bo c\U+00F2n treo. BOCAT d\U+1EEBng ph\U+1EA7n c\U+00F2n l\U+1EA1i."))
             )
           )
         )

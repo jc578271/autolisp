@@ -4,10 +4,10 @@
   (setq n 0)
   (if (and (cp-xy pt) bset (> (sslength bset) 0) (= (getvar "CMDACTIVE") 0))
     (progn
-      (cp-stage "kiểm tra điểm bo")
+      (cp-stage "ki\U+1EC3m tra \U+0111i\U+1EC3m bo")
       (if (cp-free-pt pt 1e-6 bset)
         (setq n (cp-bo-try pt bset outlay))
-        (princ "\nĐiểm bo nằm trên nét hoặc không kiểm tra được. Giữ nguyên điểm, không dò vùng khác.")
+        (princ "\n\U+0110i\U+1EC3m bo n\U+1EB1m tr\U+00EAn n\U+00E9t ho\U+1EB7c kh\U+00F4ng ki\U+1EC3m tra \U+0111\U+01B0\U+1EE3c. Gi\U+1EEF nguy\U+00EAn \U+0111i\U+1EC3m, kh\U+00F4ng d\U+00F2 v\U+00F9ng kh\U+00E1c.")
       )
     )
   )

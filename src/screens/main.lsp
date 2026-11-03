@@ -59,7 +59,7 @@
 )
 
 ;; tb-noi-lab is the nối nét thấp row. The string is the saved layer-list key.
-(defun tb-noi-lab () "Nối nét thấp")
+(defun tb-noi-lab () "N\U+1ED1i n\U+00E9t th\U+1EA5p")
 
 ;; One literal request per callback keeps field names out of executable text.
 (defun gui-request (page field act)
@@ -89,14 +89,14 @@
   (setq path (gui-path))
   (if (null path)
     (progn
-      (princ "\nKhông thấy hoang_566.dcl. H566 dừng.")
+      (princ "\nKh\U+00F4ng th\U+1EA5y hoang_566.dcl. H566 d\U+1EEBng.")
       0
     )
     (progn
       (setq id (load_dialog path))
       (if (or (null id) (not (numberp id)) (< id 1))
         (progn
-          (princ "\nKhông mở được hộp thoại. H566 dừng.")
+          (princ "\nKh\U+00F4ng m\U+1EDF \U+0111\U+01B0\U+1EE3c h\U+1ED9p tho\U+1EA1i. H566 d\U+1EEBng.")
           0
         )
         (progn
@@ -107,7 +107,7 @@
           (if (not (new_dialog dlg id))
             (progn
               (unload_dialog id)
-              (princ "\nKhông mở được hộp thoại. H566 dừng.")
+              (princ "\nKh\U+00F4ng m\U+1EDF \U+0111\U+01B0\U+1EE3c h\U+1ED9p tho\U+1EA1i. H566 d\U+1EEBng.")
               0
             )
             (progn
@@ -174,14 +174,14 @@
                 ( (= (caddr req) "field-clear")
                   (if (member (cadr req) (gui-text-keys))
                     (gui-clear-field (cadr req))
-                    (princ "\nYêu cầu không hợp lệ. Bỏ qua.")) )
+                    (princ "\nY\U+00EAu c\U+1EA7u kh\U+00F4ng h\U+1EE3p l\U+1EC7. B\U+1ECF qua.")) )
                 ( (= (caddr req) "layers") (gui-lay-loop req) )
                 ( (= (caddr req) "clear") (gui-clear-all) )
                 ;; Save accepted inputs before an operation can throw.
                 ( (= (caddr req) "op") (gui-snap-save) (gui-op (cadr req)) )
                 ( (= (caddr req) "run") (gui-snap-save) (lt-gui-run) )
                 ( (= (caddr req) "quad") (gui-snap-save) (lt-gui-quad-run) )
-                ( T (princ "\nYêu cầu không hợp lệ. Bỏ qua.") )
+                ( T (princ "\nY\U+00EAu c\U+1EA7u kh\U+00F4ng h\U+1EE3p l\U+1EC7. B\U+1ECF qua.") )
               )
             )
           )

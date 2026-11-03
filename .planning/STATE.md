@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 current_phase: 1
 current_phase_name: Sửa lỗi nối nét thấp theo chuỗi nguồn
 status: planning
-stopped_at: context exhaustion at 77% (2026-11-01)
-last_updated: "2026-11-01T11:53:44.535Z"
-last_activity: 2026-11-01
-last_activity_desc: Completed quick 261101-pmx — source-closed K95 shoulder outranks false endpoint closure; native C53 jobs and H5 PASS; GUI/Undo UAT pending
-state_head: 748ecead8022e77a3f27d14f5915a35298f32765
+stopped_at: context exhaustion at 77% (2026-11-03)
+last_updated: "2026-11-03T10:40:37.774Z"
+last_activity: 2026-11-03
+last_activity_desc: Legacy AutoCAD compatibility source fix complete; native readers and full loader pass LISPSYS 0/1; actual AutoCAD 2020 GUI/Undo UAT pending; see .planning/debug/legacy-acad-compat.md
+state_head: dfcf7b8fc92b95e0277e08b1129f12247568f7c1
 progress:
   total_phases: 1
   completed_phases: 0
@@ -95,6 +95,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-01T11:49:09.929Z
-Stopped at: context exhaustion at 77% (2026-11-01)
+Last session: 2026-11-03T10:40:37.761Z
+Stopped at: context exhaustion at 77% (2026-11-03)
 Resume file: None

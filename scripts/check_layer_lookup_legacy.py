@@ -135,7 +135,7 @@ def main():
                                        cwd=ROOT).decode("utf-8-sig")
     reader = definition(text, "h566-read")
     if not args.baseline:
-        assert "((= code 8) (cdr (assoc 8 (entget en))))" in reader, \
+        assert "((= code 8) (cdr (assoc 8 ed)))" in reader, \
             "Layer keys must come from native DXF, not lossy COM"
         assert "(vla-get-Layer obj)" not in reader, "Lossy COM layer read returned"
         print("PASS offline source contract; not AutoCAD acceptance")

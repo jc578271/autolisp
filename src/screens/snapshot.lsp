@@ -39,7 +39,7 @@
   (gui-mig-classify)
   (if *H566-MIG*
     (progn
-      (princ "\nCó lựa chọn lý trình cũ chưa giải quyết. Chưa ghi đè H566_GUI_SETTINGS_V1.")
+      (princ "\nC\U+00F3 l\U+1EF1a ch\U+1ECDn l\U+00FD tr\U+00ECnh c\U+0169 ch\U+01B0a gi\U+1EA3i quy\U+1EBFt. Ch\U+01B0a ghi \U+0111\U+00E8 H566_GUI_SETTINGS_V1.")
       nil
     )
     (progn
@@ -71,7 +71,7 @@
                   (list "H566_GUI_SETTINGS_V1" (vl-prin1-to-string out))))
       (if (or (vl-catch-all-error-p res) (null res))
         (progn
-          (princ "\nKhông lưu được cài đặt GUI vào H566_GUI_SETTINGS_V1.")
+          (princ "\nKh\U+00F4ng l\U+01B0u \U+0111\U+01B0\U+1EE3c c\U+00E0i \U+0111\U+1EB7t GUI v\U+00E0o H566_GUI_SETTINGS_V1.")
           nil)
         T)
     )
@@ -104,7 +104,7 @@
                 (setq ok nil)) )
             ;; Retired role surfaces and drawing inputs: reject a malformed
             ;; legacy value, but a well-formed one is accepted and discarded.
-            ( (member key (list "Lề GC" "Mặt đường" "Taluy" "Đáy đắp"))
+            ( (member key (list "L\U+1EC1 GC" "M\U+1EB7t \U+0111\U+01B0\U+1EDDng" "Taluy" "\U+0110\U+00E1y \U+0111\U+1EAFp"))
               (if (and (not (null val)) (not (gui-snap-lay val)))
                 (setq ok nil)) )
             ( (member key (list "giuak98" "bienk98" "danhcap" "cpdg"))
@@ -170,9 +170,9 @@
               ;; A valid older snapshot owns the new fields too: absent Text TK
               ;; and cpg-tk-off are cleared, never inherited from this session.
               (if (not (assoc "cpg-tk-off" res)) (setq *CPDG-TK-OFF* nil))
-              (setq *LT-TEXT* (tb-lay-list (gui-lay-get "Lý trình")))
+              (setq *LT-TEXT* (tb-lay-list (gui-lay-get "L\U+00FD tr\U+00ECnh")))
               (if (/= (length *LT-TEXT*) 1) (setq *LT-TEXT* nil))
-              (setq *LT-DONG* (tb-lay-list (gui-lay-get "Dóng TK")))
+              (setq *LT-DONG* (tb-lay-list (gui-lay-get "D\U+00F3ng TK")))
               (if (/= (length *LT-DONG*) 1) (setq *LT-DONG* nil))
               (setq *LT-RAD* *CPDG-RAD*)
               (if (not (member *GUI-PAGE* (list "station" "pld" "kl")))
@@ -222,9 +222,9 @@
       (setq lay (if ed (cdr (assoc 8 ed)) nil))
       (cond
         ( (and ed (= (cdr (assoc 0 ed)) "INSERT"))
-          (alert "Đối tượng chọn là BLOCK. Lệnh không phá khối. CPDG dừng.") nil )
+          (alert "\U+0110\U+1ED1i t\U+01B0\U+1EE3ng ch\U+1ECDn l\U+00E0 BLOCK. L\U+1EC7nh kh\U+00F4ng ph\U+00E1 kh\U+1ED1i. CPDG d\U+1EEBng.") nil )
         ( (or (null lay) (= lay ""))
-          (princ "\nĐối tượng không có layer. Không đăng ký.") nil )
+          (princ "\n\U+0110\U+1ED1i t\U+01B0\U+1EE3ng kh\U+00F4ng c\U+00F3 layer. Kh\U+00F4ng \U+0111\U+0103ng k\U+00FD.") nil )
         ;; A marker on the H566 output layer is refused by role, and says so.
         ;; Reporting it as a hidden source sent the operator to LAYON/THAW for nothing.
         ( (cp-output-layer-p lay)
@@ -232,7 +232,7 @@
         ( (not (cp-source-visible-p (car sel)))
           (princ (strcat "\nNguon dang an (layer: " lay "). Hay LAYON/THAW truoc khi chon mau.")) nil )
         ( (cp-lay-bad lay)
-          (alert (strcat "Layer " lay " đang đóng băng hoặc đang khóa. CPDG dừng.")) nil )
+          (alert (strcat "Layer " lay " \U+0111ang \U+0111\U+00F3ng b\U+0103ng ho\U+1EB7c \U+0111ang kh\U+00F3a. CPDG d\U+1EEBng.")) nil )
         ( T lay )
       )
     )

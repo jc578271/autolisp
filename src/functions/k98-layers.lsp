@@ -379,8 +379,8 @@
                       (setq jobs (cons (list (cp-k98-map-lay (car pair)) seed
                                              (cdr pair) (car b) (car pair)) jobs))
                       (if (null *CP-K98-WHY*)
-                        (princ (strcat "\nBỏ qua K98 " (cp-k98-handle (cdr pair))
-                                       ": thiếu đáy hoặc không có khe CPDG dương an toàn, tiếp tục."))))))
+                        (princ (strcat "\nB\U+1ECF qua K98 " (cp-k98-handle (cdr pair))
+                                       ": thi\U+1EBFu \U+0111\U+00E1y ho\U+1EB7c kh\U+00F4ng c\U+00F3 khe CPDG d\U+01B0\U+01A1ng an to\U+00E0n, ti\U+1EBFp t\U+1EE5c."))))))
               )
             )
           )

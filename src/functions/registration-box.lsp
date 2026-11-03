@@ -47,7 +47,7 @@
   (foreach en (reverse names)
     (setq ed (vl-catch-all-apply 'cp-reg-com-ed (list en)))
     (if (or (vl-catch-all-error-p ed) (null ed))
-      (h566-stop "không đọc được một marker H566REG; hủy toàn bộ lượt đọc, không bỏ ứng viên."))
+      (h566-stop "kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c m\U+1ED9t marker H566REG; h\U+1EE7y to\U+00E0n b\U+1ED9 l\U+01B0\U+1EE3t \U+0111\U+1ECDc, kh\U+00F4ng b\U+1ECF \U+1EE9ng vi\U+00EAn."))
     (setq raw (cons (cons en ed) raw)))
   (setq perf (h566-perf "lay-XDATA-tho [GetXData]" perf))
   (foreach row (reverse raw)
@@ -186,9 +186,9 @@
 ;; cp-reg-say prints one reason-coded refusal for one station/source pair.
 ;; A native retry then names a branch instead of reporting only zero successes.
 (defun cp-reg-say (why sguide stag txt)
-  (princ (strcat "\nBỏ qua đăng ký dóng "
+  (princ (strcat "\nB\U+1ECF qua \U+0111\U+0103ng k\U+00FD d\U+00F3ng "
                  (if (= (type sguide) 'STR) sguide "?")
-                 " / lý trình "
+                 " / l\U+00FD tr\U+00ECnh "
                  (if (= (type stag) 'STR) stag "?")
                  (if (and (= (type txt) 'STR) (/= txt ""))
                    (strcat " (" txt ")") "")
@@ -246,7 +246,7 @@
                   (numberp (nth 1 it)) (numberp (nth 2 it))
                   (numberp (nth 3 it)) (numberp (nth 4 it))
                   (<= (nth 1 it) (nth 3 it)) (<= (nth 2 it) (nth 4 it))))
-      (h566-stop "hộp vật cản không hợp lệ; không bỏ qua nguồn."))
+      (h566-stop "h\U+1ED9p v\U+1EADt c\U+1EA3n kh\U+00F4ng h\U+1EE3p l\U+1EC7; kh\U+00F4ng b\U+1ECF qua ngu\U+1ED3n."))
     ;; Cache only the same measured-box sort keys, not source geometry.
     (setq rows (cons (list n it (bc-mid it 0) (bc-mid it 1)) rows) n (1+ n)))
   (if rows (cp-reg-box-node rows 0 n)))
@@ -317,7 +317,7 @@
       (progn
         (setq it (vl-catch-all-apply 'bc-ent-box (list (caddr m))))
         (if (or (vl-catch-all-error-p it) (not (listp it)) (< (length it) 5))
-          (h566-stop "không đo được hộp nhãn H566 cũ; không bỏ qua vật cản."))
+          (h566-stop "kh\U+00F4ng \U+0111o \U+0111\U+01B0\U+1EE3c h\U+1ED9p nh\U+00E3n H566 c\U+0169; kh\U+00F4ng b\U+1ECF qua v\U+1EADt c\U+1EA3n."))
         (setq out (cons (cons (caddr m) it) out)))))
   (cons T (reverse out)))
 
@@ -358,7 +358,7 @@
               (cons 10 (list (car top) (cadr top) 0.0)) (cons 40 rad))
         (cp-reg-xdata "TAG" stag sguide olay tlay ident top bot axis)))))
       (if (vl-catch-all-error-p made)
-        (h566-stop "tạo vòng tròn bị hủy/lỗi."))
+        (h566-stop "t\U+1EA1o v\U+00F2ng tr\U+00F2n b\U+1ECB h\U+1EE7y/l\U+1ED7i."))
       (if made
         (progn
           (setq en (entlast) xd (vl-catch-all-apply (quote cp-reg-com-ed) (list en)))

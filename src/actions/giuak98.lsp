@@ -14,19 +14,19 @@
     (setq *REG-BATCH* nil *REG-MARKS* nil)
     (setq *error* olderr)
     (if (and msg (not (wcmatch (strcase msg) "*CANCEL*,*QUIT*")))
-      (princ (strcat "\ndóng TK dừng vì lỗi: " msg))
+      (princ (strcat "\nd\U+00F3ng TK d\U+1EEBng v\U+00EC l\U+1ED7i: " msg))
     )
     ;; A busy host is reported, not cancelled from an error handler: no
     ;; command, entity, view or undo work runs until the host is idle.
     (if (/= (getvar "CMDACTIVE") 0)
-      (princ "\nlệnh còn bận; chưa tự hủy. Kiểm tra marker trước khi tiếp tục.")
+      (princ "\nl\U+1EC7nh c\U+00F2n b\U+1EADn; ch\U+01B0a t\U+1EF1 h\U+1EE7y. Ki\U+1EC3m tra marker tr\U+01B0\U+1EDBc khi ti\U+1EBFp t\U+1EE5c.")
       (progn
         ;; Only a group this run opened, and only once the host is idle.
         (if uopen
           (progn
             (setq ustate (cp-undo-close uopen T nil) uopen (car ustate))
             (if uopen
-              (princ "\nChưa xác nhận đóng nhóm hoàn tác của lệnh; kiểm tra marker."))
+              (princ "\nCh\U+01B0a x\U+00E1c nh\U+1EADn \U+0111\U+00F3ng nh\U+00F3m ho\U+00E0n t\U+00E1c c\U+1EE7a l\U+1EC7nh; ki\U+1EC3m tra marker."))
           )
         )
       )
@@ -40,31 +40,31 @@
   ;; plus the validated cpg-off are enough for the GUI scan; the command line
   ;; keeps its explicit picks.
   (setq ent (car (if *GUI-FROM*
-                     (gui-picked "Dóng TK")
-                     (tb-pick "\nChọn một dóng TK (dóng với tim tuyến): "))))
+                     (gui-picked "D\U+00F3ng TK")
+                     (tb-pick "\nCh\U+1ECDn m\U+1ED9t d\U+00F3ng TK (d\U+00F3ng v\U+1EDBi tim tuy\U+1EBFn): "))))
   (setq ed (if ent (h566-read ent '(0 8)) nil))
   (setq etyp (if ed (cdr (assoc 0 ed)) ""))
   (setq lay (if ed (cdr (assoc 8 ed))
-              (if *GUI-FROM* (car (tb-lay-list (gui-lay-get "Dóng TK"))))))
+              (if *GUI-FROM* (car (tb-lay-list (gui-lay-get "D\U+00F3ng TK"))))))
 
   (cond
     ( (not (h566-radius-p *CPDG-RAD*))
       (princ "
-Chưa nhập bán kính dương hữu hạn. Đăng ký dừng, chưa tạo marker.") )
+Ch\U+01B0a nh\U+1EADp b\U+00E1n k\U+00EDnh d\U+01B0\U+01A1ng h\U+1EEFu h\U+1EA1n. \U+0110\U+0103ng k\U+00FD d\U+1EEBng, ch\U+01B0a t\U+1EA1o marker.") )
     ( (or (null lay) (and (null *GUI-FROM*) (null ent)))
-      (princ "\nChưa chọn dóng TK. dóng TK dừng.") )
+      (princ "\nCh\U+01B0a ch\U+1ECDn d\U+00F3ng TK. d\U+00F3ng TK d\U+1EEBng.") )
     ( (null (cp-st-visible-lays (list lay)))
-      (princ "\nLayer dóng TK đang tắt/đóng băng hoặc không có. Hãy LAYON/THAW trước khi Đăng ký.") )
+      (princ "\nLayer d\U+00F3ng TK \U+0111ang t\U+1EAFt/\U+0111\U+00F3ng b\U+0103ng ho\U+1EB7c kh\U+00F4ng c\U+00F3. H\U+00E3y LAYON/THAW tr\U+01B0\U+1EDBc khi \U+0110\U+0103ng k\U+00FD.") )
     ( (and ed (= etyp "INSERT"))
-      (alert "Đối tượng chọn là BLOCK. Lệnh không phá khối. dóng TK dừng.") )
+      (alert "\U+0110\U+1ED1i t\U+01B0\U+1EE3ng ch\U+1ECDn l\U+00E0 BLOCK. L\U+1EC7nh kh\U+00F4ng ph\U+00E1 kh\U+1ED1i. d\U+00F3ng TK d\U+1EEBng.") )
     ( (progn
         (setq badch nil)
         (foreach wc (list "|" "," "*" "?" "`")
           (if (vl-string-search wc lay) (setq badch wc))
         )
         badch)
-      (alert (strcat "Tên layer chứa ký tự đặc biệt mà ssget hiểu là wildcard."
-                     "\ndóng TK dừng.")) )
+      (alert (strcat "T\U+00EAn layer ch\U+1EE9a k\U+00FD t\U+1EF1 \U+0111\U+1EB7c bi\U+1EC7t m\U+00E0 ssget hi\U+1EC3u l\U+00E0 wildcard."
+                     "\nd\U+00F3ng TK d\U+1EEBng.")) )
     ( (progn
         (setq ltab (tblsearch "LAYER" lay))
         (if (not ltab)
@@ -75,45 +75,45 @@ Chưa nhập bán kính dương hữu hạn. Đăng ký dừng, chưa tạo mark
                 (/= 0 (logand 4 f70)))
           )
         ))
-      (alert (strcat "Layer đang đóng băng, đang khóa,"
-                     "\nhoặc không thấy layer trong bản vẽ."
-                     "\ndóng TK dừng.")) )
+      (alert (strcat "Layer \U+0111ang \U+0111\U+00F3ng b\U+0103ng, \U+0111ang kh\U+00F3a,"
+                     "\nho\U+1EB7c kh\U+00F4ng th\U+1EA5y layer trong b\U+1EA3n v\U+1EBD."
+                     "\nd\U+00F3ng TK d\U+1EEBng.")) )
     ( T
       (setq tent (car (if *GUI-FROM*
-                          (gui-picked "Lý trình")
-                          (tb-pick "\nChọn một chữ lý trình: "))))
+                          (gui-picked "L\U+00FD tr\U+00ECnh")
+                          (tb-pick "\nCh\U+1ECDn m\U+1ED9t ch\U+1EEF l\U+00FD tr\U+00ECnh: "))))
       (setq ted (if tent (h566-read tent '(0 8)) nil))
       (setq ttyp (if ted (cdr (assoc 0 ted)) ""))
       (setq tlay (if ted (cdr (assoc 8 ted))
-                  (if *GUI-FROM* (car (tb-lay-list (gui-lay-get "Lý trình"))))))
+                  (if *GUI-FROM* (car (tb-lay-list (gui-lay-get "L\U+00FD tr\U+00ECnh"))))))
       (setq badch nil)
       (foreach wc (list "|" "," "*" "?" "`")
         (if (and tlay (vl-string-search wc tlay)) (setq badch wc))
       )
       (cond
         ( (or (null tlay) (and (null *GUI-FROM*) (null tent)))
-          (princ "\nChưa chọn chữ lý trình. dóng TK dừng.") )
+          (princ "\nCh\U+01B0a ch\U+1ECDn ch\U+1EEF l\U+00FD tr\U+00ECnh. d\U+00F3ng TK d\U+1EEBng.") )
         ( (and ted (not (member ttyp (list "TEXT" "MTEXT"))))
-          (princ "\nĐối tượng chọn không phải chữ lý trình. dóng TK dừng.") )
+          (princ "\n\U+0110\U+1ED1i t\U+01B0\U+1EE3ng ch\U+1ECDn kh\U+00F4ng ph\U+1EA3i ch\U+1EEF l\U+00FD tr\U+00ECnh. d\U+00F3ng TK d\U+1EEBng.") )
         ( badch
-          (alert (strcat "Tên layer chữ chứa ký tự đặc biệt mà ssget hiểu là wildcard."
-                         "\ndóng TK dừng.")) )
+          (alert (strcat "T\U+00EAn layer ch\U+1EEF ch\U+1EE9a k\U+00FD t\U+1EF1 \U+0111\U+1EB7c bi\U+1EC7t m\U+00E0 ssget hi\U+1EC3u l\U+00E0 wildcard."
+                         "\nd\U+00F3ng TK d\U+1EEBng.")) )
         ( (not (numberp (setq off (if *GUI-FROM* (cpg-off)
                                               (cpg-offset tent ent)))))
-          (princ "\nKhông đo được lệch X giữa chữ lý trình và dóng TK. dóng TK dừng.") )
+          (princ "\nKh\U+00F4ng \U+0111o \U+0111\U+01B0\U+1EE3c l\U+1EC7ch X gi\U+1EEFa ch\U+1EEF l\U+00FD tr\U+00ECnh v\U+00E0 d\U+00F3ng TK. d\U+00F3ng TK d\U+1EEBng.") )
         ( T
       ;; Seven decimals: the calibration test is exact to 1e-6, so a 3-decimal
       ;; print hides the near-miss a retry needs to see.
-      (princ (strcat "\nKhoảng cách X giữa chữ và dóng đã chọn: " (rtos off 2 7)))
+      (princ (strcat "\nKho\U+1EA3ng c\U+00E1ch X gi\U+1EEFa ch\U+1EEF v\U+00E0 d\U+00F3ng \U+0111\U+00E3 ch\U+1ECDn: " (rtos off 2 7)))
       (if *GUI-FROM*
         (setq p1 (car *GUI-WIN*) p2 (cadr *GUI-WIN*))
         (progn
-          (setq p1 (getpoint "\nGóc thứ nhất, hoặc Enter để lấy cả bản vẽ: "))
-          (if p1 (setq p2 (getcorner p1 "\nGóc còn lại: ")))
+          (setq p1 (getpoint "\nG\U+00F3c th\U+1EE9 nh\U+1EA5t, ho\U+1EB7c Enter \U+0111\U+1EC3 l\U+1EA5y c\U+1EA3 b\U+1EA3n v\U+1EBD: "))
+          (if p1 (setq p2 (getcorner p1 "\nG\U+00F3c c\U+00F2n l\U+1EA1i: ")))
         )
       )
       (if (and p1 (not p2))
-        (princ "\nChưa chọn góc thứ hai. dóng TK dừng.")
+        (princ "\nCh\U+01B0a ch\U+1ECDn g\U+00F3c th\U+1EE9 hai. d\U+00F3ng TK d\U+1EEBng.")
         (progn
           (setq perf (h566-perf "doc-mau-va-hieu-chuan" perf))
           (setq srows '() cnt-skip 0 cnt-ns 0 cnt-off 0)
@@ -128,13 +128,13 @@ Chưa nhập bán kính dương hữu hạn. Đăng ký dừng, chưa tạo mark
                         (list (max (car w1) (car w2)) (max (cadr w1) (cadr w2))))
                   (if tlay (list tlay)) (list lay)))
               (if (null srows)
-                (princ "\nKhông xác định được dóng tim trong vùng chọn. dóng TK dừng."))
+                (princ "\nKh\U+00F4ng x\U+00E1c \U+0111\U+1ECBnh \U+0111\U+01B0\U+1EE3c d\U+00F3ng tim trong v\U+00F9ng ch\U+1ECDn. d\U+00F3ng TK d\U+1EEBng."))
             )
             ;; Command line keeps its explicit picks and drawing-wide scan.
             (progn
               (setq txs (kg-text-xs tlay p1 p2))
               (if (null txs)
-                (princ "\nVùng chọn không có chữ lý trình. dóng TK dừng.")
+                (princ "\nV\U+00F9ng ch\U+1ECDn kh\U+00F4ng c\U+00F3 ch\U+1EEF l\U+00FD tr\U+00ECnh. d\U+00F3ng TK d\U+1EEBng.")
                 (progn
                   (setq flt (list (cons 0 "LINE,LWPOLYLINE,POLYLINE") (cons 8 lay)))
                   (if p1
@@ -143,7 +143,7 @@ Chưa nhập bán kính dương hữu hạn. Đăng ký dừng, chưa tạo mark
                     (setq ss (ssget "X" flt))
                   )
                   (if (null ss)
-                    (princ "\nVùng chọn không có dóng TK. dóng TK dừng.")
+                    (princ "\nV\U+00F9ng ch\U+1ECDn kh\U+00F4ng c\U+00F3 d\U+00F3ng TK. d\U+00F3ng TK d\U+1EEBng.")
                     (progn
                       (setq rows '() i 0)
                       (while (< i (sslength ss))
@@ -187,12 +187,12 @@ Chưa nhập bán kính dương hữu hạn. Đăng ký dừng, chưa tạo mark
                                        (itoa (length srows)) ")") perf))
           (if (null srows)
                 (progn
-                  (princ (strcat "\ndóng TK đọc " (itoa (if ss (sslength ss) 0))
-                                 " nét, bỏ qua " (itoa cnt-off)
-                                 " dóng lệch lý trình, bỏ qua " (itoa cnt-skip)
-                                 " dóng không có đầu dưới, bỏ qua "
-                                 (itoa cnt-ns) " nét không thẳng."))
-                  (princ "\nKhông có gì để đăng ký. Không ghi bản vẽ ra đĩa.")
+                  (princ (strcat "\nd\U+00F3ng TK \U+0111\U+1ECDc " (itoa (if ss (sslength ss) 0))
+                                 " n\U+00E9t, b\U+1ECF qua " (itoa cnt-off)
+                                 " d\U+00F3ng l\U+1EC7ch l\U+00FD tr\U+00ECnh, b\U+1ECF qua " (itoa cnt-skip)
+                                 " d\U+00F3ng kh\U+00F4ng c\U+00F3 \U+0111\U+1EA7u d\U+01B0\U+1EDBi, b\U+1ECF qua "
+                                 (itoa cnt-ns) " n\U+00E9t kh\U+00F4ng th\U+1EB3ng."))
+                  (princ "\nKh\U+00F4ng c\U+00F3 g\U+00EC \U+0111\U+1EC3 \U+0111\U+0103ng k\U+00FD. Kh\U+00F4ng ghi b\U+1EA3n v\U+1EBD ra \U+0111\U+0129a.")
                 )
                 (progn
                   (setq cnt-draw 0 done T)
@@ -204,7 +204,7 @@ Chưa nhập bán kính dương hữu hạn. Đăng ký dừng, chưa tạo mark
                                    (= (getvar "CMDACTIVE") 0)
                                    (= 8 (logand (getvar "UNDOCTL") 8))))
                   (if (null uopen)
-                    (princ "\nChưa mở được nhóm hoàn tác riêng. dóng TK dừng, chưa tạo marker.")
+                    (princ "\nCh\U+01B0a m\U+1EDF \U+0111\U+01B0\U+1EE3c nh\U+00F3m ho\U+00E0n t\U+00E1c ri\U+00EAng. d\U+00F3ng TK d\U+1EEBng, ch\U+01B0a t\U+1EA1o marker.")
                     (progn
                       (cp-reg-app)
                       ;; One decoded owned-marker index for the batch.
@@ -221,9 +221,9 @@ Chưa nhập bán kính dương hữu hạn. Đăng ký dừng, chưa tạo mark
                       (setq ustate (cp-undo-close uopen (> cnt-draw 0) nil))
                       (setq uopen (car ustate))
                       (if (not done)
-                        (princ "\nMột số dóng chưa đăng ký được; kiểm tra marker còn lại."))
+                        (princ "\nM\U+1ED9t s\U+1ED1 d\U+00F3ng ch\U+01B0a \U+0111\U+0103ng k\U+00FD \U+0111\U+01B0\U+1EE3c; ki\U+1EC3m tra marker c\U+00F2n l\U+1EA1i."))
                       (if uopen
-                        (princ "\nChưa xác nhận đóng nhóm hoàn tác; kiểm tra marker."))
+                        (princ "\nCh\U+01B0a x\U+00E1c nh\U+1EADn \U+0111\U+00F3ng nh\U+00F3m ho\U+00E0n t\U+00E1c; ki\U+1EC3m tra marker."))
                     )
                   )
                   (setvar "OSMODE" osmd)
@@ -231,18 +231,18 @@ Chưa nhập bán kính dương hữu hạn. Đăng ký dừng, chưa tạo mark
                   (setq *error* olderr)
                   (h566-perf "dong-Undo-va-tra-cai-dat" perf)
                   (h566-perf "tong-dang-ky" started)
-                  (princ (strcat "\ndóng TK đã đăng ký " (itoa cnt-draw)
-                                 " mặt cắt: hai chấm vàng ở hai đầu gốc và một vòng tròn H566_vongtron."
+                  (princ (strcat "\nd\U+00F3ng TK \U+0111\U+00E3 \U+0111\U+0103ng k\U+00FD " (itoa cnt-draw)
+                                 " m\U+1EB7t c\U+1EAFt: hai ch\U+1EA5m v\U+00E0ng \U+1EDF hai \U+0111\U+1EA7u g\U+1ED1c v\U+00E0 m\U+1ED9t v\U+00F2ng tr\U+00F2n H566_vongtron."
                                  ;; The skip counters are only updated by the
                                  ;; command-line scan. GUI mode prints them as
                                  ;; not measured instead of a misleading zero.
                                  (if *GUI-FROM*
-                                   " Xem từng dòng \"Bỏ qua ...\" ở trên cho lý trình bị từ chối;"
-                                   (strcat " Bỏ qua " (itoa cnt-skip)
-                                           " dóng không có đầu dưới, bỏ qua "
-                                           (itoa cnt-ns) " nét không thẳng, bỏ qua "
-                                           (itoa cnt-off) " dóng lệch lý trình;"))
-                                 " Không sửa hình nguồn, không Extend. Một lệnh U hoàn tác cả nhóm. Không ghi bản vẽ ra đĩa."))
+                                   " Xem t\U+1EEBng d\U+00F2ng \"B\U+1ECF qua ...\" \U+1EDF tr\U+00EAn cho l\U+00FD tr\U+00ECnh b\U+1ECB t\U+1EEB ch\U+1ED1i;"
+                                   (strcat " B\U+1ECF qua " (itoa cnt-skip)
+                                           " d\U+00F3ng kh\U+00F4ng c\U+00F3 \U+0111\U+1EA7u d\U+01B0\U+1EDBi, b\U+1ECF qua "
+                                           (itoa cnt-ns) " n\U+00E9t kh\U+00F4ng th\U+1EB3ng, b\U+1ECF qua "
+                                           (itoa cnt-off) " d\U+00F3ng l\U+1EC7ch l\U+00FD tr\U+00ECnh;"))
+                                 " Kh\U+00F4ng s\U+1EEDa h\U+00ECnh ngu\U+1ED3n, kh\U+00F4ng Extend. M\U+1ED9t l\U+1EC7nh U ho\U+00E0n t\U+00E1c c\U+1EA3 nh\U+00F3m. Kh\U+00F4ng ghi b\U+1EA3n v\U+1EBD ra \U+0111\U+0129a."))
                 )
               )
         )

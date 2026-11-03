@@ -15,7 +15,7 @@
   (setvar "ERRNO" 0)
   (while (and (not (setq sel (entsel msg)))
               (= 7 (getvar "ERRNO")))
-    (princ "\nChưa chọn được. Chọn lại.")
+    (princ "\nCh\U+01B0a ch\U+1ECDn \U+0111\U+01B0\U+1EE3c. Ch\U+1ECDn l\U+1EA1i.")
     (setvar "ERRNO" 0)
   )
   sel

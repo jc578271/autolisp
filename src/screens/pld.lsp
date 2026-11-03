@@ -2,7 +2,7 @@
 
 (defun gui-actions ()
   (gui-tabs)
-  (action_tile "f_noinet" "(gui-request \"pld\" \"Nối nét thấp\" \"layers\")")
+  (action_tile "f_noinet" "(gui-request \"pld\" \"N\U+1ED1i n\U+00E9t th\U+1EA5p\" \"layers\")")
   (action_tile "f_k98" "(gui-request \"pld\" \"K98\" \"layers\")")
   (action_tile "f_bok95" "(gui-request \"pld\" \"Bo K95\" \"layers\")")
   (action_tile "op_bienk98" "(gui-request \"pld\" \"bienk98\" \"op\")")
@@ -27,16 +27,16 @@
 (defun gui-op (key / p1 p2 zone *GUI-ZONE*)
   (if (not (member key (list "giuak98" "bienk98" "morongbienk98" "danhcap"
                              "cpdg" "dongtk" "bok98" "bolopdap")))
-    (princ "\nThao tác không hợp lệ. Không chạy lệnh.")
+    (princ "\nThao t\U+00E1c kh\U+00F4ng h\U+1EE3p l\U+1EC7. Kh\U+00F4ng ch\U+1EA1y l\U+1EC7nh.")
     (progn
       (setq p1 (vl-catch-all-apply 'getpoint
-                  (list "\nGóc thứ nhất của vùng quét: ")))
+                  (list "\nG\U+00F3c th\U+1EE9 nh\U+1EA5t c\U+1EE7a v\U+00F9ng qu\U+00E9t: ")))
       (if (or (vl-catch-all-error-p p1) (null p1))
-        (princ "\nChưa chọn vùng. Không kẻ.")
+        (princ "\nCh\U+01B0a ch\U+1ECDn v\U+00F9ng. Kh\U+00F4ng k\U+1EBB.")
         (progn
-          (setq p2 (vl-catch-all-apply 'getcorner (list p1 "\nGóc còn lại: ")))
+          (setq p2 (vl-catch-all-apply 'getcorner (list p1 "\nG\U+00F3c c\U+00F2n l\U+1EA1i: ")))
           (if (or (vl-catch-all-error-p p2) (null p2))
-            (princ "\nChưa chọn góc thứ hai. Không kẻ.")
+            (princ "\nCh\U+01B0a ch\U+1ECDn g\U+00F3c th\U+1EE9 hai. Kh\U+00F4ng k\U+1EBB.")
             (progn
               ;; Capture the native crossing selection once, with the window in
               ;; view. This exact set, not a later global ssget, is the
@@ -44,7 +44,7 @@
               (setq zone (gui-capture p1 p2 nil))
               (if (or (vl-catch-all-error-p zone) (null zone)
                       (= 0 (sslength zone)))
-                (princ "\nVùng chọn rỗng hoặc không đưa được vào màn hình. Không kẻ.")
+                (princ "\nV\U+00F9ng ch\U+1ECDn r\U+1ED7ng ho\U+1EB7c kh\U+00F4ng \U+0111\U+01B0a \U+0111\U+01B0\U+1EE3c v\U+00E0o m\U+00E0n h\U+00ECnh. Kh\U+00F4ng k\U+1EBB.")
                 (progn
                   (setq *GUI-FROM* T)
                   (setq *GUI-WIN* (list p1 p2))

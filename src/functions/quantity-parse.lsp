@@ -139,9 +139,9 @@
   (setq n (length work))
   (cond
     ( (< n 3)
-      (strcat "cần ít nhất 3 đỉnh, có " (itoa n)) )
+      (strcat "c\U+1EA7n \U+00EDt nh\U+1EA5t 3 \U+0111\U+1EC9nh, c\U+00F3 " (itoa n)) )
     ( (ltq-dup-p work)
-      "đỉnh trùng nhau hoặc cạnh dài 0" )
+      "\U+0111\U+1EC9nh tr\U+00F9ng nhau ho\U+1EB7c c\U+1EA1nh d\U+00E0i 0" )
     ( T
       (setq i 0)
       (while (and (< i n) (not bad))
@@ -152,9 +152,9 @@
         (cond
           ( (and (< (tb-dot u v) 0.0)
                  (<= (abs (ltq-turn a b c)) 1e-9))
-            (setq bad "cạnh trùng ngược hoặc chồng lên nhau (quay đầu)") )
+            (setq bad "c\U+1EA1nh tr\U+00F9ng ng\U+01B0\U+1EE3c ho\U+1EB7c ch\U+1ED3ng l\U+00EAn nhau (quay \U+0111\U+1EA7u)") )
           ( (and flat (<= (abs (ltq-turn a b c)) 1e-9))
-            (setq bad "đỉnh thẳng hàng") )
+            (setq bad "\U+0111\U+1EC9nh th\U+1EB3ng h\U+00E0ng") )
         )
         (setq i (1+ i)))
       (cond
@@ -172,7 +172,7 @@
                                          (nth (if (= i (1- n)) 0 (1+ i)) work)
                                          (nth j work)
                                          (nth (if (= j (1- n)) 0 (1+ j)) work)))
-                (setq bad "cạnh chéo nhau (bow-tie)"))
+                (setq bad "c\U+1EA1nh ch\U+00E9o nhau (bow-tie)"))
               (setq j (1+ j)))
             (setq i (1+ i)))
           (cond
@@ -183,7 +183,7 @@
                 (setq ar (+ ar (tb-cross (tb-v- (nth i work) (nth 0 work))
                                          (tb-v- (nth (1+ i) work) (nth 0 work))))
                       i (1+ i)))
-              (if (<= (abs (/ ar 2.0)) 1e-12) "diện tích 0") )
+              (if (<= (abs (/ ar 2.0)) 1e-12) "di\U+1EC7n t\U+00EDch 0") )
           ) ) ) )
   )
 )
@@ -200,7 +200,7 @@
            (ltq-same-p (car work) (nth (1- (length work)) work)))
     (setq work (reverse (cdr (reverse work)))))
   (if (ltq-dup-p work)
-    (list "err" "đỉnh trùng nhau hoặc cạnh dài 0")
+    (list "err" "\U+0111\U+1EC9nh tr\U+00F9ng nhau ho\U+1EB7c c\U+1EA1nh d\U+00E0i 0")
     (progn
       (setq changed T)
       (while (and changed (>= (length work) 3))
@@ -215,9 +215,9 @@
         (if changed (setq work (reverse keep))))
       (cond
         ( (< (length work) 3)
-          (list "err" (strcat "suy biến: còn " (itoa (length work))
-                              " đỉnh sau khi bỏ đỉnh thẳng ("
-                              (itoa (length pts)) " đỉnh gốc)")) )
+          (list "err" (strcat "suy bi\U+1EBFn: c\U+00F2n " (itoa (length work))
+                              " \U+0111\U+1EC9nh sau khi b\U+1ECF \U+0111\U+1EC9nh th\U+1EB3ng ("
+                              (itoa (length pts)) " \U+0111\U+1EC9nh g\U+1ED1c)")) )
         ( T (list "ok" work)) )
     )
   )

@@ -176,7 +176,8 @@ def check_input_ui():
 
 
 def check_key_registries():
-    keys = load(KEYS)
+    # Compare literal values, whether UTF-8 text or legacy-safe LISP escapes.
+    keys = re.sub(r"\\U\+([0-9A-Fa-f]{4})", lambda m: chr(int(m[1], 16)), load(KEYS))
     common = form_text(keys, "gui-common-keys")
     multi = form_text(keys, "gui-multi-keys")
     for label in RETIRED_INPUTS:
@@ -196,7 +197,7 @@ def check_key_registries():
 
 
 def check_snapshot_retirement():
-    snap = load(SNAP)
+    snap = re.sub(r"\\U\+([0-9A-Fa-f]{4})", lambda m: chr(int(m[1], 16)), load(SNAP))
     ok = form_text(snap, "gui-snap-ok")
     assert '(member key (list "Lề GC" "Mặt đường" "Taluy" "Đáy đắp"))' in ok, \
         "gui-snap-ok must validate retired keys as discardable data"
