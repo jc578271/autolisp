@@ -175,7 +175,7 @@
                 (if (null ed)
                   (setq ed (h566-read (car (cadr path)) '(8 38)))
                 )
-                (if (tb-red-poly ed (car path) 2)
+                (if (and (h566-fixed-layer "H566_noinetthap" 3) (tb-red-poly ed (car path) 256))
                   (setq cnt-join (1+ cnt-join))
                   (if (null bad)
                     (progn
