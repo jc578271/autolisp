@@ -35,7 +35,8 @@
                      items it txtlay cens rrows sides pr sb
                      cnt-skip cnt-draw specs done
                      todo en mode ustate opname buckets b row owners chains ch elig raw sgn sg vs
-                     dest dflag src-ed prior newent owned status moved failed lbad)
+                     dest dflag src-ed prior newent owned made status moved failed lbad
+                     k95 rings k95why other cands cd pd srcz nbot side sp src *CP-DAP-WHY*)
 
   ;; install the handler before any prompt, and never bind the symbol T
   (setq opname (if (= side-mode "sides") "m\U+1EDF r\U+1ED9ng bi\U+00EAn K98" "m\U+1EDF r\U+1ED9ng \U+0111\U+00E1y k98")
@@ -54,6 +55,11 @@
       (progn
         (if (numberp mode)
           (vl-catch-all-apply 'setvar (list "TRIMEXTENDMODE" mode))
+        )
+        ;; Bottom result parts belong to this run only; sides keeps its copies.
+        (if (not (equal side-mode "sides"))
+          (foreach en made
+            (if (and en (h566-live-p en)) (entdel en)))
         )
         ;; Only a group this run opened, and only once the host is idle.
         (if uopen
@@ -247,18 +253,33 @@
                   )
                   (progn
                     (setq sides (kb-out-sides items cens *CPDG-RAD* rrows))
-                    (if (and (null sides) *CP-K98-WHY*)
-                      (princ (strcat "\nKh\U+00F4ng ph\U+00E2n lo\U+1EA1i \U+0111\U+01B0\U+1EE3c \U+0111\U+00E1y K98: " *CP-K98-WHY*
-                                     ". m\U+1EDF r\U+1ED9ng \U+0111\U+00E1y k98 d\U+1EEBng, ch\U+01B0a s\U+1EEDa h\U+00ECnh h\U+1ECDc."))
-                      (foreach pr sides
-                        (setq cl (car pr) sb (kb-bottom cl (cadr pr)))
-                        (if sb
-                          (setq specs (cons (list (caddr (car cl))
-                                                  (list (car sb) (cadr sb))
-                                                  (list (cadr sb) (car sb)))
-                                            specs))
+                    (cond
+                      ( (and (null sides) *CP-K98-WHY*)
+                        (princ (strcat "\nKh\U+00F4ng ph\U+00E2n lo\U+1EA1i \U+0111\U+01B0\U+1EE3c \U+0111\U+00E1y K98: " *CP-K98-WHY*
+                                       ". m\U+1EDF r\U+1ED9ng \U+0111\U+00E1y k98 d\U+1EEBng, ch\U+01B0a s\U+1EEDa h\U+00ECnh h\U+1ECDc.")) )
+                      ( sides
+                        ;; Recognition runs once from pre-run sources before output.
+                        ;; No same-side fill means no bottom extension.
+                        (setq k95 (kb-k95-rings rrows)
+                              rings (car k95) k95why (cadr k95))
+                        (if (null rings)
+                          (progn
+                            (setq *CP-K98-WHY* (if k95why k95why "khong-co-vung-k95-cung-tram"))
+                            (princ (strcat "\nKh\U+00F4ng m\U+1EDF r\U+1ED9ng \U+0111\U+00E1y K98: " *CP-K98-WHY*
+                                           ". Kh\U+00F4ng t\U+1EF1 n\U+1ED1i ra ngo\U+00E0i v\U+00F9ng K95 c\U+00F9ng b\U+00EAn.")))
+                          (foreach pr sides
+                            (setq cl (car pr) sb (kb-bottom cl (cadr pr)))
+                            (if sb
+                              (setq specs (cons (list (caddr (car cl))
+                                                      (list (car sb) (cadr sb))
+                                                      nil
+                                                      (caddr pr) (cadddr pr) (cadr pr) (nth 4 pr))
+                                                specs))
+                          )
+                        )
                       )
-                    ))
+                    )
+                    )
                     (setq cnt-skip (- (length items) (length specs)))
                 )
               )
@@ -300,11 +321,11 @@
                 (progn
                   (setvar "OSMODE" 0)
                   (setvar "CMDECHO" 0)
-                  (setq mode (vl-catch-all-apply 'getvar (list "TRIMEXTENDMODE")))
+                  (setq mode (if (= side-mode "sides")
+                               (vl-catch-all-apply 'getvar (list "TRIMEXTENDMODE"))))
                   (if (numberp mode) (setvar "TRIMEXTENDMODE" 0))
                   (setq cnt-draw 0 todo '() done nil)
-                  ;; Both the owned group and one complete noninteractive
-                  ;; EXTEND stream are required before the first entity exists.
+                  ;; A complete owned undo group and idle host are required before output.
                   (setq uopen (and (member "COMMAND-S" (atoms-family 1))
                                    (cp-undo-ready (getvar "UNDOCTL"))
                                    (= (getvar "CMDACTIVE") 0)
@@ -367,29 +388,73 @@
                         (progn
                           (setq lbad (not (h566-fixed-layer "H566_dayk98" 6)))
                           (if lbad (setq failed T))
+                          (setq made nil cands nil)
+                          ;; The finite endpoint comes only from every admitted K95
+                          ;; vertex; no scratch entity or native target can truncate it.
                           (if (not failed)
                             (foreach pr specs
-                              (if (entmake (tb-poly-data
-                                             (list (cons 8 "H566_dayk98")
-                                                   (cons 62 6))
-                                             (cadr pr) nil))
+                              (if (not failed)
                                 (progn
-                                  (setq en (entlast) cnt-draw (1+ cnt-draw))
-                                  ;; EXTEND takes one (ename pick-point) selection pair
-                                  ;; per object; the WCS pick becomes a UCS token here.
-                                  (foreach sa (cddr pr)
-                                    (setq todo (append todo
-                                      (list (list en (trans (kb-inpt (car sa) (cadr sa)) 0 1)))))
+                                  (setq sb (nth 1 pr)
+                                        side (nth 5 pr)
+                                        src (car (nth 6 pr))
+                                        sp (if src (ltq-space-of src))
+                                        srcz (if src (kb-bottom-plane src)))
+                                  (if (or (null sp) (not (numberp srcz)))
+                                    (setq failed T)
+                                    (progn
+                                      (setq other (kb-bottom-k95-ray (car sb) (cadr sb)
+                                                    (nth 3 pr) (nth 4 pr)
+                                                    side sp srcz rings))
+                                      (if other
+                                        (setq cands (append cands
+                                          (list (list (cadr sb) other (nth 3 pr) (nth 4 pr)
+                                                      side sp srcz src))))
+                                        (setq cnt-skip (1+ cnt-skip)))
+                                    )
                                   )
                                 )
-                                (setq failed T)
                               )
                             )
                           )
-                          ;; Preserve the existing bottom route and its EXTEND tokens.
-                          (setq done (if todo (cp-cmd (append (list "_.EXTEND" "") todo (list "")))))
-                          (if (and todo (not done))
-                            (princ "\nExtend kh\U+00F4ng x\U+00E1c nh\U+1EADn ho\U+00E0n t\U+1EA5t; ki\U+1EC3m tra c\U+00E1c pline m\U+1EDBi."))
+                          ;; Clip each finite ray to admitted rings and emit only
+                          ;; accepted interior parts as separate open lines.
+                          (if (not failed)
+                            (progn
+                              (setq pd nil nbot 0)
+                              (foreach cd cands
+                                (setq raw (kb-bottom-k95-parts
+                                            (car cd) (cadr cd) (caddr cd) (cadddr cd)
+                                            (nth 4 cd) (nth 5 cd) (nth 6 cd) rings))
+                                (if raw (setq nbot (1+ nbot)) (setq cnt-skip (1+ cnt-skip)))
+                                (foreach sa raw
+                                  (setq pd (append pd
+                                    (list (list sa (nth 6 cd) (nth 5 cd) (nth 7 cd)))))))
+                              (foreach pr pd
+                                (if (not failed)
+                                  (progn
+                                    (setq src-ed (entget (cadddr pr))
+                                          prior (entlast)
+                                          newent (entmake (kb-bottom-data src-ed (car pr) (cadr pr)))
+                                          en (entlast))
+                                    (if (and newent en (not (equal prior en)))
+                                      (progn
+                                        (setq made (append made (list en)))
+                                        (if (kb-bottom-made en (car (car pr)) (cadr (car pr))
+                                                            (cadr pr) (caddr pr))
+                                          (setq cnt-draw (1+ cnt-draw))
+                                          (setq failed T)))
+                                      (setq failed T)))))
+                            )
+                          )
+                          ;; Failure removes only this run's tracked bottom entities.
+                          (if failed
+                            (progn
+                              (if (= (getvar "CMDACTIVE") 0)
+                                (progn
+                                  (foreach en made (if (h566-live-p en) (entdel en))))
+                                (princ "\nAutoCAD c\U+00F2n b\U+1EADn; ch\U+01B0a d\U+1ECDn \U+0111\U+01B0\U+1EE3c c\U+00E1c pline t\U+1EA1m c\U+1EE7a l\U+01B0\U+1EE3t n\U+00E0y."))
+                              (setq cnt-draw 0 made nil)))
                         )
                       )
                       (setq ustate (cp-undo-close uopen (> cnt-draw 0) nil))
@@ -414,10 +479,12 @@
                       (if lbad
                         (princ "\nKh\U+00F4ng t\U+1EA1o ho\U+1EB7c kh\U+00F4ng \U+0111\U+1EB7t \U+0111\U+01B0\U+1EE3c m\U+00E0u layer H566_dayk98; ch\U+01B0a ghi nh\U+1EADn th\U+00E0nh c\U+00F4ng.")
                         (princ "\nm\U+1EDF r\U+1ED9ng \U+0111\U+00E1y k98 kh\U+00F4ng t\U+1EA1o \U+0111\U+01B0\U+1EE3c pline; ch\U+01B0a ghi nh\U+1EADn th\U+00E0nh c\U+00F4ng."))
-                      (princ (strcat "\nm\U+1EDF r\U+1ED9ng \U+0111\U+00E1y k98 \U+0111\U+00E3 \U+0111\U+00E8 " (itoa cnt-draw)
-                                     " pline l\U+00EAn \U+0111\U+00E1y K98 v\U+00E0 Extend c\U+00E1c \U+0111\U+1EA7u bi\U+00EAn ngo\U+00E0i, b\U+1ECF qua "
-                                     (itoa cnt-skip)
-                                     " bi\U+00EAn. N\U+00E9t m\U+1EDBi n\U+1EB1m tr\U+00EAn layer H566_dayk98, m\U+00E0u t\U+00EDm (ACI 6). M\U+1ED9t l\U+1EC7nh U ho\U+00E0n t\U+00E1c c\U+1EA3 nh\U+00F3m. Kh\U+00F4ng ghi b\U+1EA3n v\U+1EBD ra \U+0111\U+0129a."))))
+                      (if (= cnt-draw 0)
+                        (princ "\nm\U+1EDF r\U+1ED9ng \U+0111\U+00E1y k98 kh\U+00F4ng c\U+00F3 ph\U+1EA7n n\U+00E0o n\U+1EB1m trong v\U+00F9ng K95 c\U+00F9ng b\U+00EAn; kh\U+00F4ng t\U+1EA1o n\U+00E9t.")
+                        (princ (strcat "\nm\U+1EDF r\U+1ED9ng \U+0111\U+00E1y k98 \U+0111\U+00E3 t\U+1EA1o " (itoa cnt-draw)
+                                       " ph\U+1EA7n tr\U+00EAn " (itoa nbot)
+                                       " \U+0111\U+00E1y K98, b\U+1ECF qua " (itoa cnt-skip)
+                                       " bi\U+00EAn. Ph\U+1EA7n n\U+1EB1m tr\U+00EAn layer H566_dayk98, m\U+00E0u t\U+00EDm (ACI 6), ch\U+1EC9 trong v\U+00F9ng K95 c\U+00F9ng b\U+00EAn. M\U+1ED9t l\U+1EC7nh U ho\U+00E0n t\U+00E1c c\U+1EA3 nh\U+00F3m. Kh\U+00F4ng ghi b\U+1EA3n v\U+1EBD ra \U+0111\U+0129a.")))))
                 )
               )
             )

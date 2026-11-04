@@ -2,12 +2,12 @@
 gsd_state_version: "1.0"
 current_phase: 1
 current_phase_name: Sửa lỗi nối nét thấp theo chuỗi nguồn
-status: planning
-stopped_at: context exhaustion at 77% (2026-11-03)
-last_updated: "2026-11-03T11:42:54.999Z"
-last_activity: 2026-11-03
-last_activity_desc: Legacy AutoCAD compatibility source fix complete; native readers and full loader pass LISPSYS 0/1; actual AutoCAD 2020 GUI/Undo UAT pending; see .planning/debug/legacy-acad-compat.md
-state_head: 5d6ab1e1c5483d94ee13460e1d5074b5ef7c6c3a
+status: K98 bottom ray fix and isolated regressions PASS; H5 GUI/Undo pending
+stopped_at: quick 261104-1an implemented and checked; no live AutoCAD interaction or commit
+last_updated: "2026-11-03T18:46:15.491Z"
+last_activity: 2026-11-04
+last_activity_desc: Fix K98 bottom through blockers across full same-side K95; isolated ray/K95/H3 and preserved-sides gates PASS; H5 GUI/Undo pending; no commit
+state_head: cdd315ce4841f274419ad58f47c56366e8b8f018
 progress:
   total_phases: 1
   completed_phases: 0
@@ -29,8 +29,8 @@ See: .planning/PROJECT.md (updated 2026-10-31)
 
 Phase: 1 of 1 (Sửa lỗi nối nét thấp theo chuỗi nguồn)
 Plan: 0 of TBD in current phase
-Status: Quick 261101-pmx complete — native C53 jobs choose the real shoulder, exclude the false far-left contour and preserve the right; H5 passes; GUI/Undo UAT pending
-Last activity: 2026-11-01 — Completed quick task 261101-pmx: sửa ưu tiên vòng nguồn Bo K95 tại C53; source commit 748ecea
+Status: K98 bottom ray fix and isolated regressions PASS; H5 GUI/Undo pending
+Last activity: 2026-11-04 - Fix K98 bottom through blockers across full same-side K95; isolated ray/K95/H3 and preserved-sides gates PASS; H5 GUI/Undo pending; no commit
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -70,6 +70,8 @@ None yet.
 
 ### Blockers/Concerns
 
+- Quick 261104-1an supersedes the bottom native EXTEND limit from 261103-v2s: an outward endpoint bounded by all admitted K95 vertices feeds the unchanged interior clipper. Isolated K98/K95 and H3 fixtures plus source/BOM/CRLF and unchanged sides/H3 hash gates PASS. Actual H5 GUI publication, source/layer preservation and one-U Undo remain pending on an authorized disposable drawing; no live AutoCAD interaction is authorized. Source changes are uncommitted.
+
 - Quick 261101-pmx: C53 native tính được đúng hai job khép bằng nguồn (lề trái + bên phải), không phát lại vòng giả trên trái; H5 và hồi quy native đạt. Nét sai cũ `296C681` không bị tự xóa; người dùng cần Undo/xóa riêng trước khi xem kết quả chạy lại. GUI/rerun/Undo một-U còn chờ nghiệm thu trên bản sao DWG.
 - Quick 261101-ncc: native Bo K95 hồi quy và tính toán trên 18 nguồn H5 đạt; vòng trái khép bằng nguồn, vòng phải khớp kết quả cũ. Chưa chạy tạo nét bằng GUI, rerun và Undo một-U trên bản sao DWG; không đồng nhất phép tính read-only với nghiệm thu đầy đủ.
 - Quick 261031-tf1 đã sửa hai guard xuất đỉnh, commit `57739a5`; native AutoLISP RED→GREEN đạt, cả chín ca `tb-low-demo` đạt. Chưa nghiệm thu trực quan toàn bộ 25 nguồn và chưa chạy thao tác Undo một-U.
@@ -85,6 +87,9 @@ None yet.
 | 261101-ncc | Fix Bo K95 bo sot vong trai H5; native regression va nguon H5 PASS; cho GUI/Undo UAT | 2026-11-01 | 8626d91 | [261101-ncc-fix-bo-k95-missing-left-boundary-at-sect](./quick/261101-ncc-fix-bo-k95-missing-left-boundary-at-sect/) |
 | 261101-pmx | Fix K95 C53: source-closed shoulder before false endpoint outline; native C53 jobs and H5 PASS; GUI/Undo UAT pending | 2026-11-01 | 748ecea | [261101-pmx-fix-k95-false-upper-left-outline-and-mis](./quick/261101-pmx-fix-k95-false-upper-left-outline-and-mis/) |
 | 5 | Đổi layer H566_noinetthap sang xanh lá ACI 3; nét mới ByLayer; kiểm tra tĩnh PASS, chưa kiểm tra AutoCAD | 2026-11-03 | 5d6ab1e | — |
+| 261103-v2s | K98 bottom extension clipped to same-side Bo K95 fill; 21 native cases and K95 regression PASS; no commit; GUI/Undo UAT pending | 2026-11-03 | uncommitted | [261103-v2s-k98-extend-within-same-side-k95](./quick/261103-v2s-k98-extend-within-same-side-k95/) |
+| 7 | Fix H3 Km36+300 duplicate bottom 274885E counted as a second outer source; native captured-13 RED-to-GREEN, isolated K95 regressions PASS; GUI/Undo pending; no commit | 2026-11-04 | uncommitted | [k98-bottom-cutoff-tie](./debug/k98-bottom-cutoff-tie.md) |
+| 261104-1an | Fix K98 bottom through all blockers across same-side K95; isolated ray/K95/H3 and source gates PASS; GUI/Undo pending; no commit | 2026-11-04 | uncommitted | [261104-1an-extend-k98-through-blockers-to-k95](./quick/261104-1an-extend-k98-through-blockers-to-k95/) |
 
 ## Deferred Items
 
@@ -96,6 +101,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-03T10:40:37.761Z
-Stopped at: context exhaustion at 77% (2026-11-03)
-Resume file: None
+Last session: 2026-11-03T18:46:15.491Z
+Stopped at: quick 261104-1an implemented and checked; H5 GUI/Undo pending; no live AutoCAD interaction or commit
+Resume file: .planning/quick/261104-1an-extend-k98-through-blockers-to-k95/261104-1an-SUMMARY.md

@@ -1,7 +1,7 @@
 ﻿
 ;; ---------------------------------------------------------------------------
-;; c:BIENK98 draws an open polyline on the K98 bottom at each side edge,
-;; then runs EXTEND so that end lengthens to the next boundary.
+;; K98 bottom output is clipped to same-side K95 interiors; side-mode extends
+;; the outer profile ends to the next boundary.
 ;; APPLOAD this file in a drawing you opened yourself, then run mở rộng đáy k98.
 ;; The command never opens a drawing and never writes a drawing to disk.
 ;; One K98 layer list is shared with CPDG. Then a window, or Enter for the whole
@@ -270,7 +270,8 @@
 
 ;; A floor-only source is an internal lift only when every endpoint meets a
 ;; real vertex of one side-bearing profile on the same layer and in the same
-;; space, and every segment is covered by a lower floor of that profile.
+;; space, and every segment is covered by a lower floor or exactly duplicates
+;; an edge of that profile. A coincident bottom stroke is not another outer U.
 ;; Exact XYZ contacts: matching extents or a shared gap prove nothing.
 (defun kb-lift-p (it segs sources / lift row ps attached sa sb a b ha hb floors)
   (setq lift nil)
@@ -293,17 +294,22 @@
           (progn
             (setq floors (kb-floors (append ps segs)) lift T)
             (foreach sa segs
-              (if (member sa floors) (setq lift nil)))))
+              (if (and (member sa floors)
+                       (not (vl-some '(lambda (sb) (cp-dap-trace-edge-eq sa sb)) ps)))
+                (setq lift nil)))))
       )
     )
   )
   lift
 )
 
-;; kb-out-sides returns each classed LDXKC source's own segments and outward side.
-;; Validate every member first. Skip floorless strokes and proven internal lifts,
-;; not independent sources sharing a layer, side or gap. Standalone flat bottoms
-;; and tim-crossing TC objects still participate in the unchanged role rule.
+;; kb-out-sides returns each classed LDXKC source's own segments and outward side,
+;; then the station centre, the calibrated TK X and the source record. The two
+;; leading fields keep the shared role contract; the bottom caller needs the
+;; station context to admit K95 fill. Validate every member first. Skip floorless
+;; strokes and proven internal lifts, not independent sources sharing a layer,
+;; side or gap. Standalone flat bottoms and tim-crossing TC objects still
+;; participate in the unchanged role rule.
 (defun kb-out-sides (items cens rad rows / out b sources row elig ldx it tx x0 x1 segs has sa)
   (setq out nil *CP-K98-WHY* nil)
   (foreach b (cp-k98-buckets items cens rad rows)
@@ -335,13 +341,222 @@
             (setq x0 (nth 1 (cdr it)) x1 (nth 3 (cdr it)))
             (cond
               ((<= x1 (+ tx 1e-6))
-               (setq out (cons (list (kb-src-segs (cdr it)) -1.0) out)))
+               (setq out (cons (list (kb-src-segs (cdr it)) -1.0 (car b) tx (cdr it)) out)))
               ((>= x0 (- tx 1e-6))
-               (setq out (cons (list (kb-src-segs (cdr it)) 1.0) out)))
+               (setq out (cons (list (kb-src-segs (cdr it)) 1.0 (car b) tx (cdr it)) out)))
               (T (setq *CP-K98-WHY* "ldxkc-khong-huong-ra-ngoai"))))
         )
       )
     )
   )
   (if *CP-K98-WHY* nil (reverse out))
+)
+
+;; kb-bottom-plane returns one straight bottom's source elevation on the XY
+;; plane, or nil when the plane or the elevation cannot be proven. Read only.
+(defun kb-bottom-plane (en / ed typ normal elev obj p)
+  (setq ed (if en (h566-read en '(0 38 210)))
+        typ (if ed (cdr (assoc 0 ed)))
+        normal (if ed (cdr (assoc 210 ed)))
+        elev (if ed (cdr (assoc 38 ed))))
+  (cond
+    ((not (member typ '("LINE" "LWPOLYLINE" "POLYLINE"))) nil)
+    ((and normal (not (equal normal '(0.0 0.0 1.0) 1e-9))) nil)
+    ((= typ "LINE")
+      (setq p (cdr (assoc 10 (h566-read en '(10)))))
+      (if (and p (numberp (caddr p))) (caddr p)))
+    ((and (= typ "POLYLINE") (setq obj (h566-object en)))
+      (setq elev (vl-catch-all-apply 'vla-get-Elevation (list obj)))
+      (if (and (not (vl-catch-all-error-p elev)) (numberp elev)) elev))
+    (T (if (numberp elev) elev)))
+)
+
+;; kb-k95-rings recognizes the same Bo K95 fill the DAP button does, once, from
+;; the pre-run sources. Rows are (centre OwnerID z points). A failed or ambiguous
+;; recognition returns no row plus its reason; nothing falls back to unrestricted
+;; fill. DAP diagnostics stay local, so a job failure cannot erase a K98 refusal.
+(defun kb-k95-rings (rrows / *CP-DAP-WHY* *CP-K98-WHY* cens lays cwin gather inrecs jobs job out osp z reason bad)
+  (setq *CP-K98-WHY* nil
+        cens (mapcar 'car rrows)
+        lays (tb-lay-list (gui-lay-get "Bo K95")))
+  (if (null lays)
+    (setq reason "khong-co-layer-bo-k95")
+    (progn
+      (setq cwin (cp-cens-box cens *CPDG-RAD*)
+            gather (bc-gather cwin nil))
+      (setq inrecs (cp-k98-only-in-circles (cadr gather) cens *CPDG-RAD*))
+      (setq jobs (cp-dap-trace-jobs inrecs lays cens *CPDG-RAD* rrows))
+      (if *CP-K98-WHY*
+        (setq reason *CP-K98-WHY*)
+        (progn
+          (foreach job jobs
+            (if (null bad)
+              (progn
+                (setq osp (ltq-space-of (car (nth 2 job)))
+                      z (nth 5 job))
+                (if (or (null osp) (not (numberp z))
+                        (null (nth 1 job)) (null (nth 3 job)))
+                  (setq bad T)
+                  (setq out (append out (list (list (nth 3 job) osp z (nth 1 job))))))
+              )
+            )
+          )
+          (if bad (setq out nil reason "khong-doc-duoc-so-huu-vong-k95"))
+        )
+      )
+    )
+  )
+  (if (and (null out) (null reason)) (setq reason "khong-co-vong-k95-cung-tram"))
+  (list out reason)
+)
+
+;; kb-bottom-data keeps the source's space and plane on a new two-point part.
+;; The caller already owns Undo and has checked the fixed destination layer.
+(defun kb-bottom-data (ed pts z)
+  (append
+    (list (cons 0 "LWPOLYLINE") (cons 100 "AcDbEntity")
+          (cons 8 "H566_dayk98") (cons 62 6))
+    (tb-keep ed 67) (tb-keep ed 410)
+    (list (cons 100 "AcDbPolyline") (cons 90 (length pts))
+          (cons 70 0) (cons 38 z) (cons 210 '(0.0 0.0 1.0)))
+    (mapcar '(lambda (p) (cons 10 (list (car p) (cadr p)))) pts))
+)
+
+;; kb-bottom-made validates one emitted bottom part against the planned
+;; endpoints, layer, colour, plane, elevation and drawing space.
+(defun kb-bottom-made (en p1 p2 z sp / ed pts lay normal elev)
+  (setq ed (h566-read en '(0 8 38 62 420 210))
+        pts (if ed (kg-chain (tb-segs en)))
+        lay (if ed (cdr (assoc 8 ed)))
+        normal (if ed (cdr (assoc 210 ed)))
+        elev (if ed (cdr (assoc 38 ed))))
+  (and ed pts (= (length pts) 2)
+       (equal (cdr (assoc 0 ed)) "LWPOLYLINE")
+       (= (type lay) 'STR) (equal (strcase lay) "H566_DAYK98")
+       (numberp (cdr (assoc 62 ed))) (= (cdr (assoc 62 ed)) 6)
+       (null (assoc 420 ed))
+       (numberp elev) (equal elev z 1e-9)
+       (or (null normal) (equal normal '(0.0 0.0 1.0) 1e-9))
+       (not (tb-closed-p en))
+       (equal (ltq-space-of en) sp)
+       (equal (list (car (car pts)) (cadr (car pts))) (list (car p1) (cadr p1)) 1e-8)
+       (equal (list (car (cadr pts)) (cadr (cadr pts))) (list (car p2) (cadr p2)) 1e-8))
+)
+
+;; kb-bottom-k95-row is T when one recognized K95 row belongs to this station,
+;; drawing space and plane. nil metadata refuses, never mixes owners.
+(defun kb-bottom-k95-row (row cen sp z)
+  (and (listp row) (nth 3 row) (> (length (nth 3 row)) 2)
+       (equal (car row) cen 1e-6)
+       sp (equal (cadr row) sp)
+       (numberp z) (numberp (caddr row)) (equal (caddr row) z 1e-9))
+)
+
+;; Bound the outward candidate by every station/space/plane-owned K95 vertex;
+;; unrelated obstacles do not cap the ray, and the clipper still admits interiors.
+(defun kb-bottom-k95-ray (inner outer cen tx side sp z rings / dx dy len2 far row p t0 good)
+  (if (and (listp inner) (listp outer) (listp cen) (listp rings)
+           (numberp (car inner)) (numberp (cadr inner)) (numberp (caddr inner))
+           (numberp (car outer)) (numberp (cadr outer)) (numberp (caddr outer))
+           (numberp (car cen)) (numberp (cadr cen))
+           (numberp tx) (numberp side) (or (= side -1.0) (= side 1.0))
+           sp (numberp z)
+           (equal (caddr inner) z 1e-9) (equal (caddr outer) z 1e-9))
+    (progn
+      (setq dx (- (car outer) (car inner))
+            dy (- (cadr outer) (cadr inner))
+            len2 (+ (* dx dx) (* dy dy)))
+      (if (and (> len2 1e-18) (> (* side dx) 0.0))
+        (progn
+          (setq far nil good T)
+          (foreach row rings
+            (if (kb-bottom-k95-row row cen sp z)
+              (if (listp (cadddr row))
+                (foreach p (cadddr row)
+                  (if (and good (listp p) (numberp (car p)) (numberp (cadr p)))
+                    (progn
+                      (setq t0 (/ (+ (* (- (car p) (car outer)) dx)
+                                     (* (- (cadr p) (cadr outer)) dy)) len2))
+                      (if (and (> t0 0.0) (or (null far) (> t0 far)))
+                        (setq far t0)))
+                    (setq good nil)))
+                (setq good nil))))
+          (if (and good far (> far 0.0))
+            (list (+ (car outer) (* far dx))
+                  (+ (cadr outer) (* far dy)) z))))))
+)
+
+;; kb-bottom-k95-param is the exact position of p along a->b.
+(defun kb-bottom-k95-param (a b p dx dy len2)
+  (/ (+ (* (- (car p) (car a)) dx) (* (- (cadr p) (cadr a)) dy)) len2)
+)
+
+;; kb-bottom-k95-parts clips one finite outward candidate a->b to the admitted
+;; K95 rings. Rows are (centre OwnerID z points). Only positive intervals whose
+;; midpoint is strictly inside an admitted ring and outward of the calibrated
+;; TK axis survive; separate parts never bridge a rejected interval, a gap, a
+;; concave notch or a boundary contact, and no tolerance is widened.
+(defun kb-bottom-k95-parts (a b cen tx side sp z rings / dx dy len2 cuts tt prev p1 p2 mid row segs sa p out acc hit)
+  (setq dx (- (car b) (car a)) dy (- (cadr b) (cadr a))
+        len2 (+ (* dx dx) (* dy dy)))
+  (if (and (numberp tx) (numberp side) sp (numberp z)
+           (> len2 1e-18))
+    (progn
+      (setq cuts (list 0.0 1.0))
+      ;; A candidate crossing the TK axis is split there, not assigned a side
+      ;; by a ring centre or its bounding box.
+      (if (> (abs dx) 1e-18)
+        (progn
+          (setq tt (/ (- tx (car a)) dx))
+          (if (and (> tt 0.0) (< tt 1.0))
+            (setq cuts (append cuts (list tt))))))
+      (foreach row rings
+        (if (kb-bottom-k95-row row cen sp z)
+          (progn
+            (setq segs (tb-pts-segs (append (cadddr row) (list (car (cadddr row))))))
+            (foreach sa segs
+              ;; Collinear and endpoint contacts are exact vertices.
+              (foreach p (list (car sa) (cadr sa))
+                (if (cp-dap-trace-on-segment p a b)
+                  (setq cuts (append cuts
+                    (list (kb-bottom-k95-param a b p dx dy len2))))))
+              ;; Only finite segment intersections count; extended lines do not.
+              (if (and (not (equal (car sa) (cadr sa)))
+                       (setq p (inters (list (car a) (cadr a)) (list (car b) (cadr b))
+                                       (list (car (car sa)) (cadr (car sa)))
+                                       (list (car (cadr sa)) (cadr (cadr sa))) T)))
+                (setq cuts (append cuts
+                  (list (kb-bottom-k95-param a b p dx dy len2))))))
+          )
+        )
+      )
+      (setq cuts (vl-sort cuts (function (lambda (x y) (< x y))))
+            prev (car cuts) cuts (cdr cuts) acc nil)
+      (foreach tt cuts
+        (if (not (equal tt prev))
+          (progn
+            (setq p1 (list (+ (car a) (* prev dx)) (+ (cadr a) (* prev dy)) z)
+                  p2 (list (+ (car a) (* tt dx)) (+ (cadr a) (* tt dy)) z)
+                  mid (list (/ (+ (car p1) (car p2)) 2.0)
+                             (/ (+ (cadr p1) (cadr p2)) 2.0) z)
+                  hit nil)
+            (if (and (> (distance p1 p2) 1e-9)
+                     (> (* side (- (car mid) tx)) 0.0))
+              (foreach row rings
+                (if (and (null hit) (kb-bottom-k95-row row cen sp z)
+                         (cp-inside mid (tb-pts-segs
+                                          (append (cadddr row)
+                                                  (list (car (cadddr row)))))))
+                  (setq hit T))))
+            (if hit
+              (if (and acc (equal (cadr (car acc)) p1))
+                (setq acc (cons (list (car (car acc)) p2) (cdr acc)))
+                (setq acc (cons (list p1 p2) acc))))
+            (setq prev tt)
+          )
+        )
+      )
+      (reverse acc)
+    )
+  )
 )
