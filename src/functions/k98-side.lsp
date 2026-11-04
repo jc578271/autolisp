@@ -222,6 +222,222 @@
         (T (list (list lay elev) (list outer nxt) (list (list nxt outer)))))))
 )
 
+;; Ground is an admission gate only; it never becomes an EXTEND target.
+;; Keep entity identities: two coincident profiles are still two candidates.
+(defun kb-ground-records (lays cens rad / ss i en ed it vis out seen why)
+  ;; cp-window-ssget filters unreadable metadata out. Prove the captured set's
+  ;; layer reads first, so an unknown competitor cannot disappear in that filter.
+  (if (not (and (= (length lays) 1) (= (type (car lays)) 'STR) (/= (car lays) "")))
+    (setq why "tn-phai-chon-dung-mot-layer"))
+  (if (and (null why) *GUI-FROM*)
+    (if (null *GUI-ZONE*)
+      (setq why "tn-khong-co-vung-chon")
+      (progn
+        (setq i 0)
+        (while (and (null why) (< i (sslength *GUI-ZONE*)))
+          (setq ed (vl-catch-all-apply 'h566-read (list (ssname *GUI-ZONE* i) '(8))))
+          (if (or (vl-catch-all-error-p ed) (null (assoc 8 ed)))
+            (setq why "tn-khong-doc-duoc-layer-trong-vung"))
+          (setq i (1+ i))))))
+  (if (null why)
+    (progn
+      (setq ss (if *GUI-FROM*
+                 (vl-catch-all-apply 'cp-window-ssget (list nil nil nil lays))
+                 (vl-catch-all-apply 'ssget (list "X" (list (cons 8 (bc-lay-str lays)))))))
+      (if (vl-catch-all-error-p ss) (setq why "tn-khong-quet-duoc-layer" ss nil))
+      (setq i 0)
+      (while (and ss (null why) (< i (sslength ss)))
+        (setq en (ssname ss i) i (1+ i))
+        (if (not (member en seen))
+          (progn
+            (setq seen (cons en seen)
+                  ed (vl-catch-all-apply 'h566-read (list en '(8 60))))
+            (cond
+              ((or (vl-catch-all-error-p ed) (null (assoc 8 ed)) (null (assoc 60 ed)))
+                (setq why "tn-khong-doc-duoc-nguon"))
+              ((not (bc-lay-has (cdr (assoc 8 ed)) lays))
+                (setq why "tn-khong-dung-layer-da-chon"))
+              (T
+                (setq vis (vl-catch-all-apply 'cp-source-visible-p (list en)))
+                (cond
+                  ((vl-catch-all-error-p vis) (setq why "tn-khong-doc-duoc-hien-thi"))
+                  ((and (null vis) (= 0 (cdr (assoc 60 ed)))
+                        (cp-lay-visible-p (cdr (assoc 8 ed)))
+                        (not (cp-output-layer-p (cdr (assoc 8 ed)))))
+                    (setq why "tn-khong-xac-minh-duoc-hien-thi"))
+                  ((and vis (gui-zone-has en))
+                    (setq it (vl-catch-all-apply 'bc-ent-box (list en)))
+                    (if (or (vl-catch-all-error-p it) (not (listp it)) (/= (length it) 5)
+                            (not (vl-every 'numberp (cdr it)))
+                            (> (nth 1 it) (nth 3 it)) (> (nth 2 it) (nth 4 it)))
+                      (setq why "tn-khong-doc-duoc-hop-nguon")
+                      (if (cp-k98-in-circles it cens rad) (setq out (cons it out)))))))))))))
+  (if why (list "err" why) (list "ok" (reverse out)))
+)
+
+;; Read only straight open geometry in a proven positive WCS-XY plane. The
+;; segment reader returns OCS-shaped polyline Z=0; normalize to the proven plane.
+;; Native flags have no h566-read adapter; read just those from guarded entget.
+(defun kb-ground-read (it / en ed typ flags z verts segs sa p out why result)
+  (setq result (vl-catch-all-apply '(lambda ()
+  (setq en (car it) ed (h566-read en '(0 210)) typ (cdr (assoc 0 ed)))
+  (cond
+    ((not (member typ '("LINE" "LWPOLYLINE" "POLYLINE")))
+      (setq why "tn-khong-ho-tro-kieu-nguon"))
+    ((or (not (gui-zone-has en)) (not (cp-source-visible-p en)))
+      (setq why "tn-nguon-an-hoac-ngoai-vung"))
+    ((not (numberp (setq z (kb-bottom-plane en))))
+      (setq why "tn-khong-xac-dinh-duoc-mat-phang"))
+    ((= typ "LINE")
+      (setq ed (h566-read en '(10 11)))
+      (foreach p (list (cdr (assoc 10 ed)) (cdr (assoc 11 ed)))
+        (if (not (and (listp p) (= (length p) 3) (vl-every 'numberp p)
+                      (equal (caddr p) z 1e-9)))
+          (setq why "tn-line-khong-cung-mat-phang"))))
+    (T
+      (setq flags (cdr (assoc 70 (entget en))))
+      (if (or (not (numberp flags)) (/= 0 (logand flags 127))
+              (tb-closed-p en)
+              (not (equal (cdr (assoc 210 ed)) '(0.0 0.0 1.0) 1e-9)))
+        (setq why "tn-polyline-dong-fit-3d-hoac-khac-XY")
+        (progn
+          (setq verts (h566-polyverts en))
+          ;; tb-segs tolerates tiny bulges; ground must prove exactly straight.
+          (if (or (< (length verts) 2)
+                  (not (vl-every '(lambda (v) (and (numberp (cadr v)) (= (cadr v) 0.0))) verts)))
+            (setq why "tn-polyline-khong-thang"))))))
+  (if (null why)
+    (progn
+      (setq segs (tb-segs en))
+      (if (null segs) (setq why "tn-khong-doc-duoc-canh"))
+      (foreach sa segs
+        (foreach p sa
+          (if (not (and (listp p) (= (length p) 3) (vl-every 'numberp p)))
+            (setq why "tn-toa-do-khong-hop-le")))
+        (setq out (cons (mapcar '(lambda (p) (list (car p) (cadr p) z)) sa) out)))))
+  (if why (list "err" why) (list "ok" (reverse out)))
+  ) nil))
+  (if (vl-catch-all-error-p result) (list "err" "tn-loi-doc-hinh-hoc") result)
+)
+
+;; Pure finite Y-at-X within one profile and the actual station/window domain.
+;; Exact endpoint evaluation coalesces a shared vertex without widening X gaps.
+(defun kb-ground-y (x segs cen rad window / hits why sa a b dx y lo hi reach)
+  (foreach sa segs
+    (setq a (car sa) b (cadr sa) dx (- (car b) (car a)))
+    (if (and (<= (min (car a) (car b)) x) (<= x (max (car a) (car b))))
+      (if (<= (abs dx) 1e-12)
+        (if (and (<= (abs (- x (car cen))) rad)
+                 (or (null window) (<= (caar window) x (caadr window))))
+          (progn
+            (setq reach (sqrt (max 0.0 (- (* rad rad) (* (- x (car cen)) (- x (car cen))))))
+                  lo (max (min (cadr a) (cadr b)) (- (cadr cen) reach))
+                  hi (min (max (cadr a) (cadr b)) (+ (cadr cen) reach)))
+            (if window (setq lo (max lo (cadar window)) hi (min hi (cadadr window))))
+            (if (<= lo hi) (setq why "tn-canh-dung-hoac-suy-bien"))))
+        (progn
+          (setq y (cond
+                    ((= x (car a)) (cadr a))
+                    ((= x (car b)) (cadr b))
+                    (T (+ (cadr a) (* (/ (- x (car a)) dx) (- (cadr b) (cadr a)))))))
+          (if (and (<= (distance (list x y) cen) rad)
+                   (or (null window) (bc-in (list x y) window))
+                   (not (member y hits)))
+            (setq hits (cons y hits)))))))
+  (cond
+    (why (list "err" why))
+    ((null hits) (list "err" "tn-khong-phu-X-trong-vung"))
+    ((cdr hits) (list "err" "tn-nhieu-cao-do-cung-X"))
+    (T (list "ok" (car hits))))
+)
+
+;; Above/equal is a normal negative. Ground errors stay local to this side,
+;; including the shared bucket helper's diagnostic, never poisoning K98 sources.
+(defun kb-side-ground-check (spec source cen rad records rows / *CP-K98-WHY* top x z sp rsp it seen buckets readback hit count y why window w1 w2)
+  (setq top (cadr (cadr spec)) x (car top) z (cadr (car spec))
+        sp (ltq-space-of (car source)) count 0)
+  (if (or (null sp) (not (numberp z))) (setq why "tn-khong-doc-duoc-khong-gian-bien"))
+  (if *GUI-FROM*
+    (if (null *GUI-WIN*)
+      (setq why "tn-khong-co-cua-so")
+      (progn
+        (setq w1 (trans (car *GUI-WIN*) 1 0) w2 (trans (cadr *GUI-WIN*) 1 0)
+              window (list (list (min (car w1) (car w2)) (min (cadr w1) (cadr w2)))
+                           (list (max (car w1) (car w2)) (max (cadr w1) (cadr w2))))))))
+  (foreach it records
+    (if (and (null why) (not (member (car it) seen))
+             (<= (nth 1 it) x (nth 3 it)) (cpg-disk it cen rad))
+      (progn
+        (setq seen (cons (car it) seen) rsp (ltq-space-of (car it)))
+        (if (or (null rsp) (equal rsp sp))
+          (progn
+            (setq readback (kb-ground-read it))
+            ;; Exclude another plane only AFTER proving the whole curve planar;
+            ;; a sloping LINE's first endpoint alone is not a plane proof.
+            (if (or (equal (car readback) "err")
+                    (equal (caddr (caar (cadr readback))) z 1e-9))
+              (progn
+                (setq buckets (cp-k98-buckets (list it) (mapcar 'car rows) rad rows))
+                (cond
+                  ((or *CP-K98-WHY* (null buckets)) (setq why "tn-so-huu-tram-khong-xac-dinh"))
+                  ;; A uniquely owned other station is irrelevant, even when its
+                  ;; geometry/space is unreadable. Do not borrow it or veto here.
+                  ((equal (caar buckets) cen 1e-6)
+                    (cond
+                      ((null rsp) (setq why "tn-khong-doc-duoc-khong-gian-nguon"))
+                      ((equal (car readback) "err") (setq why (cadr readback)))
+                      (T
+                        (setq hit (kb-ground-y x (cadr readback) cen rad window))
+                        (cond
+                          ((equal (car hit) "ok")
+                            (if (cp-dap-point-p (list x (cadr hit) z) cen rad)
+                              (setq count (1+ count) y (cadr hit))))
+                          ((not (equal (cadr hit) "tn-khong-phu-X-trong-vung"))
+                            (setq why (cadr hit)))))))))))))))
+  (cond
+    (why (list "err" why))
+    ((= count 0) (list "err" "tn-khong-co-nguon-cung-X-tram-mat-phang"))
+    ((> count 1) (list "err" "tn-nhieu-nguon-cung-X"))
+    (T (list "ok" (< (cadr top) y) y)))
+)
+
+;; Explicit regression only, never invoked while APPLOAD loads this module.
+(defun kb-ground-demo (/ cases row hit ok below above)
+  (setq ok T cases
+    '(("below" 0.0 (((-2.0 10.0) (2.0 10.0))) 9.0 T 10.0)
+      ("above" 0.0 (((-2.0 10.0) (2.0 10.0))) 11.0 nil 10.0)
+      ("equal" 0.0 (((-2.0 10.0) (2.0 10.0))) 10.0 nil 10.0)
+      ("tiny-below" 0.0 (((-2.0 10.0) (2.0 10.0))) 9.999999999999998 T 10.0)
+      ("sloped" 0.5 (((-2.0 8.0) (2.0 12.0))) 10.0 T 10.5)
+      ("reversed" 0.5 (((2.0 12.0) (-2.0 8.0))) 10.0 T 10.5)
+      ("shared-vertex" 0.0 (((-2.0 8.0) (0.0 10.0)) ((0.0 10.0) (2.0 11.0))) 9.0 T 10.0)
+      ("gap" 0.0 (((-2.0 10.0) (-0.0000000000001 10.0)) ((0.0000000000001 10.0) (2.0 10.0))) nil nil nil)
+      ("no-extrapolation" 3.0 (((-2.0 10.0) (2.0 10.0))) nil nil nil)
+      ("vertical" 0.0 (((0.0 -20.0) (0.0 40.0))) nil nil nil)
+      ("degenerate" 0.0 (((0.0 10.0) (0.0 10.0))) nil nil nil)
+      ("ambiguous" 0.0 (((-2.0 9.0) (2.0 9.0)) ((-2.0 11.0) (2.0 11.0))) nil nil nil)
+      ("other-circle" 0.0 (((-2.0 10.0) (2.0 10.0)) ((-2.0 40.0) (2.0 40.0))) 9.0 T 10.0)))
+  (foreach row cases
+    (setq hit (kb-ground-y (nth 1 row) (nth 2 row) '(0.0 10.0) 10.0 nil))
+    (if (not (if (nth 5 row)
+               (and (equal (car hit) "ok") (= (cadr hit) (nth 5 row))
+                    (eq (< (nth 3 row) (cadr hit)) (nth 4 row)))
+               (equal (car hit) "err")))
+      (progn (setq ok nil) (princ (strcat "\nkb-ground-demo failed: " (car row))))))
+  ;; The window removes a competing height before counting; a vertical interval
+  ;; crossing it refuses even when both endpoints lie outside the domain.
+  (foreach row '((("ok" 10.0) (((-2.0 10.0) (2.0 10.0)) ((-2.0 11.0) (2.0 11.0))))
+                 (("err" "tn-canh-dung-hoac-suy-bien") (((0.0 -20.0) (0.0 40.0)))))
+    (if (not (equal (car row) (kb-ground-y 0.0 (cadr row) '(0.0 10.0) 10.0 '((-1.0 9.5) (1.0 10.5)))))
+      (progn (setq ok nil) (princ "\nkb-ground-demo failed: window"))))
+  (setq below (kb-ground-y -1.0 '(((-2.0 10.0) (2.0 10.0))) '(0.0 10.0) 10.0 nil)
+        above (kb-ground-y 1.0 '(((-2.0 10.0) (2.0 10.0))) '(0.0 10.0) 10.0 nil))
+  (if (not (and (< 9.0 (cadr below)) (not (< 11.0 (cadr above)))
+                (not (< 11.0 (cadr below))) (< 9.0 (cadr above))))
+    (progn (setq ok nil) (princ "\nkb-ground-demo failed: independent-sides")))
+  ok
+)
+
 ;; kb-side-copy-check returns 0 for unchanged, 1 for a positive upward extension,
 ;; and nil for any invalid readback. Only the last vertex may move.
 (defun kb-side-copy-check (en spec / ed expected pts lay elev normal i good high adj end dx dy mx my len2 along cross)

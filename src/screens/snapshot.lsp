@@ -37,11 +37,18 @@
 ;; fields. T only follows a successful native store write.
 (defun gui-snap-save (/ out key val res)
   (gui-mig-classify)
-  (if *H566-MIG*
+  (cond
+    ((not (gui-snap-ok (list
+       (list "\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn"
+             (cdr (assoc "\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn" *GUI-LAY*))))))
+      (princ "\nDuong tu nhien phai la mot layer hoac nil. Chua ghi cai dat.")
+      nil)
+    (*H566-MIG*
     (progn
       (princ "\nC\U+00F3 l\U+1EF1a ch\U+1ECDn l\U+00FD tr\U+00ECnh c\U+0169 ch\U+01B0a gi\U+1EA3i quy\U+1EBFt. Ch\U+01B0a ghi \U+0111\U+00E8 H566_GUI_SETTINGS_V1.")
       nil
-    )
+    ))
+    (T
     (progn
       (setq out (list (list "h566-ver" 1)))
       (foreach key (gui-common-keys)
@@ -74,7 +81,7 @@
           (princ "\nKh\U+00F4ng l\U+01B0u \U+0111\U+01B0\U+1EE3c c\U+00E0i \U+0111\U+1EB7t GUI v\U+00E0o H566_GUI_SETTINGS_V1.")
           nil)
         T)
-    )
+    ))
   )
 )
 
@@ -94,10 +101,13 @@
           (cond
             ( (= key "h566-ver")
               (if (not (equal val 1)) (setq ok nil)) )
-            ( (member key (gui-text-keys))
+            ( (or (member key (gui-text-keys))
+                  (= key "\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn"))
               (if (and (not (null val))
                        (not (and (= (type val) 'STR)
-                                 (= (length (tb-lay-list val)) 1))))
+                                 (= (length (tb-lay-list val)) 1)
+                                 (or (/= key "\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn")
+                                     (equal val (car (tb-lay-list val)))))))
                 (setq ok nil)) )
             ( (or (member key (gui-common-keys))
                   (= key "N\U+1ED1i n\U+00E9t th\U+1EA5p"))

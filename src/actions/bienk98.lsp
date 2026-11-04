@@ -33,7 +33,7 @@
 (defun kb-extend-run (side-mode / olderr osmd cmdch uopen lay lays badch wc ltab f70
                      p1 p2 w1 w2 whole box cl sa
                      items it txtlay cens rrows sides pr sb
-                     cnt-skip cnt-draw specs done
+                     cnt-skip cnt-draw specs done ground-lays ground-result ground-records ground-check top
                      todo en mode ustate opname buckets b row owners chains ch elig raw sgn sg vs
                      dest dflag src-ed prior newent owned made status moved failed lbad
                      k95 rings k95why other cands cd pd srcz nbot side sp src *CP-DAP-WHY*)
@@ -123,6 +123,18 @@
                      "\nho\U+1EB7c kh\U+00F4ng th\U+1EA5y layer trong b\U+1EA3n v\U+1EBD."
                      "\n" opname " d\U+1EEBng.")) )
 
+    ;; Sides alone require one explicit readable ground layer, never a fallback.
+    ;; Locked visible ground is read only and needs no layer-state changes.
+    ( (and (= side-mode "sides")
+           (progn
+             (setq ground-lays (tb-lay-list
+               (gui-lay-get "\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn")))
+             (or (/= (length ground-lays) 1)
+                 (not (equal (car ground-lays)
+                   (gui-lay-get "\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn")))
+                 (not (cp-lay-visible-p (car ground-lays))))))
+      (princ "\nChon dung mot layer Duong tu nhien dang hien truoc khi mo rong bien K98. Chua sua hinh hoc.") )
+
     ;; CPDG radius and the PLD sample pair decide every candidate. No radius
     ;; means no geometry and no whole-drawing gather.
     ( (or (not (numberp *CPDG-RAD*)) (<= *CPDG-RAD* 0.0))
@@ -188,7 +200,14 @@
                 (princ (strcat "\nV\U+00F9ng ch\U+1ECDn kh\U+00F4ng c\U+00F3 n\U+00E9t K98. " opname " d\U+1EEBng."))
                 (if (= side-mode "sides")
                   (progn
-                    (setq buckets (cp-k98-buckets items cens *CPDG-RAD* rrows))
+                    (setq ground-result (vl-catch-all-apply 'kb-ground-records
+                                          (list ground-lays cens *CPDG-RAD*)))
+                    (if (vl-catch-all-error-p ground-result)
+                      (setq ground-result (list "err" "tn-loi-doc-danh-sach-nguon")))
+                    (if (equal (car ground-result) "ok")
+                      (progn
+                    (setq ground-records (cadr ground-result)
+                          buckets (cp-k98-buckets items cens *CPDG-RAD* rrows))
                     (if (and (null buckets) (null *CP-K98-WHY*))
                       (setq *CP-K98-WHY* "khong-co-bucket-tram"))
                     (foreach b buckets
@@ -234,7 +253,22 @@
                                   (if (null *CP-K98-WHY*)
                                     (setq pr (kb-side-out vs sgn)))
                                   (if (and (null *CP-K98-WHY*) pr)
-                                    (setq specs (append specs (list pr))))
+                                    (progn
+                                      (setq ground-check (vl-catch-all-apply 'kb-side-ground-check
+                                        (list pr raw (car b) *CPDG-RAD* ground-records rrows)))
+                                      (if (vl-catch-all-error-p ground-check)
+                                        (setq ground-check (list "err" "tn-loi-doc-so-sanh")))
+                                      (if (and (equal (car ground-check) "ok") (cadr ground-check))
+                                        (setq specs (append specs (list pr)))
+                                        (progn
+                                          (setq top (cadr (cadr pr)))
+                                          (princ (strcat "\nBo qua bien K98 [en=" (cadddr vs)
+                                            " tram=(" (kb-side-num (caar b)) "," (kb-side-num (cadar b)) ")"
+                                            " side=" (if (< sgn 0.0) "-1" "+1")
+                                            " X=" (kb-side-num (car top)) " Ybien=" (kb-side-num (cadr top))
+                                            (if (equal (car ground-check) "ok")
+                                              (strcat " Ytn=" (kb-side-num (caddr ground-check)) " tren-hoac-bang")
+                                              (strcat " " (cadr ground-check))) "]"))))))
                                 )
                               )
                             )
@@ -242,6 +276,9 @@
                         )
                       )
                     )
+                      )
+                      (princ (strcat "\nKhong mo rong bien K98: " (cadr ground-result)
+                                     ". Chua sua hinh hoc.")))
                     ;; Skipped counts source objects, not copied edges.
                     (setq cnt-skip (- (length items) (length specs)))
                     (if *CP-K98-WHY*
@@ -471,7 +508,7 @@
                   (if (= side-mode "sides")
                     (if (and (not failed) (= moved (length specs)))
                       (princ (strcat "\nM\U+1EDF r\U+1ED9ng bi\U+00EAn K98 \U+0111\U+00E3 t\U+1EA1o v\U+00E0 Extend " (itoa cnt-draw)
-                                     " pline theo hai c\U+1EA1nh K98, b\U+1ECF qua " (itoa cnt-skip)
+                                     " pline theo c\U+1EA1nh K98 \U+0111\U+1EE7 \U+0111i\U+1EC1u ki\U+1EC7n, b\U+1ECF qua " (itoa cnt-skip)
                                      " bi\U+00EAn. N\U+00E9t m\U+1EDBi n\U+1EB1m tr\U+00EAn layer H566_bienk98, m\U+00E0u t\U+00EDm (ACI 6). M\U+1ED9t l\U+1EC7nh U ho\U+00E0n t\U+00E1c c\U+1EA3 nh\U+00F3m. Kh\U+00F4ng ghi b\U+1EA3n v\U+1EBD ra \U+0111\U+0129a."))
                       (if (not failed)
                         (princ "\nM\U+1EDF r\U+1ED9ng bi\U+00EAn K98 kh\U+00F4ng x\U+00E1c nh\U+1EADn ho\U+00E0n t\U+1EA5t; kh\U+00F4ng ghi nh\U+1EADn th\U+00E0nh c\U+00F4ng.")))

@@ -138,7 +138,8 @@
     (progn
       (setq lay *GUI-LAY* rows *GUI-ROWS* off *CPDG-OFF* tko *CPDG-TK-OFF*)
       (setq *GUI-LAY* (vl-remove (assoc lab *GUI-LAY*) *GUI-LAY*))
-      (if (member lab (gui-text-keys))
+      (if (or (member lab (gui-text-keys))
+              (= lab "\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn"))
         (setq *GUI-ROWS* (vl-remove (assoc lab *GUI-ROWS*) *GUI-ROWS*))
       )
       ;; Lý trình owns the station offset; Text TK owns the TK offset; the

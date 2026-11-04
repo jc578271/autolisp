@@ -1,0 +1,10 @@
+{
+  "command": "python -I -X utf8 -c 'import sys,unittest;sys.dont_write_bytecode=True;sys.path.insert(0,\"D:/cty566/autolisp/scripts\");from check_k98_ground import source_contracts;exec(\"class GroundContracts(unittest.TestCase):\\n def test_ground_gate(self):\\n  source_contracts()\\n\");unittest.main(verbosity=2)'",
+  "exitCode": 1,
+  "output": "test_ground_gate (__main__.GroundContracts.test_ground_gate) ... FAIL\n\n======================================================================\nFAIL: test_ground_gate (__main__.GroundContracts.test_ground_gate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<string>\", line 3, in test_ground_gate\n  File \"D:\\cty566\\autolisp/scripts\\check_k98_ground.py\", line 31, in source_contracts\n    form_text(ground, name)\n  File \"D:\\cty566\\autolisp/scripts\\check_drawing_inputs.py\", line 133, in form_text\n    assert match, f\"definition {name} missing\"\n           ^^^^^\nAssertionError: definition kb-ground-records missing\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n",
+  "targetTest": "__main__.GroundContracts.test_ground_gate",
+  "targetFile": "scripts/check_k98_ground.py",
+  "expected": "Production natural-ground helpers and GUI/side-admission wiring exist and satisfy source contracts.",
+  "actual": "Target assertion failed because definition kb-ground-records is missing from production source.",
+  "semanticAssessment": "Target test executed and failed on the planned missing production helper assertion. Imports, parser and test discovery succeeded; this is source-contract RED, not native geometry evidence."
+}

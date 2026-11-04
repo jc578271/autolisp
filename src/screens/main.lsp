@@ -172,7 +172,8 @@
                   (if (gui-field-bind (cadr req)) (gui-snap-save)) )
                 ;; The helper owns persistence; do not save twice.
                 ( (= (caddr req) "field-clear")
-                  (if (member (cadr req) (gui-text-keys))
+                  (if (or (member (cadr req) (gui-text-keys))
+                          (= (cadr req) "\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn"))
                     (gui-clear-field (cadr req))
                     (princ "\nY\U+00EAu c\U+1EA7u kh\U+00F4ng h\U+1EE3p l\U+1EC7. B\U+1ECF qua.")) )
                 ( (= (caddr req) "layers") (gui-lay-loop req) )

@@ -192,6 +192,26 @@ kcs_gui : dialog {
   }
   : row {
     : text {
+      label = "Đường tự nhiên";
+      width = 16;
+    }
+    : text {
+      key = "v_duongtunhien";
+      width = 28;
+    }
+    : button {
+      key = "f_duongtunhien";
+      label = "Chọn";
+      width = 10;
+    }
+    : button {
+      key = "c_duongtunhien";
+      label = "Xóa";
+      width = 8;
+    }
+  }
+  : row {
+    : text {
       label = "K98";
       width = 16;
     }
