@@ -8,6 +8,7 @@
   (action_tile "c_duongtunhien" "(gui-request \"pld\" \"\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn\" \"field-clear\")")
   (action_tile "f_k98" "(gui-request \"pld\" \"K98\" \"layers\")")
   (action_tile "f_bok95" "(gui-request \"pld\" \"Bo K95\" \"layers\")")
+  (action_tile "f_bocpdg" "(gui-request \"pld\" \"Bo CPDG\" \"layers\")")
   (action_tile "op_bienk98" "(gui-request \"pld\" \"bienk98\" \"op\")")
   (action_tile "op_morongbienk98" "(gui-request \"pld\" \"morongbienk98\" \"op\")")
   (action_tile "op_danhcap" "(gui-request \"pld\" \"danhcap\" \"op\")")
@@ -24,6 +25,7 @@
   (set_tile "v_duongtunhien" (gui-lay-get "\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn"))
   (gui-lay-count-fill "f_k98" "K98")
   (gui-lay-count-fill "f_bok95" "Bo K95")
+  (gui-lay-count-fill "f_bocpdg" "Bo CPDG")
 )
 
 ;; One button, one operation. The window is complete before the flags are set,

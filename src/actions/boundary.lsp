@@ -24,10 +24,8 @@
 )
 
 ;; cp-bo-run shares the guarded output lifecycle for all material buttons.
-;; kind is explicit: "CPDG" keeps the centre seeds and CPDG result layers;
-;; "K98" uses the actual floor midpoint and the two K98 result layers; "DAP"
-;; traces the ordered Bo K95 source layers clockwise without a seed or BOUNDARY,
-;; creating only validated new rings on the green 566_LOPDAP layer.
+;; kind is explicit: "CPDG" traces configured source faces; "K98" uses the
+;; actual floor midpoint and native boundary; "DAP" traces Bo K95 source rings.
 (defun cp-bo-run (kind / *cp-quiet* olderr osmd cmdch uopen hang cap
                   outlay outlays lays txtlay cens rrows notim cwin
                   p1 p2 box i lay
@@ -98,13 +96,15 @@
       (princ "\nCPDG c\U+1EA7n UNDO All v\U+00E0 kh\U+00F4ng c\U+00F3 nh\U+00F3m UNDO \U+0111ang m\U+1EDF. CPDG d\U+1EEBng, ch\U+01B0a s\U+1EEDa h\U+00ECnh h\U+1ECDc.") )
     ( T
       (if *GUI-FROM*
-        (setq lays (if (equal kind "DAP")
-                     (tb-lay-list (gui-lay-get "Bo K95"))
-                     (kb-k98-lays)))
+        (setq lays (cond
+                     ((equal kind "CPDG") (tb-lay-list (gui-lay-get "Bo CPDG")))
+                     ((equal kind "DAP") (tb-lay-list (gui-lay-get "Bo K95")))
+                     (T (kb-k98-lays))))
         (setq lays (tb-pick-lays
-                     (if (equal kind "DAP")
-                       "\nCh\U+1ECDn layer Bo K95 (Enter \U+0111\U+1EC3 xong): "
-                       "\nCh\U+1ECDn layer K98 (Enter \U+0111\U+1EC3 xong): ")))
+                     (cond
+                       ((equal kind "CPDG") "\nCh\U+1ECDn layer Bo CPDG (Enter \U+0111\U+1EC3 xong): ")
+                       ((equal kind "DAP") "\nCh\U+1ECDn layer Bo K95 (Enter \U+0111\U+1EC3 xong): ")
+                       (T "\nCh\U+1ECDn layer K98 (Enter \U+0111\U+1EC3 xong): "))))
       )
       (cond
         ( (null lays)
@@ -183,10 +183,11 @@
                   (setq inrecs (cp-k98-only-in-circles
                                  (cadr gather) cens *CPDG-RAD*))
                   (if dapt (setq dapph (h566-perf "DAP/loc-vong-tron" dapph)))
-                  (setq recs (if (equal kind "DAP") inrecs (cp-wall-drop inrecs nil)))
+                  (setq recs (if (member kind '("CPDG" "DAP")) inrecs
+                               (cp-wall-drop inrecs nil)))
                   (if (and dapt (not (equal kind "DAP")))
                     (setq dapph (h566-perf "DAP/loc-tuong-bo" dapph)))
-                  (setq cells (if (equal kind "DAP") nil (bc-cells recs)))
+                  (setq cells (if (equal kind "K98") (bc-cells recs) nil))
                   (if dapt (setq dapph (h566-perf "DAP/chia-o" dapph)))
                   ;; K98 needs the pre-run CPDG floors as well as the prior K98
                   ;; exclusions. No generated contour becomes a floor or wall.
@@ -205,13 +206,13 @@
                                                     cens *CPDG-RAD* rrows obuck)) )
                                ( (equal kind "DAP")
                                  (cp-dap-trace-jobs inrecs lays cens *CPDG-RAD* rrows) )
-                               ( T
-                                 (cp-k98-jobs (cp-role-items nil lays inrecs)
-                                              cens *CPDG-RAD* rrows))))
+                               ( (equal kind "CPDG")
+                                 (cp-cpdg-trace-jobs inrecs lays cens *CPDG-RAD* rrows) )
+                               ( T nil)))
                   (if dapt (setq dapph (h566-perf "DAP/doc-U" dapph)))
                   ;; One nearest-circle ownership pass for the pre-run results.
                   ;; Ambiguous ownership refuses before any boundary.
-                  (if (and (equal kind "DAP") jobs)
+                  (if (and (member kind '("DAP" "CPDG")) jobs)
                     (progn
                       (setq obuck (cp-out-buckets old-out cens *CPDG-RAD* rrows))
                       (if *CP-K98-WHY* (setq jobs nil))))
@@ -235,19 +236,21 @@
               (cond
                 ( notim
                   (princ "\nKh\U+00F4ng th\U+1EA5y l\U+00FD tr\U+00ECnh kh\U+1EDBp d\U+00F3ng trong c\U+1EEDa s\U+1ED5. CPDG d\U+1EEBng.") )
-                ( (and (null cells) (not (equal kind "DAP")))
+                ( (and (equal kind "K98") (null cells))
                   (princ "\nKh\U+00F4ng th\U+1EA5y n\U+00E9t m\U+1EB7t c\U+1EAFt trong c\U+1EEDa s\U+1ED5. CPDG d\U+1EEBng.") )
                 ( (null jobs)
                   (if *CP-K98-WHY*
                     (princ (strcat "\nKh\U+00F4ng "
-                                   (if (equal kind "DAP")
-                                     "\U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c tr\U+1EA1m/quy\U+1EC1n s\U+1EDF h\U+1EEFu ngu\U+1ED3n K95: "
-                                     "ph\U+00E2n lo\U+1EA1i \U+0111\U+01B0\U+1EE3c object U: ")
+                                   (cond
+                                     ((equal kind "DAP") "\U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c tr\U+1EA1m/quy\U+1EC1n s\U+1EDF h\U+1EEFu ngu\U+1ED3n K95: ")
+                                     ((equal kind "CPDG") "x\U+00E1c \U+0111\U+1ECBnh ngu\U+1ED3n CPDG: ")
+                                     (T "ph\U+00E2n lo\U+1EA1i \U+0111\U+01B0\U+1EE3c object U: "))
                                    *CP-K98-WHY* ". CPDG d\U+1EEBng, ch\U+01B0a s\U+1EEDa h\U+00ECnh h\U+1ECDc."))
                     (princ (cond
                              ((equal kind "DAP") "\nKh\U+00F4ng c\U+00F3 v\U+00F2ng K95 k\U+00EDn h\U+1EE3p l\U+1EC7. Ki\U+1EC3m tra c\U+00E1c layer Bo K95 v\U+00E0 n\U+00E9t kh\U+00E9p trong v\U+00F9ng ch\U+1ECDn.")
+                             ((equal kind "CPDG") "\nKh\U+00F4ng c\U+00F3 v\U+00F2ng ngu\U+1ED3n CPDG k\U+00EDn h\U+1EE3p l\U+1EC7 trong v\U+00F9ng ch\U+1ECDn.")
                              ((equal kind "K98") "\nKh\U+00F4ng c\U+00F3 K98 \U+0111\U+1EE7 \U+0111i\U+1EC1u ki\U+1EC7n bo trong c\U+1EEDa s\U+1ED5. CPDG d\U+1EEBng.")
-                             (T "\nKh\U+00F4ng th\U+1EA5y object U trong c\U+1EEDa s\U+1ED5. CPDG d\U+1EEBng.")))) )
+                             (T "\nKh\U+00F4ng c\U+00F3 ngu\U+1ED3n bo h\U+1EE3p l\U+1EC7 trong c\U+1EEDa s\U+1ED5.")))) )
                 ( T
                   (progn
                     (setq nmiss 0 nleft 0 nmade 0)
@@ -283,7 +286,7 @@
                       )
                       (progn
                         (setq njob 0 njobs (length jobs))
-                        (if (equal kind "DAP")
+                        (if (member kind '("DAP" "CPDG"))
                           (foreach job jobs
                             (if (not hang)
                               (progn
@@ -301,7 +304,7 @@
                                       (T
                                         (setq nmiss (1+ nmiss) chg T dapfail T hang T)
                                         (princ "\nDAP kh\U+00F4ng x\U+00E1c nh\U+1EADn \U+0111\U+01B0\U+1EE3c quy\U+1EC1n s\U+1EDF h\U+1EEFu/d\U+1ECDn n\U+00E9t m\U+1EDBi; d\U+1EEBng l\U+01B0\U+1EE3t.")))))))))
-                        (if (not (equal kind "DAP"))
+                        (if (equal kind "K98")
                           (foreach job jobs
                           (if (not hang)
                             (progn

@@ -191,6 +191,256 @@
           (if *CP-DAP-WHY* (princ (strcat "\nB\U+1ECF qua DAP " (rtos (car (car bucket)) 2 3)
                                          "," (rtos (cadr (car bucket)) 2 3) ": " *CP-DAP-WHY*))))
       out))))
+
+;; A CPDG face may not borrow an endpoint chord: every ring side must be one of
+;; the real noded atoms, with an original source segment covering that atom.
+(defun cp-cpdg-trace-source-p (pts atoms / n i a b edge src valid bad why)
+  (setq n (length pts) i 0 bad (< n 3)
+        why (if (< n 3) "duong-bao-it-hon-ba-dinh" nil))
+  (while (and (< i n) (not bad))
+    (setq a (nth i pts) b (nth (if (= i (1- n)) 0 (1+ i)) pts)
+          edge (cp-dap-trace-edge-at a b atoms) valid nil)
+    (if (or (null edge) (null (caddr edge)))
+      (setq bad T why "canh-mat-khoi-nguon")
+      (progn
+        (foreach src (caddr edge)
+          (if (and (listp src) (= (type (car src)) 'ENAME)
+                   (h566-live-p (car src)) (= (type (cadr src)) 'STR)
+                   (listp (nth 2 src))
+                   (listp (nth 3 src)) (listp (nth 4 src))
+                   (cp-dap-trace-on-segment a (nth 3 src) (nth 4 src))
+                   (cp-dap-trace-on-segment b (nth 3 src) (nth 4 src)))
+            (setq valid T)))
+        (if (null valid) (setq bad T why "khong-co-doan-nguon-hop-le"))))
+    (setq i (1+ i)))
+  (if (and bad (null *CP-DAP-WHY*)) (setq *CP-DAP-WHY* why))
+  (not bad))
+
+;; Remove acyclic tails on a private edge list. Dividers and all cyclic atoms
+;; remain; a source endpoint gap is never healed here.
+(defun cp-cpdg-trace-degree (p edges / n edge)
+  (setq n 0)
+  (foreach edge edges
+    (if (or (equal p (car edge)) (equal p (cadr edge))) (setq n (1+ n))))
+  n)
+(defun cp-cpdg-trace-prune (edges / work changed out edge)
+  (setq work edges changed T)
+  (while (and changed work)
+    (setq changed nil out nil)
+    (foreach edge work
+      (if (or (<= (cp-cpdg-trace-degree (car edge) work) 1)
+              (<= (cp-cpdg-trace-degree (cadr edge) work) 1))
+        (setq changed T)
+        (setq out (cons edge out))))
+    (setq work (reverse out)))
+  work)
+
+;; Follow one directed half-edge until that exact direction returns. The visit
+;; cap is twice the atom count; endpoints are never a closure condition.
+(defun cp-cpdg-trace-face (a b edges / start u v next edge i dirs used ring reason area)
+  (setq start (list a b) u a v b i 0 dirs nil used nil ring nil reason nil)
+  (while (and (< i (* 2 (length edges))) (null reason))
+    (cond
+      ((and (> i 0) (equal (list u v) start)) (setq reason "closed"))
+      ((member (list u v) dirs) (setq reason "directed-edge-repeat"))
+      ((null (setq edge (cp-dap-trace-edge-at u v edges)))
+        (setq reason "edge-without-source"))
+      (T
+        (setq dirs (cons (list u v) dirs) used (cons edge used)
+              ring (cons u ring) i (1+ i)
+              next (cp-dap-trace-next u v edges))
+        (if next
+          (setq u v v next)
+          (setq reason "open-end")))))
+  (if (null reason) (setq reason "visit-limit"))
+  (setq dirs (reverse dirs) used (reverse used) ring (reverse ring))
+  (if (equal reason "closed")
+    (progn
+      (setq area (cp-dap-trace-area ring))
+      (if (or (not (cp-dap-trace-simple-p ring)) (= area 0.0))
+        (setq ring nil area nil reason "non-simple-or-zero-area")
+        (if (not (cp-cpdg-trace-source-p ring used))
+          (setq ring nil area nil reason "unproven-source-edge")))))
+  (list ring used area dirs reason))
+
+;; Canonicalize only the start vertex. Keep every real noded vertex in output.
+(defun cp-cpdg-trace-canonical (pts / best i p)
+  (setq i 0)
+  (foreach p pts
+    (if (or (null best) (cp-dap-trace-point-less p (nth best pts))) (setq best i))
+    (setq i (1+ i)))
+  (if best (cp-dap-trace-rotate pts best)))
+
+;; Enumerate each directed face once. The positive exterior and both directions
+;; of the same simple loop are not competing candidates.
+(defun cp-cpdg-trace-faces (edges / work seen dirs edge dir face ring area used out old)
+  (setq *CP-DAP-WHY* nil work (cp-cpdg-trace-prune edges) seen nil out nil)
+  (foreach edge work
+    (foreach dir (list (list (car edge) (cadr edge))
+                       (list (cadr edge) (car edge)))
+      (if (and (null *CP-DAP-WHY*) (not (member dir seen)))
+        (progn
+          (setq face (cp-cpdg-trace-face (car dir) (cadr dir) work)
+                dirs (nth 3 face) seen (append seen dirs)
+                ring (car face) used (cadr face) area (nth 2 face))
+          (if (and ring (< area 0.0))
+            (if (not (cp-cpdg-trace-source-p ring used))
+              (if (null *CP-DAP-WHY*)
+                (setq *CP-DAP-WHY* "canh-khong-co-chung-minh-nguon"))
+              (progn
+                (setq ring (cp-cpdg-trace-canonical ring) old nil)
+                (foreach old out
+                  (if (cp-dap-trace-same-ring ring (car old)) (setq old T)))
+                (if (not old)
+                  (setq out (append out (list (list ring used area dirs)))))))))))
+  (if (null *CP-DAP-WHY*) out)))
+
+;; A nested simple ring introduces a hole/multiple boundary, which one output
+;; polyline cannot represent faithfully. Boundary points are not interior.
+(defun cp-cpdg-trace-point-in-ring (pt ring / n i a b x y cross hit boundary)
+  (setq n (length ring) i 0 hit nil boundary nil)
+  (while (< i n)
+    (setq a (nth i ring) b (nth (if (= i (1- n)) 0 (1+ i)) ring))
+    (if (cp-dap-trace-on-segment pt a b) (setq boundary T))
+    (if (or (and (<= (cadr a) (cadr pt)) (< (cadr pt) (cadr b)))
+            (and (<= (cadr b) (cadr pt)) (< (cadr pt) (cadr a))))
+      (progn
+        (setq cross (+ (car a) (* (/ (- (cadr pt) (cadr a))
+                                   (- (cadr b) (cadr a)))
+                                (- (car b) (car a)))))
+        (if (< (car pt) cross) (setq hit (not hit)))))
+    (setq i (1+ i)))
+  (and hit (not boundary)))
+(defun cp-cpdg-trace-nested-p (faces / a b pa pb bad)
+  (foreach a faces
+    (foreach b faces
+      (if (and (not (equal (car a) (car b))) (car a) (car b))
+        (progn
+          (setq pa (car (car a)) pb (car (car b)))
+          (if (or (cp-cpdg-trace-point-in-ring pa (car b))
+                  (cp-cpdg-trace-point-in-ring pb (car a)))
+            (setq bad T)))))
+  bad))
+
+;; Largest absolute bounded face wins. Canonical geometry breaks exact-area ties
+;; independently of source/layer/entity enumeration order.
+(defun cp-cpdg-trace-ring-before (a b / pa pb less done)
+  (setq pa a pb b less nil done nil)
+  (while (and pa pb (not done))
+    (cond
+      ((cp-dap-trace-point-less (car pa) (car pb)) (setq less T done T))
+      ((cp-dap-trace-point-less (car pb) (car pa)) (setq done T))
+      (T (setq pa (cdr pa) pb (cdr pb))))
+  (if (and (not done) (null pa) pb) T less)))
+(defun cp-cpdg-trace-largest (edges / faces best face area oldarea)
+  (setq *CP-DAP-WHY* nil faces (cp-cpdg-trace-faces edges))
+  (if (and faces (cp-cpdg-trace-nested-p faces))
+    (setq *CP-DAP-WHY* "long-vung-khong-the-bieu-dien-mot-duong-kin"))
+  (if (and faces (null *CP-DAP-WHY*))
+    (foreach face faces
+      (setq area (abs (nth 2 face)) oldarea (if best (abs (nth 2 best)) nil))
+      (if (or (null best) (> area oldarea)
+              (and (= area oldarea)
+                   (cp-cpdg-trace-ring-before (car face) (car best))))
+        (setq best face))))
+  (if (null *CP-DAP-WHY*) best))
+
+;; Adjacent source U outlines share atoms, but each owns its largest bounded
+;; face. A station-wide maximum drops the smaller shoulder beside the roadbed.
+(defun cp-cpdg-trace-regions (edges recs lays / faces anchors out rec box face best)
+  (setq faces (cp-cpdg-trace-faces edges) anchors (cp-role-items nil lays recs))
+  (if (and faces (cp-cpdg-trace-nested-p faces))
+    (setq *CP-DAP-WHY* "long-vung-khong-the-bieu-dien-mot-duong-kin"))
+  (if (null *CP-DAP-WHY*)
+    (if anchors
+      (foreach rec anchors
+        (setq best nil box (list (list (nth 1 rec) (nth 2 rec))
+                                (list (nth 3 rec) (nth 4 rec))))
+        (foreach face faces
+          (if (and (vl-every '(lambda (p) (bc-in p box)) (car face))
+                   (vl-some '(lambda (atom)
+                     (vl-some '(lambda (src) (equal (car src) (car rec)))
+                              (caddr atom))) (cadr face))
+                   (or (null best) (< (nth 2 face) (nth 2 best))
+                       (and (= (nth 2 face) (nth 2 best))
+                            (cp-cpdg-trace-ring-before (car face) (car best)))))
+            (setq best face)))
+        (if (and best (not (vl-some '(lambda (old)
+                         (cp-dap-trace-same-ring (car old) (car best))) out)))
+          (setq out (append out (list (append best (list rec)))))))
+      ;; Preserve the seed-free LINE-only selector when there is no source U.
+      (if (setq best (cp-cpdg-trace-largest edges)) (setq out (list best)))))
+  (if (null *CP-DAP-WHY*) out))
+
+;; One station may produce several source-owned contours, never synthetic edges.
+(defun cp-cpdg-trace-bucket-job (bucket lays rows / cen recs reg row marker axis z rec edges faces face owners roles pts x0 x1 p atom src anchor lay jobs)
+  (setq cen (car bucket) recs (cddr bucket) reg nil)
+  (foreach row rows (if (equal (car row) cen 1e-6) (setq reg (cadr row))))
+  (setq marker (if reg (cp-reg-tdot reg))
+        axis (if reg (cp-reg-axis-at rows cen))
+        z (if reg (caddr (cp-reg-top reg))))
+  (cond
+    ((null marker) (setq *CP-DAP-WHY* "khong-co-marker-tram"))
+    ((not (numberp axis)) (setq *CP-DAP-WHY* "truc-tram-khong-xac-dinh"))
+    ((not (numberp z)) (setq *CP-DAP-WHY* "mat-phang-tram-khong-xac-dinh")))
+  (foreach rec recs
+    (if (null *CP-DAP-WHY*)
+      (if (not (cp-reg-same-space (car rec) marker))
+        (setq *CP-DAP-WHY* (strcat "khac-khong-gian " (cp-dap-tag rec))))))
+  (if (null *CP-DAP-WHY*) (setq edges (cp-dap-trace-collect recs lays z)))
+  (if (and (null *CP-DAP-WHY*) edges)
+    (progn
+      (setq faces (cp-cpdg-trace-regions edges recs lays)
+            owners (cp-role-items nil lays recs))
+      ;; Classify the complete source population, not whether each face hits TK.
+      (if (and (null *CP-DAP-WHY*) (> (length owners) 1))
+        (progn
+          (setq roles (cp-k98-class owners axis))
+          (if *CP-K98-WHY* (setq *CP-DAP-WHY* *CP-K98-WHY*))
+          (setq roles (mapcar '(lambda (r) (cons (cadr r) (car r))) roles))))))
+  (foreach face (if (null *CP-DAP-WHY*) faces nil)
+    (setq pts (car face) x0 (car (car pts)) x1 x0)
+    (foreach p (cdr pts)
+      (setq x0 (min x0 (car p)) x1 (max x1 (car p))))
+    (setq atom (car (cadr face)) src (car (caddr atom))
+          anchor (if (nth 4 face) (nth 4 face) (nth 2 src))
+          lay (if roles (cdr (assoc (car anchor) roles))
+                (if (= (cp-k98-gap x0 x1 axis) 0.0)
+                  "566_CPDG_TC" "566_CPDG_LDXKC")))
+    (cond
+      ((null lay) (setq *CP-DAP-WHY* "khong-xac-dinh-vai-tro-nguon"))
+      ((and anchor (cp-cpdg-trace-source-p pts (cadr face)))
+        (setq jobs (append jobs (list (list lay pts anchor cen (cadr face) z nil)))))
+      (T (setq *CP-DAP-WHY* "khong-co-nguon-thuc-cho-duong-bao"))))
+  (if (and (null edges) (null *CP-DAP-WHY*))
+    (setq *CP-DAP-WHY* "khong-co-canh-nguon"))
+  (if (null *CP-DAP-WHY*) jobs))
+
+(defun cp-cpdg-trace-jobs (recs lays cens rad rows / selected rec ed lay buckets bucket out job)
+  (setq *CP-DAP-WHY* nil *CP-K98-WHY* nil selected nil out nil)
+  (foreach rec recs
+    (setq ed (h566-read (car rec) '(8)) lay (if ed (cdr (assoc 8 ed))))
+    (if (and ed lay (bc-lay-has lay lays)
+             (not (bc-lay-has lay '(
+               "566_CPDG" "566_CPDG_LDXKC" "566_CPDG_TC" "566_CPDG_OFF"
+               "566_K98_LDXKC" "566_K98_TC" "566_LOPDAP" "H566_BO"
+               "H566_DIEMBO" "H566_VONGTRON" "H566_DONG" "H566_LYTRINH")))
+             (cp-source-visible-p (car rec)))
+      (setq selected (cons rec selected))))
+  (setq buckets (cp-k98-buckets (reverse selected) cens rad rows))
+  (if (null *CP-K98-WHY*)
+    (foreach bucket buckets
+      (if (null *CP-K98-WHY*)
+        (progn
+          (setq *CP-DAP-WHY* nil job (cp-cpdg-trace-bucket-job bucket lays rows))
+          (if job
+            (setq out (append out job))
+            (if *CP-DAP-WHY*
+              (princ (strcat "\nBo CPDG bo qua tram X="
+                (rtos (car (car bucket)) 2 3) ", Y="
+                (rtos (cadr (car bucket)) 2 3) ": " *CP-DAP-WHY*)))))))
+  (if *CP-K98-WHY* nil out)))
+
 (defun cp-dap-trace-normalize (pts / out i n prev p next best changed)
   (if (and pts (equal (car pts) (car (reverse pts))))
     (setq pts (reverse (cdr (reverse pts)))))
@@ -220,7 +470,7 @@
   (setq src (car (nth 2 job)))
   (foreach row rows
     (if (and (not hit) (equal (car row) (nth 3 job) 1e-6)
-             (equal (cadr row) "566_LOPDAP"))
+             (equal (cadr row) (car job)))
       (progn
         (setq en (car (caddr row)))
         (if (and (cp-reg-same-space en src)
@@ -228,15 +478,18 @@
                  (cp-dap-trace-same-ring (cadr job) pts))
           (setq hit T))))
   hit))
-(defun cp-dap-trace-make (job / lay pts anchor src z ed data before tail en got actual ok)
+(defun cp-dap-trace-make (job / lay pts anchor src z ed data before tail en got actual ok cpdg aci)
   (setq lay (car job) pts (cadr job) anchor (nth 2 job) src (car anchor) z (nth 5 job)
-        ed (entget src) before (entlast) tail before)
+        cpdg (member lay '("566_CPDG_LDXKC" "566_CPDG_TC"))
+        aci (cp-mat-aci lay) ed (entget src) before (entlast) tail before)
   (while (and tail (entnext tail)) (setq tail (entnext tail)))
   (if (and (= (getvar "CMDACTIVE") 0) ed (cp-dap-trace-simple-p pts)
-           (< (cp-dap-trace-area pts) 0.0))
+           (< (cp-dap-trace-area pts) 0.0)
+           (or (not cpdg) (and (null (nth 6 job))
+                               (cp-cpdg-trace-source-p pts (nth 4 job)))))
     (progn
       (setq data (append (list (cons 0 "LWPOLYLINE") (cons 100 "AcDbEntity")
-                               (cons 8 lay) (cons 62 3))
+                               (cons 8 lay) (cons 62 aci))
                          (if (assoc 67 ed) (list (assoc 67 ed)))
                          (if (assoc 410 ed) (list (assoc 410 ed)))
                          (list (cons 100 "AcDbPolyline") (cons 90 (length pts))
@@ -252,12 +505,15 @@
                 ok (and got
                         (equal (cdr (assoc 0 got)) "LWPOLYLINE")
                         (equal (cdr (assoc 8 got)) lay)
-                        (equal (cdr (assoc 62 got)) 3)
+                        (equal (cdr (assoc 62 got)) aci)
                         (numberp (cdr (assoc 70 got)))
                         (= 1 (logand 1 (cdr (assoc 70 got))))
                         (equal (cdr (assoc 38 got)) z)
                         (cp-reg-same-space en src)
-                        (equal actual (append pts (list (car pts))))))
+                        (equal actual (append pts (list (car pts))))
+                        (or (not cpdg)
+                            (and (null (nth 6 job))
+                                 (cp-cpdg-trace-source-p pts (nth 4 job))))))
           (if ok
             (progn
               (if (nth 6 job)
