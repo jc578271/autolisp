@@ -42,3 +42,14 @@ This project is indexed by GitNexus as **autolisp** (82 symbols, 76 relationship
 | Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus-cli/SKILL.md` |
 
 <!-- gitnexus:end -->
+
+## Bắt buộc kiểm thử trực tiếp trên AutoCAD
+
+- **Mọi sửa đổi LSP/DCL hoặc hành vi của H566 phải được test trực tiếp trên AutoCAD desktop với bản vẽ thực trước khi kết luận hoàn tất.** Nếu người dùng chỉ định DWG, lý trình hoặc cọc, phải kiểm tra đúng ca đó.
+- Nạp lại mã đã sửa và chạy thao tác liên quan qua luồng `H566` hiện có; thay đổi giao diện phải được thao tác trên DCL thực. Chỉ gọi hàm tính toán nội bộ không thay thế việc kiểm tra kết quả được tạo trên bản vẽ.
+- Kiểm tra kết quả thực tế phù hợp với thay đổi: hình học, diện tích, layer, màu, số lượng đối tượng và chạy lại không tạo trùng. Kiểm tra nguồn không đổi, layer hiện hành được khôi phục và nhóm Undo do lần chạy sở hữu được đóng đúng.
+- **Không tạo, chạy, duy trì hoặc sửa mock/stub/fake-runtime test cho H566 trong mọi tác vụ. Không dựng hoặc sửa harness/fixture mô phỏng AutoCAD.** Bỏ hoàn toàn mock test khỏi quy trình, không coi đây là tùy chọn kể cả khi chưa kết nối được AutoCAD thật.
+- Quy trình kiểm chứng: kiểm tra tĩnh nhanh (cân bằng ngoặc, BOM/CRLF, diff), sau đó test trực tiếp trên AutoCAD desktop với bản vẽ thực. Script chỉ được hỗ trợ kiểm tra tĩnh hoặc điều khiển/đọc kết quả AutoCAD thật, không mô phỏng API, runtime hoặc thuật toán hình học của AutoCAD. AutoCAD Core Console **không thay thế test trực tiếp trên AutoCAD desktop**.
+- Trước khi test, xác nhận đúng bản vẽ, đúng phạm vi và AutoCAD đang idle; không sửa/xóa nguồn hoặc kết quả cũ không thuộc lần test, không đóng nhóm Undo của thao tác khác và **không tự lưu DWG**. Chỉ thay đổi bản vẽ trong phạm vi được người dùng cho phép.
+- Nếu chưa kết nối được AutoCAD, thiếu bản vẽ tái hiện hoặc chưa được phép thao tác, phải báo rõ **“Chưa xác minh trực tiếp trên AutoCAD”** và nêu trở ngại; không dùng static PASS để báo đã sửa xong.
+- Báo kết quả bằng bằng chứng của lần chạy thực: DWG/cọc đã test, thao tác đã chạy, kết quả đọc lại và phần còn chưa kiểm tra. Không suy diễn hoặc khai báo PASS khi chưa chạy.

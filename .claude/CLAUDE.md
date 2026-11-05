@@ -15,7 +15,7 @@ H566 là bộ công cụ AutoLISP/DCL chạy trong AutoCAD trên Windows, phục
 - **Source format**: Giữ UTF-8 với đúng một BOM và CRLF cho các file LSP/DCL được sửa.
 - **Geometry**: Tôn trọng kết nối hình học và dung sai có cơ sở; không tăng dung sai mù quáng hoặc tạo cạnh bắc qua khoảng hở để che lỗi.
 - **Drawing safety**: Không sửa/xóa nguồn, không tự lưu DWG, giữ layer hiện hành và sở hữu đúng nhóm Undo của lần chạy.
-- **Verification**: Có kiểm tra hồi quy tối thiểu; xác nhận lại ca thực tế trong AutoCAD khi có dữ liệu tái hiện. Không đồng nhất kiểm tra tĩnh với kiểm tra bản vẽ thật.
+- **Verification**: Bắt buộc test trực tiếp trên AutoCAD desktop với bản vẽ thực, đúng ca người dùng báo và luồng H566 liên quan trước khi kết luận hoàn tất; tuân thủ mục kiểm thử bắt buộc trong `CLAUDE.md` ở gốc dự án. Không tạo, chạy hoặc sửa mock/stub/fake-runtime test hay harness/fixture mô phỏng AutoCAD. Chỉ kiểm tra tĩnh nhanh và test trên AutoCAD thật; Core Console không thay thế được test desktop. Nếu chưa test được, phải báo rõ “Chưa xác minh trực tiếp trên AutoCAD”, không báo đã sửa xong.
 - **Scope**: Sửa đúng nguyên nhân gốc với diff nhỏ nhất đủ đúng; không mở rộng thành đợt refactor toàn bộ công cụ.
 
 <!-- GSD:project-end -->

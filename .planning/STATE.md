@@ -4,10 +4,10 @@ current_phase: 1
 current_phase_name: Sửa lỗi nối nét thấp theo chuỗi nguồn
 status: K98 bottom ray fix and isolated regressions PASS; H5 GUI/Undo pending
 stopped_at: context exhaustion at 100% (2026-11-05)
-last_updated: "2026-11-05T16:06:11.117Z"
+last_updated: "2026-11-05T16:31:50.105Z"
 last_activity: 2026-11-04
 last_activity_desc: Add single-layer natural ground and strictly-below K98 side gate; native demo and offline checks PASS; desktop UAT pending; uncommitted
-state_head: 8a103bc56c989aec9cab2a555075859308c8795b
+state_head: 83bfe8248e40ea8e660c1388ba09ac8f27005e87
 progress:
   total_phases: 1
   completed_phases: 0
@@ -91,6 +91,7 @@ None yet.
 | 7 | Fix H3 Km36+300 duplicate bottom 274885E counted as a second outer source; native captured-13 RED-to-GREEN, isolated K95 regressions PASS; GUI/Undo pending; no commit | 2026-11-04 | uncommitted | [k98-bottom-cutoff-tie](./debug/k98-bottom-cutoff-tie.md) |
 | 261104-1an | Fix K98 bottom through all blockers across same-side K95; isolated ray/K95/H3 and source gates PASS; GUI/Undo pending; no commit | 2026-11-04 | uncommitted | [261104-1an-extend-k98-through-blockers-to-k95](./quick/261104-1an-extend-k98-through-blockers-to-k95/) |
 | 261104-rvi | Đường tự nhiên một layer; chỉ extend biên K98 khi đỉnh thấp hơn; native demo và offline PASS; GUI/EXTEND/Undo UAT pending; no commit | 2026-11-04 | uncommitted | [261104-rvi-add-single-layer-natural-ground-input-an](./quick/261104-rvi-add-single-layer-natural-ground-input-an/) |
+| 10 | CLAUDE.md: cấm tạo/chạy/sửa mock test trong mọi tác vụ; chỉ kiểm tra tĩnh nhanh và bắt buộc test trực tiếp AutoCAD desktop; cập nhật tài liệu, không thay đổi runtime, chưa commit | 2026-11-05 | uncommitted | — |
 
 ## Deferred Items
 
