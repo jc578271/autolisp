@@ -43,6 +43,12 @@ This project is indexed by GitNexus as **autolisp** (82 symbols, 76 relationship
 
 <!-- gitnexus:end -->
 
+## Không tạo Git worktree
+
+- Chỉ làm việc trong checkout hiện tại; giữ `use_worktrees=false` và chạy mọi tác vụ ghi tuần tự.
+- Không dùng `EnterWorktree`, `Agent`/`Task` với `isolation=worktree`, `git worktree add`, `claude --worktree`/`-w`, hoặc tạo workspace/workstream bằng GSD.
+- Không vượt qua chính sách bằng cơ chế khác hoặc thay worktree bằng clone khác.
+
 ## Bắt buộc kiểm thử trực tiếp trên AutoCAD
 
 - **Mọi sửa đổi LSP/DCL hoặc hành vi của H566 phải được test trực tiếp trên AutoCAD desktop với bản vẽ thực trước khi kết luận hoàn tất.** Nếu người dùng chỉ định DWG, lý trình hoặc cọc, phải kiểm tra đúng ca đó.
