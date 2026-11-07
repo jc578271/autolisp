@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 current_phase: 1
 current_phase_name: Sửa lỗi nối nét thấp theo chuỗi nguồn
 status: K98 bottom ray fix and isolated regressions PASS; H5 GUI/Undo pending
-stopped_at: context exhaustion at 100% (2026-11-05)
-last_updated: "2026-11-05T16:31:50.105Z"
+stopped_at: context exhaustion at 75% (2026-11-07)
+last_updated: "2026-11-07T09:09:49.849Z"
 last_activity: 2026-11-04
 last_activity_desc: Add single-layer natural ground and strictly-below K98 side gate; native demo and offline checks PASS; desktop UAT pending; uncommitted
-state_head: 83bfe8248e40ea8e660c1388ba09ac8f27005e87
+state_head: 476d4c65d773b84059708ea67405501fbddffb52
 progress:
   total_phases: 1
   completed_phases: 0
@@ -70,6 +70,8 @@ None yet.
 
 ### Blockers/Concerns
 
+- Quick 261106-uxj: standalone `others/binhdo-gon.lsp` (`BDGON`) delivered uncommitted; no H566 changes. Initial authorized cleanup erased 7,006 Phu and 1,378 Lytrinh entities; a later literal-`???` run erased 1,472 MTEXT. On 2026-11-07, the user requested further station/text cleanup: from a fresh 5,316-entity live baseline, one owned native Undo group erased 839 station-layer texts and 1,858 redundant/orphan tick inserts, leaving 2,619. Native full-source/XDATA readback verified exactly the 2,697 approved deletions and all survivors/layers unchanged; 375 exact-hundred labels, the special `47+334.77` label and 376 ticks remain. Km30 desktop screenshots were inspected before/after; CLAYER `0`, closed UNDOCTL 53, idle; no DWG save. Intervening user changes are not attributed to these runs. Net remains unapplied/incomplete, local locked-layer cases remain unverified, and a first-330 owner-reader limitation with `ACAD_REACTORS` remains unpatched in BDGON. See [native evidence](./quick/261106-uxj-standalone-plan-cleanup-lisp-in-others-f/261106-uxj-SUMMARY.md). No full standalone-tool completion or commit attribution recorded.
+
 - Quick 261104-1an supersedes the bottom native EXTEND limit from 261103-v2s: an outward endpoint bounded by all admitted K95 vertices feeds the unchanged interior clipper. Isolated K98/K95 and H3 fixtures plus source/BOM/CRLF and unchanged sides/H3 hash gates PASS. Actual H5 GUI publication, source/layer preservation and one-U Undo remain pending on an authorized disposable drawing; no live AutoCAD interaction is authorized. Source changes are uncommitted.
 
 - Quick 261101-pmx: C53 native tính được đúng hai job khép bằng nguồn (lề trái + bên phải), không phát lại vòng giả trên trái; H5 và hồi quy native đạt. Nét sai cũ `296C681` không bị tự xóa; người dùng cần Undo/xóa riêng trước khi xem kết quả chạy lại. GUI/rerun/Undo một-U còn chờ nghiệm thu trên bản sao DWG.
@@ -104,6 +106,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-05T16:06:11.104Z
-Stopped at: context exhaustion at 100% (2026-11-05)
+Last session: 2026-11-07T09:05:11.568Z
+Stopped at: context exhaustion at 75% (2026-11-07)
 Resume file: .planning/quick/261104-rvi-add-single-layer-natural-ground-input-an/261104-rvi-SUMMARY.md
