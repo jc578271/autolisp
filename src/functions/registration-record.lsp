@@ -73,20 +73,39 @@
 
 ;; Read only owned-marker metadata, not source geometry. Nil means the caller
 ;; must stop the operation; a successful no-app read still returns type/layer.
-;; Native entget with an explicit app filter preserves the stored layer and key
-;; characters; COM GetXData converted unsupported characters to '?'. The
-;; historical "com" names stay to avoid a cross-module symbol rename.
-(defun cp-reg-com-data (en / ed app bad p)
-  (setq ed (vl-catch-all-apply 'entget (list en '("H566REG"))))
-  (if (and (not (vl-catch-all-error-p ed)) ed)
+;; COM is fast on large REGAPP tables. Legacy COM may replace unsupported string
+;; characters with '?', so suspect payloads fall back to native entget.
+;; ponytail: literal '?' also falls back; tighten detection only if common/slow.
+;; Historical "com" names stay to avoid a cross-module symbol rename.
+(defun cp-reg-com-data (en / fast ed app bad p)
+  (setq fast
+    (vl-catch-all-apply
+      '(lambda (/ obj codes vals)
+        (setq obj (vlax-ename->vla-object en))
+        (vla-GetXData obj "H566REG" 'codes 'vals)
+        (setq codes (cp-reg-com-val codes)
+              vals (mapcar 'cp-reg-com-val (cp-reg-com-val vals)))
+        (if (and (listp codes) (= (length codes) (length vals))
+                 (vl-every 'numberp codes)
+                 (or (null codes)
+                     (and (equal (car codes) 1001) (equal (car vals) "H566REG")))
+                 (not (vl-some '(lambda (v)
+                                 (and (= (type v) 'STR) (vl-string-search "?" v))) vals)))
+          (list T (if codes
+                    (cons (car vals) (mapcar 'cons (cdr codes) (cdr vals)))))))
+      nil))
+  (if (and (not (vl-catch-all-error-p fast)) fast)
+    fast
     (progn
-      (setq app (cp-reg-app-of ed))
-      (if app
+      (setq ed (vl-catch-all-apply 'entget (list en '("H566REG"))))
+      (if (and (not (vl-catch-all-error-p ed)) ed)
         (progn
-          (foreach p (cdr app)
-            (if (not (numberp (car p))) (setq bad T)))
-          (if (not bad) (list T app)))
-        (list T nil)))))
+          (setq app (cp-reg-app-of ed))
+          (if app
+            (foreach p (cdr app)
+              (if (not (numberp (car p))) (setq bad T)))
+            (setq app nil))
+          (if (not bad) (list T app)))))))
 
 (defun cp-reg-com-ed (en / ed xd etyp layer)
   (setq ed (vl-catch-all-apply 'entget (list en)))
