@@ -401,7 +401,7 @@ def check_aux_cleanup_contracts():
     for token in ("(equal (cadr snap) ed)", "(equal (caddr snap) sp)",
                   "(equal (cadddr snap) (cdr (assoc 8 ed)))"):
         assert token in snapshot, f"fresh complete snapshot comparison missing {token}"
-    assert "build=261110-xdata-fast-1" in op, "the actual loaded action must identify this build"
+    assert "build=261110-r04-header-columns-7" in op, "the actual loaded action must identify this build"
     for label in ("xcp-reg-census", "xcp-reg-decode", "xcp-reg-pairs", "xcp-reg-snapshots"):
         assert f'"{label}"' in registrations, f"missing evidence substage timer {label}"
     for counter in ("*XCP-XDATA-FAST*", "*XCP-XDATA-NATIVE*"):
@@ -493,10 +493,10 @@ def check_aux_cleanup_contracts():
     for token in ("getkword", "initget", "Yes", "No"):
         assert token not in preview, f"automatic preview must not prompt for consent: {token}"
     restore = preview.index("(setq res (vl-catch-all-apply 'sssetfirst (list (car oldfirst) (cadr oldfirst))))")
-    ready = preview.index('(T (list "ready" deletes srcsnaps regs state context owner zonehandles *GUI-WIN*))')
+    ready = preview.index('(T (list "ready" deletes srcsnaps regs state context owner zonehandles *GUI-WIN* headers))')
     assert restore < ready, "ready proof must follow successful selection restoration"
-    assert '(list "none" nil srcsnaps regs state context owner zonehandles *GUI-WIN*)' in preview, \
-        "empty AUX must remain a no-Undo no-op proof"
+    assert '(list "none" nil srcsnaps regs state context owner zonehandles *GUI-WIN* headers)' in preview, \
+        "empty geometry/header targets must remain a no-Undo no-op proof"
     for name in ("xcp-zone-owner", "xcp-sources"):
         scan = form_text(action, name)
         loop = form_at(scan, scan.index("(while "))
@@ -534,11 +534,317 @@ def check_aux_cleanup_contracts():
         "normal diagnostics must count registrations rather than print the entire index"
 
 
+def check_header_cleanup_contracts():
+    action_path = SRC / "actions" / "xoacongtrinhphu.lsp"
+    action = load(action_path)
+    decoded = re.sub(r"\\U\+([0-9A-Fa-f]{4})",
+                     lambda m: chr(int(m[1], 16)), action)
+    for name in ("xcp-header-input", "xcp-header-zone-owner",
+                 "xcp-header-coordinate", "xcp-header-entity-inside-p",
+                 "xcp-header-block-evidence", "xcp-header-text-groups",
+                 "xcp-header-layout-p", "xcp-header-scan",
+                 "xcp-header-evidence", "xcp-header-layer-union",
+                 "xcp-header-protected-p", "xcp-header-authorized-p",
+                 "xcp-header-target-current-p"):
+        assert has_def(action, name), f"definition {name} missing"
+
+    # Split source forms only; do not evaluate Lisp or emulate AutoCAD.
+    def source_items(form):
+        items = []
+        pos = 1
+        while pos < len(form) - 1:
+            if form[pos].isspace():
+                pos += 1
+                continue
+            if form[pos] == ";":
+                end = form.find("\n", pos)
+                pos = len(form) if end < 0 else end + 1
+                continue
+            start = pos
+            while form[pos] == "'":
+                pos += 1
+            if form[pos] == "(":
+                pos += len(form_at(form, pos))
+            elif form[pos] == '"':
+                pos += 1
+                while pos < len(form):
+                    if ord(form[pos]) == 92:
+                        pos += 2
+                    elif form[pos] == '"':
+                        pos += 1
+                        break
+                    else:
+                        pos += 1
+            else:
+                while pos < len(form) and not form[pos].isspace() and form[pos] not in "();":
+                    pos += 1
+            assert pos > start, "source item must advance"
+            items.append(form[start:pos])
+        return items
+
+    for match in re.finditer(r"\((if|setq)\s", action):
+        items = source_items(form_at(action, match.start()))
+        if items[0] == "if":
+            assert len(items) in (3, 4), \
+                f"source if arity at line {action.count(chr(10), 0, match.start()) + 1}"
+        else:
+            assert len(items) % 2 == 1 and all(
+                not item.startswith("(") for item in items[1::2]), "source setq pairing"
+    for match in re.finditer(r"\(defun\s+(xcp-header-[^\s()]+|h566-op-xoacongtrinhphu)\s", action):
+        nested = re.findall(r"\(defun\s+([^\s()]+)", form_at(action, match.start()))[1:]
+        assert nested == (["*error*"] if match[1] == "h566-op-xoacongtrinhphu" else []), \
+            f"unexpected nested definition in {match[1]}"
+
+    input_form = form_text(decoded, "xcp-header-input")
+    assert '(gui-lay-get "Lý trình")' in input_form
+    assert '(gui-field-layers "Lý trình")' in input_form
+    for token in ("tb-lay-wild", "xcp-protected-layer-p", "xcp-layer-state"):
+        assert token in input_form, f"header input must validate exact safe layer: {token}"
+
+    header_forms = " ".join(form_text(action, name) for name in (
+        "xcp-header-coordinate", "xcp-header-layout-p", "xcp-header-block-evidence",
+        "xcp-header-scan"))
+    assert not re.search(r"\(or\s+\(cdr\s+\(assoc", header_forms), \
+        "AutoLISP or returns Boolean, not a DXF value/default"
+    value = form_text(action, "xcp-header-value")
+    assert "(cdr pair) fallback" in value, "DXF defaults must return the value, not T"
+    layout = form_text(action, "xcp-header-layout-p")
+    assert "(cpg-allnum flat)" in layout and "(cpg-allnum (vl-string->list" not in layout, \
+        "cpg-allnum requires a string, not its character list"
+    assert "(cpg-flat txt)" not in layout, "do not turn Cọc: 7 into bare numeric text"
+    assert '(car blockev) "ok"' not in layout and "(car (cadr blockev))" not in layout, \
+        "symbol records contain unwrapped block identity/evidence, not an ok tuple"
+    definition = form_text(action, "xcp-header-definition-snapshot")
+    for token in ('"HEADER-DEFINITION"', '"BLOCK_RECORD"', "tblsearch", "entnext", "xcp-read"):
+        assert token in definition, f"typed complete block-definition snapshot missing {token}"
+    live = form_text(action, "xcp-snapshot-live-p")
+    assert '"HEADER-DEFINITION"' in live and "xcp-header-definition-snapshot" in live, \
+        "definition witnesses need fresh full membership/data readback, not entity OwnerID"
+    assert "xcp-header-definition-live-p" in live, \
+        "deleting an owned INSERT changes BLOCK_RECORD BLKREFS, not the symbol geometry"
+    assert "(equal snap fresh)" in live and "(and owned journal" in live, \
+        "no-journal and post-Undo definition comparisons must remain exact"
+    record = form_text(action, "xcp-header-record-stable")
+    for token in ('"{BLKREFS"', '"BLOCK_RECORD"', '(= code 331)',
+                  '(= depth 0)', '(member value journal)', '(xcp-erased-p value)',
+                  'seen', '(= depth 0)', '(null bad)'):
+        assert token in record, f"context-aware own-reference delta guard missing {token}"
+    assert 'vl-remove-if' not in record, "never discard all group-331 references"
+    definition_live = form_text(action, "xcp-header-definition-live-p")
+    for token in ('journal', 'xcp-header-record-stable', '(equal (car snap) (car fresh))',
+                  '(equal (nth 0 before) (nth 0 after))',
+                  '(equal (nth 1 before) (nth 1 after))',
+                  '(equal (nth 3 before) (nth 3 after))'):
+        assert token in definition_live, f"complete stable definition comparison missing {token}"
+    coordinate = form_text(action, "xcp-header-coordinate")
+    for token in ("kg-text-x", "trans", "assoc 10", "assoc 11", "xcp-header-value"):
+        assert token in coordinate, f"native header coordinate contract missing {token}"
+    inside = form_text(action, "xcp-header-entity-inside-p")
+    for token in ("vla-GetBoundingBox", "vlax-ename->vla-object", "cp-reg-com-val",
+                  "xcp-window-contains-p", "trans", '"TEXT"', '"INSERT"', '"LINE"'):
+        assert token in inside, f"full-entity UCS containment missing {token}"
+    assert inside.count("xcp-window-contains-p") >= 2, \
+        "all eight WCS bounding-box corners and LINE endpoints need strict containment"
+    assert "(xcp-window-contains-p (list x y z))" in inside, \
+        "pass WCS box corners to the helper that already transforms into UCS"
+    assert "(list (list x y z) 0 1)" not in inside, \
+        "do not transform bounding-box corners twice"
+
+    block = form_text(action, "xcp-header-block-evidence")
+    for token in ("tblobjname", "xcp-header-definition-snapshot", "IsDynamicBlock",
+                  "HasAttributes", "(list :vlax-false nil)"):
+        assert token in block, f"read-only plain block-definition proof missing {token}"
+    assert "'(:vlax-false nil)" not in block, \
+        "COM false must be its evaluated numeric value, not a quoted symbol"
+    assert '(assoc 1 bed)' not in block, \
+        "ordinary BLOCK may contain an empty Xref pathname; presence alone is not external"
+    for token in ('(xcp-header-value bed 1 "")', '(= (type path) \'STR)',
+                  '(/= path "")', '(/= flags 0)'):
+        assert token in block, f"empty-path acceptance must retain external-block refusal: {token}"
+    assert '(if (< (cadr tip) (cadr point)) -1.0 1.0)' in layout, \
+        "prototype stem signature must preserve direction, not absolute body-dependent length"
+    assert '(equal (cadr point) (cadr tip) 1e-6)' in layout, \
+        "a zero-length header stem must not become a valid prototype"
+    assert '(- (cadr tip) (cadr point))' not in layout, \
+        "do not require every auxiliary stem to have the registered stem length"
+    assert '(nth 11 sym)' in layout, "preserve the actual refused block-evidence reason"
+    assert "(xcp-header-polyline-p ed)" in definition, \
+        "native DauCo symbol uses LWPOLYLINE and must reach complete definition evidence"
+    polyline = form_text(action, "xcp-header-polyline-p")
+    for token in ('"LWPOLYLINE"', '(assoc 90 ed)', '(= code 10)',
+                  "'(38 39 40 41 42 43)", '(member flags \'(0 1))',
+                  '(<= count 12)', '(= count (length points))',
+                  "xcp-finite-p", "(null bad)", "(0.0 0.0 1.0)"):
+        assert token in polyline, f"bounded straight planar symbol-polyline validation missing {token}"
+    assert "(entdel " not in polyline + definition and "(entmod " not in polyline + definition, \
+        "symbol definitions are read-only witnesses, never edited or exploded"
+    primitive_start = definition.index("((or (member typ")
+    primitive = form_at(definition, primitive_start)
+    assert '(and (= typ "LWPOLYLINE") (xcp-header-polyline-p ed))' in primitive, \
+        "LWPOLYLINE must be admitted only through its own supported-shape guard"
+    assert "(append items (list (list cur ed)))" in primitive, \
+        "the complete native polyline definition must remain in the fingerprint"
+    for token in ("(assoc -2 table)", "(null cur)", "(> n 0)",
+                  "(member typ '(\"LINE\" \"ARC\" \"CIRCLE\"))", "xcp-owner-ref"):
+        assert token in definition, f"complete supported definition walk missing {token}"
+    assert "xcp-source-snapshot" not in definition, \
+        "definition witnesses must not require a drawing-space numeric OwnerID"
+    loop_start = layout.index("(foreach rec texts")
+    text_loop = form_at(layout, loop_start)
+    assert '(if (null style)' in text_loop, \
+        "typography compatibility must be checked for every member of the column"
+
+    groups = form_text(action, "xcp-header-text-groups")
+    for token in ("1e-6", "vl-remove-if-not", "(nth 3 rec)", "(nth 5 rec)"):
+        assert token in groups, f"fixed-axis grouping contract missing {token}"
+    assert "(nth 6 rec)" not in groups and "(nth 4 rec)" not in groups, \
+        "axis grouping must not split columns by style or Y position"
+    row = form_text(action, "xcp-header-layout-p")
+    for token in ("cpg-station-m", '"PROTECTED"',
+                  "(length symbols)", "(length lines)", "1e-6"):
+        assert token in row, f"conservative registered three-line layout check missing {token}"
+    scan = form_text(action, "xcp-header-scan")
+    for token in ("*GUI-ZONE*", "xcp-source-snapshot",
+                  "xcp-header-block-evidence", "xcp-header-entity-inside-p",
+                  "xcp-header-text-groups", "xcp-header-layout-p",
+                  '"TEXT"', '"INSERT"', '"LINE"'):
+        assert token in scan, f"header population/proof contract missing {token}"
+    assert '(cadr block-result)' in scan and '(if blockev nil (cadr block-result))' in scan, \
+        "scan must carry a rejected symbol definition's actual reason"
+    assert '(setq layout (xcp-header-layout-p' in scan and '(setq reason (cadr layout))' in scan, \
+        "retain the prototype comparison failure, not the earlier descriptor list"
+    protected = form_text(action, "xcp-header-protected-p")
+    for token in ("cp-reg-stag", "cp-reg-sguide", "cp-reg-tdot", "cp-reg-bdot",
+                  "cp-reg-tag", "cp-reg-gl", "cp-reg-app-of"):
+        assert token in protected, f"registered member protection missing {token}"
+    authorized = form_text(action, "xcp-header-authorized-p")
+    for token in ("xcp-header-protected-p", "xcp-header-entity-inside-p",
+                  "xcp-snapshot-live-p", "(equal snap fresh)", "(nth 7 proof)"):
+        assert token in authorized, f"typed header target authorization missing {token}"
+
+    preview = form_text(action, "xcp-preview")
+    for token in ("headers", "xcp-header-layer-union", "(nth 9 headers)",
+                  "(nth 5 headers)", "srcsnaps", "xcp-snapshot-find",
+                  "KEEP", "AUX", "PROTECTED", '"ready"', '"none"'):
+        assert token in preview, f"appended header proof/diagnostic contract missing {token}"
+    assert "getkword" not in preview and "initget" not in preview
+    for token in ('"\\n[xcp] HEADER "', '"\\n[xcp] Header layer="', '(nth 4 hrow)',
+                  "(mapcar 'xcp-handle (nth 1 hrow))"):
+        assert token in preview, f"show actual configured header layer and per-column reason: {token}"
+    revalidate = form_text(action, "xcp-revalidate")
+    for token in ("(nth 9 proof)", "xcp-header-current-p", "xcp-header-layer-union",
+                  "xcp-hidden-source-census"):
+        assert token in revalidate, f"fresh header/input/prototype revalidation missing {token}"
+    assert "xcp-header-evidence" in form_text(action, "xcp-header-current-p"), \
+        "header revalidation must recensus fresh evidence"
+    deletion = form_text(action, "xcp-delete")
+    for token in ("xcp-header-authorized-p", "header-target", "entdel", "journal",
+                  "xcp-snapshot-find", "xcp-revalidate"):
+        assert token in deletion, f"shared typed erase/journal path missing {token}"
+    assert deletion.index("xcp-header-authorized-p") < deletion.index("entdel")
+    target_current = form_text(action, "xcp-header-target-current-p")
+    for token in ("xcp-registration-evidence", "xcp-registration-current-p",
+                  "xcp-hidden-source-census", "(foreach snap", "(foreach en"):
+        assert token not in target_current, \
+            "R-05 global evidence must be checked per batch, not per header entity"
+    for token in ("xcp-context", "xcp-layer-snapshots", "xcp-zone-owner", "xcp-header-input",
+                  "xcp-zone-handles", "*GUI-WIN*", "(nth 6 proof)", "owned",
+                  '(getvar "CMDACTIVE")', '(getvar "UNDOCTL")',
+                  "(vl-every 'xcp-erased-p journal)"):
+        assert token in target_current, f"immediate header context/scope guard missing {token}"
+    assert "(xcp-registration-current-p (nth 3 proof))" in revalidate \
+        and "(xcp-header-current-p proof (nth 3 proof))" in revalidate, \
+        "before the batch, freshly prove the original decoded registration/header dependencies"
+    assert "xcp-registration-evidence" not in revalidate, \
+        "unchanged complete inputs do not need repeated decoding before the same batch"
+    assert len(re.findall(r"\(xcp-registration-evidence(?:\s|\))", action)) == 1, \
+        "decode the complete original registration evidence once per operation"
+    census = form_text(action, "xcp-registration-census")
+    for token in ('"_X"', '"<OR"', '"OR>"', '"<AND"', '"AND>"',
+                  '"H566REG"', '"H566_*"', '"TEXT,SOLID,LINE,CIRCLE"',
+                  "vl-catch-all-apply", "ssget"):
+        assert token in census, f"complete decoder/census input population missing {token}"
+    marker_reader = form_text(load(SRC / "functions" / "registration-box.lsp"), "cp-reg-marks")
+    for field in ('(cons 0 "TEXT,SOLID,LINE,CIRCLE")', '(cons 8 "H566_*")'):
+        assert field in marker_reader and field in census, \
+            "the fresh-input witness must stay aligned with the actual shared decoder filter"
+    witness = form_text(action, "xcp-registration-witness")
+    for token in ("xcp-registration-census", "xcp-source-snapshot",
+                  "sslength", "ssname", "vl-catch-all-error-p", "(null snap)",
+                  '(list "err"', '(list "ok" (reverse out))'):
+        assert token in witness, f"all-space complete witness capture missing {token}"
+    registrations = form_text(action, "xcp-registration-evidence")
+    assert "(list \"ok\" recs snapshots keys (cadr witness))" in registrations, \
+        "append the full decoder-input witness without changing existing evidence positions"
+    assert registrations.index("(xcp-registration-witness)") \
+        < registrations.index("'cp-reg-marks") \
+        < registrations.index("(xcp-registration-current-p "), \
+        "capture inputs before decoding and verify they stayed exact before publishing records"
+    current = form_text(action, "xcp-registration-current-p")
+    for token in ("(nth 4 regs)", '"ok"', "xcp-registration-census",
+                  "vl-catch-all-error-p", "(sslength ss)", "(length snaps)",
+                  "(ssmemb (car snap) ss)", "(xcp-snapshot-live-p snap)"):
+        assert token in current, f"fresh full membership/DXF/XDATA/owner proof missing {token}"
+    for token in ("cp-reg-marks", "cp-reg-recs", "xcp-registration-evidence", "journal",
+                  "*XCP-REG", "vla-GetXData"):
+        assert token not in current, f"reuse derived records only, never skip fresh evidence: {token}"
+    deletion_raw = form_at(action, re.search(r"\(defun\s+xcp-delete\s", action).start())
+    erase_loop = norm(form_at(deletion_raw, deletion_raw.index("(foreach en deletes")))
+    for token in ("(xcp-header-target-current-p proof journal)",
+                  "xcp-header-authorized-p", "xcp-source-snapshot", "entdel",
+                  "xcp-erased-p", "(setq journal (append journal (list en)))"):
+        assert token in erase_loop, f"immediate typed erase/journal guard missing {token}"
+    assert deletion.index("(xcp-revalidate proof layers)") < deletion.index(erase_loop), \
+        "the fresh complete proof must still be checked inside Undo before erasure"
+    for token in ("getpoint", "getkword", "command", "command-s", "cp-cmd",
+                  "xcp-registration-evidence", "xcp-registration-current-p",
+                  "xcp-hidden-source-census"):
+        assert not re.search(r"\(" + re.escape(token) + r"(?:\s|\))", erase_loop), \
+            f"the contiguous native erase loop must not yield or rescan globally: {token}"
+    readback_start = re.search(r"\(if \(null bad\)\s+\(progn\s+\(foreach en deletes", deletion_raw).start()
+    readback = norm(form_at(deletion_raw, readback_start))
+    for token in ("xcp-hidden-source-census", "(mapcar 'car (nth 4 proof))",
+                  "(xcp-registration-current-p regs)", '(car hidden) "ok"',
+                  "(foreach snap snaps", "(foreach snap (nth 2 regs)",
+                  "xcp-snapshot-live-p", "(setq bad"):
+        assert token in readback, f"final whole-batch evidence/rollback gate missing {token}"
+    assert deletion.index(erase_loop) < deletion.index(readback) \
+        < deletion.index("(list (null bad) journal bad)"), \
+        "global evidence failure must return failure through the owned rollback path"
+    for label in ("xcp-target-erase", "xcp-final-evidence"):
+        assert f'"{label}"' in deletion, f"missing measured erase substage: {label}"
+    after = form_text(action, "xcp-revalidate-after-delete")
+    restored = form_text(action, "xcp-proof-restored-p")
+    for form, label in ((after, "post-delete"), (restored, "rollback")):
+        for token in ("(nth 2 proof)", "xcp-snapshot-live-p"):
+            assert token in form, f"{label} readback must cover merged header snapshots"
+
+    layer_union = form_text(action, "xcp-header-layer-union")
+    assert "(nth 1 headers)" in layer_union
+    op = form_text(action, "h566-op-xoacongtrinhphu")
+    for token in ("xcp-header-input", "xcp-header-zone-owner", "xcp-header-evidence",
+                  "xcp-header-layer-union", "261110-r04-header-columns-7",
+                  "geometry-deleted", "header-deleted", "header-only"):
+        assert token in op, f"header-only/partitioned lifecycle contract missing {token}"
+    assert "(xcp-components sources reg talays)" in op, \
+        "nonempty geometry must retain the original R-02 classifier"
+    assert "(= (length journal) (length (cadr proof)))" in op, \
+        "all geometry/header targets must be journaled before success"
+    assert op.index("result (xcp-delete proof (cadr layers))") \
+        < op.index("(xcp-revalidate-after-delete proof)") \
+        < op.index("final (cp-undo-close owned nil nil)"), \
+        "batch evidence must pass before the successful owned-Undo close"
+    for token in ("(car result)", "(setq bad", "if bad", "rollback (cp-undo-close owned",
+                  "xcp-proof-restored-p"):
+        assert token in op, f"failed final batch validation must retain owned rollback: {token}"
+
+
 INPUTS = (check_input_ui, check_key_registries, check_snapshot_retirement,
           check_encoding_and_balance)
 LIVE = (check_role_veto_removed,)
 FULL = (check_legacy_removed, check_shared_helpers, check_dispatch_and_safety,
-        check_manifest_and_command, check_aux_cleanup_contracts)
+        check_manifest_and_command, check_aux_cleanup_contracts,
+        check_header_cleanup_contracts)
 
 
 def main():
