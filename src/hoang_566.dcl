@@ -192,6 +192,23 @@ kcs_gui : dialog {
   }
   : row {
     : text {
+      label = "Taluy";
+      width = 16;
+    }
+    : list_box {
+      key = "f_taluy";
+      width = 8;
+      height = 2;
+      fixed_width = true;
+      fixed_height = true;
+      multiple_select = false;
+    }
+    : text {
+      label = "layer";
+    }
+  }
+  : row {
+    : text {
       label = "Đường tự nhiên";
       width = 16;
     }
@@ -297,6 +314,10 @@ kcs_gui : dialog {
     : button {
       key = "op_dongtk";
       label = "Vẽ dóng TK";
+    }
+    : button {
+      key = "op_xoacongtrinhphu";
+      label = "Xóa công trình phụ";
     }
   }
   : row {

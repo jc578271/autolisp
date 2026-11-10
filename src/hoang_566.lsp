@@ -236,6 +236,7 @@
     "functions/dap-topology.lsp"
     "functions/dap-trace.lsp"
     "actions/boundary.lsp"
+    "actions/xoacongtrinhphu.lsp"
     "functions/csv-parse.lsp"
     "functions/csv-export.lsp"))
 

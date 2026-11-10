@@ -4,6 +4,7 @@
   (gui-tabs)
   (action_tile "f_noinet" "(gui-request \"pld\" (tb-noi-lab) \"layers\")")
   (action_tile "f_duonghoanthien" "(gui-request \"pld\" \"\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n\" \"layers\")")
+  (action_tile "f_taluy" "(gui-request \"pld\" \"Taluy\" \"layers\")")
   (action_tile "f_duongtunhien" "(gui-request \"pld\" \"\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn\" \"pick\")")
   (action_tile "c_duongtunhien" "(gui-request \"pld\" \"\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn\" \"field-clear\")")
   (action_tile "f_k98" "(gui-request \"pld\" \"K98\" \"layers\")")
@@ -17,11 +18,13 @@
   (action_tile "op_bolopdap" "(gui-request \"pld\" \"bolopdap\" \"op\")")
   (action_tile "op_cpdg" "(gui-request \"pld\" \"cpdg\" \"op\")")
   (action_tile "op_dongtk" "(gui-request \"pld\" \"dongtk\" \"op\")")
+  (action_tile "op_xoacongtrinhphu" "(gui-request \"pld\" \"xoacongtrinhphu\" \"op\")")
 )
 
 (defun gui-fill ()
   (gui-lay-count-fill "f_noinet" (tb-noi-lab))
   (gui-lay-count-fill "f_duonghoanthien" "\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n")
+  (gui-lay-count-fill "f_taluy" "Taluy")
   (set_tile "v_duongtunhien" (gui-lay-get "\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn"))
   (gui-lay-count-fill "f_k98" "K98")
   (gui-lay-count-fill "f_bok95" "Bo K95")
@@ -34,7 +37,8 @@
 ;; so a native failure propagates instead of being claimed as success here.
 (defun gui-op (key / p1 p2 zone *GUI-ZONE*)
   (if (not (member key (list "giuak98" "bienk98" "morongbienk98" "danhcap"
-                             "duonghoanthien" "cpdg" "dongtk" "bok98" "bolopdap")))
+                             "duonghoanthien" "cpdg" "dongtk" "bok98" "bolopdap"
+                             "xoacongtrinhphu")))
     (princ "\nThao t\U+00E1c kh\U+00F4ng h\U+1EE3p l\U+1EC7. Kh\U+00F4ng ch\U+1EA1y l\U+1EC7nh.")
     (progn
       (setq p1 (vl-catch-all-apply 'getpoint
@@ -64,6 +68,7 @@
                     ( (= key "danhcap") (h566-op-danhcap) )
                     ( (= key "duonghoanthien") (h566-op-duonghoanthien) )
                     ( (= key "dongtk") (h566-op-dongtk) )
+                    ( (= key "xoacongtrinhphu") (h566-op-xoacongtrinhphu) )
                     ( (= key "bok98") (h566-op-bok98) )
                     ( (= key "bolopdap") (h566-op-bolopdap) )
                     ( T (h566-op-cpdg) )

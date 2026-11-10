@@ -115,7 +115,7 @@
                 (setq ok nil)) )
             ;; Retired role surfaces and drawing inputs: reject a malformed
             ;; legacy value, but a well-formed one is accepted and discarded.
-            ( (member key (list "L\U+1EC1 GC" "M\U+1EB7t \U+0111\U+01B0\U+1EDDng" "Taluy" "\U+0110\U+00E1y \U+0111\U+1EAFp"))
+            ( (member key (list "L\U+1EC1 GC" "M\U+1EB7t \U+0111\U+01B0\U+1EDDng" "\U+0110\U+00E1y \U+0111\U+1EAFp"))
               (if (and (not (null val)) (not (gui-snap-lay val)))
                 (setq ok nil)) )
             ( (member key (list "giuak98" "bienk98" "danhcap" "cpdg"))

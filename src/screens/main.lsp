@@ -10,7 +10,10 @@
 ;; ---------------------------------------------------------------------------
 
 (defun gui-path (/ lsp dcl key prof n raw hit)
-  (setq dcl (findfile "C:/h566/hoang_566.dcl"))
+  (setq dcl (if (and (boundp '*H566-LOAD-ROOT*)
+                     (h566-loader-text-p *H566-LOAD-ROOT*))
+              (findfile (h566-loader-join *H566-LOAD-ROOT* "hoang_566.dcl"))))
+  (if (null dcl) (setq dcl (findfile "C:/h566/hoang_566.dcl")))
   (if dcl
     dcl
     (progn

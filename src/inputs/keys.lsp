@@ -1,7 +1,7 @@
 ﻿
 
 (defun gui-common-keys ()
-  (list "\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn" (tb-noi-lab) "\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n" "K98" "Bo K95" "Bo CPDG" "D\U+00F3ng TK" "L\U+00FD tr\U+00ECnh" "Text TK")
+  (list "\U+0110\U+01B0\U+1EDDng t\U+1EF1 nhi\U+00EAn" (tb-noi-lab) "\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n" "Taluy" "K98" "Bo K95" "Bo CPDG" "D\U+00F3ng TK" "L\U+00FD tr\U+00ECnh" "Text TK")
 )
 
 ;; Text TK is the independently picked label beside the centreline guide. It is
@@ -11,7 +11,7 @@
 )
 
 (defun gui-multi-keys ()
-  (list (tb-noi-lab) "\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n" "K98" "Bo K95" "Bo CPDG")
+  (list (tb-noi-lab) "\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n" "Taluy" "K98" "Bo K95" "Bo CPDG")
 )
 
 ;; gui-seed folds the two old row names onto the canonical keys and drops unsafe
@@ -43,9 +43,9 @@
       )
     )
   )
-  ;; The two retired role surfaces and the two retired drawing inputs never come
-  ;; back into a live session. Every duplicate association is dropped.
-  (foreach old (list "L\U+1EC1 GC" "M\U+1EB7t \U+0111\U+01B0\U+1EDDng" "Taluy" "\U+0110\U+00E1y \U+0111\U+1EAFp")
+  ;; The retired role surfaces and drawing input never come back as layer lists.
+  ;; Taluy remains a layer list, but its old sample ENAME is always discarded.
+  (foreach old (list "L\U+1EC1 GC" "M\U+1EB7t \U+0111\U+01B0\U+1EDDng" "\U+0110\U+00E1y \U+0111\U+1EAFp")
     (setq keep nil)
     (foreach pair *GUI-LAY*
       (if (not (equal (car pair) old)) (setq keep (cons pair keep)))

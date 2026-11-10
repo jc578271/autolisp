@@ -14,12 +14,12 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 BOM = b"\xef\xbb\xbf"
 
-RETIRED_INPUTS = ("Taluy", "Đáy đắp")
-RETIRED_KEYS = ("f_taluy", "f_daydap")
-RETAINED_KEYS = ("f_noinet", "f_k98", "f_bok95")
+RETIRED_INPUTS = ("Đáy đắp",)
+RETIRED_KEYS = ("f_daydap",)
+RETAINED_KEYS = ("f_noinet", "f_taluy", "f_k98", "f_bok95")
 RETAINED_BUTTONS = (
     "op_bienk98", "op_morongbienk98", "op_danhcap", "op_bok98",
-    "op_bolopdap", "op_cpdg", "op_dongtk",
+    "op_bolopdap", "op_cpdg", "op_dongtk", "op_xoacongtrinhphu",
 )
 ROLE_HELPERS = ("cp-dap-trace-fill-side", "cp-dap-trace-taluy-p")
 LEGACY_27 = (
@@ -162,12 +162,15 @@ def check_input_ui():
         assert f'gui-lay-count-fill "{key}"' not in pld, f"pld still fills {key}"
     for label in RETIRED_INPUTS:
         assert f'label = "{label}"' not in dcl, f"DCL still shows {label}"
+    assert dcl.count('label = "Taluy"') == 1, "DCL must show Taluy once"
     assert dcl.count('label = "Đường hiện trạng"') == 2
     assert 'label = "Nối nét thấp"' not in dcl and 'label = "nối nét thấp"' not in dcl
     for key in RETAINED_KEYS:
         assert dcl.count(f'key = "{key}"') == 1, f"DCL must declare {key} once"
         assert f'action_tile "{key}"' in pld, f"pld must bind {key}"
         assert f'gui-lay-count-fill "{key}"' in pld, f"pld must fill {key}"
+    assert 'action_tile "f_taluy" "(gui-request "pld" "Taluy" "layers")"' in pld.replace(chr(92), ""), \
+        "Taluy must reuse the layer dialog request path"
     for button in RETAINED_BUTTONS:
         assert dcl.count(f'key = "{button}"') == 1, f"DCL must show {button} once"
         assert f'action_tile "{button}"' in pld, f"pld must route {button}"
@@ -185,14 +188,18 @@ def check_key_registries():
     for label in RETIRED_INPUTS:
         assert f'"{label}"' not in common, f"gui-common-keys still has {label}"
         assert f'"{label}"' not in multi, f"gui-multi-keys still has {label}"
+    assert '"Taluy"' in common and '"Taluy"' in multi, \
+        "Taluy must remain a common multi-layer input"
     for label in ("K98", "Bo K95"):
         assert f'"{label}"' in common and f'"{label}"' in multi
     assert "(tb-noi-lab)" in common and "(tb-noi-lab)" in multi
     seed = form_text(keys, "gui-seed")
-    assert '(list "Lề GC" "Mặt đường" "Taluy" "Đáy đắp")' in seed, \
-        "gui-seed must retire both inputs"
+    assert '(list "Lề GC" "Mặt đường" "Đáy đắp")' in seed, \
+        "gui-seed must retire the other role/input keys but preserve live Taluy layers"
     assert '(member (car pair) (list "Taluy" "Đáy đắp"))' in seed, \
-        "gui-seed must purge every retired sample row"
+        "gui-seed must purge stale Taluy and Đáy đắp samples"
+    assert '(foreach old (list "Lề GC" "Mặt đường" "Đáy đắp")' in seed, \
+        "gui-seed must retire other role/input layer lists"
     assert "(setq *GUI-LAY* (reverse keep))" in seed, "gui-seed must filter layers"
     assert "(setq *GUI-ROWS* (reverse keep))" in seed, "gui-seed must filter rows"
     assert "(listp pair)" in seed, "gui-seed row filter must guard list access"
@@ -201,13 +208,19 @@ def check_key_registries():
 def check_snapshot_retirement():
     snap = re.sub(r"\\U\+([0-9A-Fa-f]{4})", lambda m: chr(int(m[1], 16)), load(SNAP))
     ok = form_text(snap, "gui-snap-ok")
-    assert '(member key (list "Lề GC" "Mặt đường" "Taluy" "Đáy đắp"))' in ok, \
-        "gui-snap-ok must validate retired keys as discardable data"
+    assert '(member key (list "Lề GC" "Mặt đường" "Đáy đắp"))' in ok, \
+        "gui-snap-ok must validate only the other retired keys as discardable data"
     assert "(gui-snap-lay val)" in ok, "retired keys must keep layer-string validation"
+    assert '(member key (gui-common-keys))' in ok, \
+        "live Taluy must use the common-key layer-list validator"
     save = form_text(snap, "gui-snap-save")
     loadf = form_text(snap, "gui-snap-load")
     assert "(foreach key (gui-common-keys)" in save, "save must enumerate common keys only"
     assert "(member key (gui-common-keys))" in loadf, "load must enumerate common keys only"
+    assert "(gui-snap-lay (gui-lay-get key))" in save, \
+        "snapshot save must persist cleared Taluy as nil through the generic field loop"
+    assert "(cons key (gui-snap-lay val))" in loadf, \
+        "snapshot load must restore Taluy through the generic field loop"
     for label in RETIRED_INPUTS:
         assert f'"{label}"' not in save and f'"{label}"' not in loadf, \
             f"{label} must not be saved or restored"
@@ -309,8 +322,12 @@ def check_manifest_and_command():
     match = re.search(r"\(setq\s+\*H566-MODULES\*\s*'", entry)
     assert match, "H566 module manifest missing"
     modules = re.findall(r'"([^"]+\.lsp)"', form_at(entry, match.start()))
-    assert len(modules) == 46, f"manifest must keep 46 modules, found {len(modules)}"
-    assert len(set(modules)) == 46, "manifest has duplicate module paths"
+    assert len(modules) == 47, f"manifest must contain 47 modules, found {len(modules)}"
+    assert len(set(modules)) == 47, "manifest has duplicate module paths"
+    action = "actions/xoacongtrinhphu.lsp"
+    assert modules.count(action) == 1, f"manifest must load {action} exactly once"
+    assert modules.index(action) == modules.index("actions/boundary.lsp") + 1, \
+        "auxiliary cleanup action must follow actions/boundary.lsp"
     for rel in modules:
         assert (SRC / rel).is_file(), f"manifest path missing: {rel}"
     assert "functions/dap-audit.lsp" in modules, "dap-audit compatibility path removed"
@@ -321,11 +338,207 @@ def check_manifest_and_command():
         f"public command surface changed: {sorted(commands)}"
 
 
+def check_aux_cleanup_contracts():
+    action_path = SRC / "actions" / "xoacongtrinhphu.lsp"
+    assert action_path.is_file(), "auxiliary cleanup action missing"
+    action = load(action_path)
+    assert balanced(action, "(", ")", (";",)), "auxiliary action has unbalanced forms"
+    dcl = load(DCL)
+    pld = load(PLD)
+    assert dcl.count('key = "op_xoacongtrinhphu"') == 1, \
+        "DCL must expose the auxiliary cleanup button once"
+    pld_callback = pld.replace(chr(92), "")
+    assert '(gui-request "pld" "xoacongtrinhphu" "op")' in pld_callback, \
+        "button must enqueue only the allowlisted operation"
+    dispatch = form_text(pld, "gui-op")
+    assert '(= key "xoacongtrinhphu") (h566-op-xoacongtrinhphu)' in dispatch, \
+        "gui-op must explicitly dispatch the new action"
+
+    for name in ("h566-op-xoacongtrinhphu", "xcp-registration-evidence",
+                 "xcp-hidden-source-census", "xcp-sources", "xcp-taluy-layers",
+                 "xcp-atom-components", "xcp-atom-source-p", "xcp-body-atom-p",
+                 "xcp-merge-source-rows", "xcp-source-row", "xcp-components",
+                 "xcp-window-contains-p", "xcp-source-snapshot", "xcp-preview",
+                 "xcp-delete", "xcp-revalidate-after-delete"):
+        assert has_def(action, name), f"auxiliary action contract missing {name}"
+    op = form_text(action, "h566-op-xoacongtrinhphu")
+    for token in ("*GUI-FROM*", "*GUI-WIN*", "*GUI-ZONE*",
+                  "cp-undo-ready", "cp-undo-close", "xcp-preview", "xcp-delete",
+                  "xcp-hidden-source-census", "xcp-revalidate-after-delete",
+                  '"OSMODE"', '"CMDECHO"', '"CLAYER"'):
+        assert token in op, f"action lifecycle guard missing {token}"
+    registrations = form_text(action, "xcp-registration-evidence")
+    for token in ("cp-reg-marks", "cp-reg-recs", "cp-reg-space-p", "xcp-space-of"):
+        assert token in registrations, f"registration evidence missing {token}"
+    reader = form_text(action, "xcp-read")
+    for token in ('(vla-GetXData obj ""', "cp-reg-com-val", "(length codes)",
+                  "(length vals)", "1001", "(reverse apps)", "(cons -3 (cadr fast))",
+                  '(vl-string-search "?" value)', '(list en \'("*"))'):
+        assert token in reader, f"complete all-app XDATA reader missing {token}"
+    assert 'obj "H566REG"' not in reader, "snapshots must not omit other applications"
+    choice = form_at(reader, reader.index("(if (and (not (vl-catch-all-error-p fast)) fast)"))
+    fast_start = choice.index("(progn ")
+    fast_branch = form_at(choice, fast_start)
+    assert "*XCP-XDATA-FAST*" in fast_branch and "*XCP-XDATA-NATIVE*" not in fast_branch, \
+        "native fallback must not run after a successful full read"
+    assert choice[fast_start + len(fast_branch):].lstrip().startswith(
+        "(progn (setq *XCP-XDATA-NATIVE*"), "native fallback must be the failed-read branch"
+    assert "(while " not in reader, "XDATA decoding must use bounded list traversal"
+    assert "1004" not in reader, "binary XDATA must use the lossless native fallback"
+    assert action.count('(list en \'("*"))') == 1, \
+        "full native filtered entget must be confined to the reader's fallback"
+    assert '\'("H566REG")' not in action, \
+        "the action must not repeat slow H566REG-filtered native reads"
+    for name in ("xcp-source-snapshot", "xcp-snapshot-live-p", "xcp-registration-evidence"):
+        checked = form_text(action, name)
+        assert "xcp-read" in checked, f"{name}: use the complete fast reader"
+    sources = form_text(action, "xcp-sources")
+    assert "(cp-reg-app-of (cadr snap))" in sources and "(null snap)" in sources, \
+        "source provenance must come from a successful complete snapshot"
+    assert "(cadr fresh)" in form_text(action, "xcp-delete"), \
+        "deletion must reuse the fresh complete snapshot, not filter XDATA again"
+    snapshot = form_text(action, "xcp-snapshot-live-p")
+    for token in ("(equal (cadr snap) ed)", "(equal (caddr snap) sp)",
+                  "(equal (cadddr snap) (cdr (assoc 8 ed)))"):
+        assert token in snapshot, f"fresh complete snapshot comparison missing {token}"
+    assert "build=261110-xdata-fast-1" in op, "the actual loaded action must identify this build"
+    for label in ("xcp-reg-census", "xcp-reg-decode", "xcp-reg-pairs", "xcp-reg-snapshots"):
+        assert f'"{label}"' in registrations, f"missing evidence substage timer {label}"
+    for counter in ("*XCP-XDATA-FAST*", "*XCP-XDATA-NATIVE*"):
+        assert counter in op[:op.index(")")] and f"{counter} 0" in op, \
+            "XDATA read counters must reset and remain action-local"
+        assert counter in reader, "the full reader must distinguish fast/native reads"
+    native_owner = form_text(action, "xcp-owner-ref")
+    for token in ("102", "330", "(= depth 0)", "(1+ depth)", "(1- depth)",
+                  '"BLOCK_RECORD"', "(null bad)"):
+        assert token in native_owner, f"context-aware native owner read missing {token}"
+    assert "(assoc 330" not in native_owner, \
+        "the first 330 can be a reactor, not the native owner"
+    native_space = form_text(action, "xcp-space-of")
+    for token in ("*LTQ-SPACES*", "xcp-owner-ref", "*XCP-OWNERS*",
+                  "(assoc owner *XCP-OWNERS*)", "(ltq-space-of en)", "(cons owner sp)"):
+        assert token in native_space, f"per-owner identity bridge missing {token}"
+    assert "*XCP-OWNERS* nil" in op and "*XCP-OWNERS*" in op[:op.index(")")], \
+        "owner identity cache must be local to the action and reset each run"
+    for name in ("xcp-zone-owner", "xcp-hidden-source-census", "xcp-source-snapshot",
+                 "xcp-snapshot-live-p", "xcp-sources", "xcp-registration-evidence", "xcp-delete"):
+        checked = form_text(action, name)
+        assert "xcp-space-of" in checked and "ltq-space-of" not in checked, \
+            f"{name}: read current native ownership without per-entity COM conversion"
+    assert "*LTQ-SPACES* nil" in registrations \
+        and "(cons (cons en sp) *LTQ-SPACES*)" in registrations, \
+        "marker OwnerID cache must be filled from fresh reads and reset per evidence scan"
+    census_start = registrations.index("(if (and (null bad) rawss)")
+    census = form_at(registrations, census_start)
+    assert registrations[census_start + len(census):].lstrip().startswith("(cond "), \
+        "registration status must be returned after the marker scan, not in its else branch"
+    gui_path = form_text(load(SRC / "screens" / "main.lsp"), "gui-path")
+    assert gui_path.index("*H566-LOAD-ROOT*") < gui_path.index("C:/h566/hoang_566.dcl"), \
+        "an explicit load root must resolve its matching DCL before the old installation"
+    components = form_text(action, "xcp-components")
+    assert components.startswith("(defun xcp-components (sources regs talays /"), \
+        "R-02 slope roles must be an explicit classifier input"
+    for token in ("cp-dap-trace-path-edges", "cp-dap-trace-node",
+                  "xcp-atom-components", "xcp-body-atom-p atom talays",
+                  "xcp-atom-source-p", "cp-dap-trace-edge-touch",
+                  "xcp-guide-contact-p", "xcp-merge-source-rows body-sources body-rows",
+                  "retained-body-atoms"):
+        assert token in components, f"R-02 exact body/slope classifier contract missing {token}"
+    body_filter = form_text(action, "xcp-body-atom-p")
+    assert "(not (bc-lay-has (cadr src) talays))" in body_filter, \
+        "body atoms must exclude slope-only provenance"
+    freeze = components.index(";; Freeze the retained body atom set")
+    extension = components.index(";; A slope source is retained only by direct contact")
+    assert freeze < extension and components.count("(setq retained-body-atoms") == 1, \
+        "slope extension must use a fixed body seed and never grow through kept slopes"
+    assert "(foreach body-atom retained-body-atoms" in components \
+        and "(cp-dap-trace-edge-touch atom body-atom)" in components, \
+        "slope retention must require direct exact contact with retained body atoms"
+    selector = form_text(action, "xcp-taluy-layers")
+    for token in ('(gui-lay-get "Taluy")', '(gui-field-layers "Taluy")',
+                  '(substr raw 1 1)', '(vl-string-search ",," raw)',
+                  "(tb-lay-wild lay)", '(vl-string-search "#" lay)',
+                  '(vl-string-search "@" lay)', '(vl-string-search "." lay)',
+                  '(vl-string-search "~" lay)', '(vl-string-search "[" lay)',
+                  '(vl-string-search "]" lay)', "(bc-lay-has lay seen)",
+                  "(bc-lay-has lay layers)", "(xcp-layer-state lay)",
+                  '(list "ok" talays)'):
+        assert token in selector, f"configured Taluy validation missing {token}"
+    for token in ("ssget", "ssname", "ssmemb", "entsel", "*GUI-ZONE*",
+                  "cp-reg-app-of", "Enter de xong"):
+        assert token not in selector, f"Taluy validation must not sample sources: {token}"
+    op = form_text(action, "h566-op-xoacongtrinhphu")
+    source_call = op.index("(xcp-sources (cadr layers) owner)")
+    taluy_call = op.index("(setq talay-result (xcp-taluy-layers (cadr layers)))")
+    components_call = op.index("(xcp-components sources reg talays)")
+    assert source_call < taluy_call < components_call, \
+        "configured Taluy validation must precede classification"
+    assert "(= (length talays) (length (cadr layers)))" in op, \
+        "refuse when every configured finishing layer is classified as slope"
+    assert '(setq status (car proof))' in op and '(= status "ready")' in op, \
+        "the action must consume the ready proof without synthesizing consent"
+    assert "answer" not in op and '"yes"' not in op and '"no"' not in op, \
+        "obsolete preview-consent states must be removed"
+    assert len(re.findall(r"\(xcp-components(?:\s|\))", action, re.I)) == 1, \
+        "the cleanup action must remain the sole xcp-components caller"
+    for path in SRC.rglob("*.lsp"):
+        if path != action_path:
+            assert not re.search(r"\(xcp-components(?:\s|\))", load(path), re.I), \
+                f"unexpected xcp-components caller in {path}"
+    window = form_text(action, "xcp-window-contains-p")
+    assert "trans" in window and "*GUI-WIN*" in window, \
+        "whole-entity containment must use the captured UCS window"
+    preview = form_text(action, "xcp-preview")
+    assert "sssetfirst" in preview, "preview must highlight and restore the exact delete set"
+    for token in ("getkword", "initget", "Yes", "No"):
+        assert token not in preview, f"automatic preview must not prompt for consent: {token}"
+    restore = preview.index("(setq res (vl-catch-all-apply 'sssetfirst (list (car oldfirst) (cadr oldfirst))))")
+    ready = preview.index('(T (list "ready" deletes srcsnaps regs state context owner zonehandles *GUI-WIN*))')
+    assert restore < ready, "ready proof must follow successful selection restoration"
+    assert '(list "none" nil srcsnaps regs state context owner zonehandles *GUI-WIN*)' in preview, \
+        "empty AUX must remain a no-Undo no-op proof"
+    for name in ("xcp-zone-owner", "xcp-sources"):
+        scan = form_text(action, name)
+        loop = form_at(scan, scan.index("(while "))
+        assert loop.endswith("(setq i (1+ i)))"), \
+            f"{name}: advance every selection item outside the layer conditional"
+        tail = scan[scan.index(loop) + len(loop):]
+        assert "(cond " in tail or "(if bad " in tail, \
+            f"{name}: return the result after the selection loop"
+    context = form_text(action, "xcp-context")
+    assert "vla-get-ObjectID" not in context and "vla-get-FullName" in context, \
+        "AcadDocument identity must not use the unsupported ObjectID property"
+    deletion = form_text(action, "xcp-delete")
+    for token in ("entdel", "xcp-source-snapshot", "H566REG", "xcp-space-of"):
+        assert token in deletion, f"owned-delete revalidation missing {token}"
+    assert "journal" not in deletion[:deletion.index(")")].split(), \
+        "delete helper must not hide the action's partial-erasure journal"
+    readback_start = deletion.index("(if (null bad) (progn (foreach en deletes")
+    readback = form_at(deletion, readback_start)
+    assert deletion[readback_start + len(readback):].lstrip().startswith(
+        "(list (null bad) journal bad)"), \
+        "delete status/journal must be returned after readback, not in its else branch"
+    erased = form_text(action, "xcp-erased-p")
+    for token in ("entget", "vl-catch-all-apply", "vl-catch-all-error-p", "(null ed)"):
+        assert token in erased, f"native erased-state confirmation missing {token}"
+    assert "h566-live-p" not in deletion + form_text(action, "xcp-revalidate-after-delete"), \
+        "erased-target checks must not use the COM/full-drawing liveness fallback"
+    assert '(= (length journal) (length (cadr proof)))' in op, \
+        "success must require the full approved erasure journal"
+    assert '(setq journal (cadr result))' not in op, \
+        "a malformed helper return must never overwrite the action-owned journal"
+    for label in ("xcp-registration-evidence", "xcp-sources", "xcp-components",
+                  "xcp-proof", "xcp-revalidate", "xcp-erase-readback", "xcp-total"):
+        assert f'"{label}"' in op, f"missing native phase timer {label}"
+    assert '" registrations=" (itoa (length (nth 3 regs)))' in preview, \
+        "normal diagnostics must count registrations rather than print the entire index"
+
+
 INPUTS = (check_input_ui, check_key_registries, check_snapshot_retirement,
           check_encoding_and_balance)
 LIVE = (check_role_veto_removed,)
 FULL = (check_legacy_removed, check_shared_helpers, check_dispatch_and_safety,
-        check_manifest_and_command)
+        check_manifest_and_command, check_aux_cleanup_contracts)
 
 
 def main():
