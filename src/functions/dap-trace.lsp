@@ -140,7 +140,7 @@
     (if (null picked) (setq remain (vl-remove edge remain))))
   (if picked (list (cadr hit) picked)
     (if saved (list (cadr savehit) saved))))
-(defun cp-dap-trace-bucket-job (bucket lays rows / cen marker recs first reg row z ed edges comp picked walk job jobs)
+(defun cp-dap-trace-bucket-job (bucket lays rows / cen marker recs first lay reg row z ed edges comp picked walk job jobs)
   (setq cen (car bucket) first (car lays) recs (cddr bucket) reg nil)
   (foreach row rows
     (if (equal (car row) cen 1e-6) (setq reg (cadr row))))
@@ -158,17 +158,19 @@
   (if (and (null *CP-DAP-WHY*) (null edges)) (setq *CP-DAP-WHY* "khong-co-canh-nguon"))
   (if (and (null *CP-DAP-WHY*) edges)
     (progn
-      (foreach comp (cp-dap-trace-anchor-components edges first)
-        (setq picked (cp-dap-trace-pick comp first edges))
-        (if picked
-          (progn
-            ;; picked is (anchor walk); used contains real atoms only and
-            ;; optional field 6 labels GENERATED closure.
-            (setq walk (cadr picked)
-                  job (list "566_LOPDAP" (car walk) (car picked) cen
-                            (cadr walk) z (nth 3 walk)))
-            (if (not (vl-some '(lambda (old) (cp-dap-trace-same-ring (cadr old) (cadr job))) jobs))
-              (setq jobs (append jobs (list job)))))))
+      ;; Keep first-layer priority; later layers may add only source-closed rings.
+      (foreach lay lays
+        (foreach comp (cp-dap-trace-anchor-components edges lay)
+          (setq picked (cp-dap-trace-pick comp lay edges)
+                walk (cadr picked))
+          (if (and picked (or (equal lay first) (null (nth 3 walk))))
+            (progn
+              ;; picked is (anchor walk); used contains real atoms only and
+              ;; optional field 6 labels GENERATED closure.
+              (setq job (list "566_LOPDAP" (car walk) (car picked) cen
+                              (cadr walk) z (nth 3 walk)))
+              (if (not (vl-some '(lambda (old) (cp-dap-trace-same-ring (cadr old) (cadr job))) jobs))
+                (setq jobs (append jobs (list job))))))))
       (if (and (null *CP-DAP-WHY*) (null jobs))
         (setq *CP-DAP-WHY* "khong-co-vong-khep-tu-lop-dau"))
       jobs)))

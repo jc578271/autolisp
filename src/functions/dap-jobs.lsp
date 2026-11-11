@@ -99,10 +99,15 @@
 ;; sample makes the whole read unknown; never substitute core OCS/XY coordinates.
 (defun cp-dap-audit-points (en / ed flags a b p pts bad)
   (setq ed (entget en) flags (cdr (assoc 70 ed)))
-  (if (or (member (cdr (assoc 0 ed)) '("LINE" "LWPOLYLINE"))
-          (and (= (cdr (assoc 0 ed)) "POLYLINE")
-               (numberp flags) (= 0 (logand flags 118))))
-    (progn
+  (cond
+    ;; LINE endpoints are WCS; curve parameters measure length, not vertex indices.
+    ((equal (cdr (assoc 0 ed)) "LINE")
+      (setq a (cdr (assoc 10 ed)) b (cdr (assoc 11 ed)))
+      (if (and (cp-xy a) (numberp (caddr a)) (cp-xy b) (numberp (caddr b)))
+        (list a b)))
+    ((or (equal (cdr (assoc 0 ed)) "LWPOLYLINE")
+         (and (= (cdr (assoc 0 ed)) "POLYLINE")
+              (numberp flags) (= 0 (logand flags 118))))
       (setq a (vl-catch-all-apply 'vlax-curve-getStartParam (list en))
             b (vl-catch-all-apply 'vlax-curve-getEndParam (list en)))
       (if (and (numberp a) (numberp b) (<= a b)

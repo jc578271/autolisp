@@ -114,6 +114,11 @@ Các neo thử lại chỉ nhận vòng khép bằng nguồn, không thêm đo�
 bằng nguồn trong cùng thành phần được chọn trước; chỉ khi không còn vòng nguồn
 nào mới dùng ứng viên canonical đó.
 
+Sau layer đầu, thử neo trên các layer còn lại theo đúng thứ tự đã chọn để không
+bỏ sót vòng kín ở phía khác của mặt cắt. Chỉ bổ sung vòng **khép hoàn toàn bằng
+nguồn**, loại vòng trùng hình học; không cho neo ở layer sau thêm đoạn cuối–đầu.
+Đồ thị và quy tắc chọn hướng không đổi, không gom mặt hoặc nối qua khoảng hở.
+
 **Chỉ DAP live** được phép thêm đúng **một đoạn thẳng cuối–đầu khi tới điểm mút
 thật (bậc 1)**. Không hàn/snap khe trung gian, kéo dài hay sửa nguồn; không đóng
 khi chu trình không về đầu, lặp cạnh, vượt giới hạn hoặc nguồn không hỗ trợ. Từ
