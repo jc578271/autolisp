@@ -157,7 +157,7 @@
   (cond
     ( (member layer '("566_CPDG_LDXKC" "566_CPDG_TC")) 4 )
     ( (member layer '("566_K98_LDXKC" "566_K98_TC")) 6 )
-    ( (member layer '("566_LOPDAP")) 3 )
+    ( (member layer '("H566_K95")) 3 )
     ( T 7 )))
 
 (defun tb-v- (a b)

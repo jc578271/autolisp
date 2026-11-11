@@ -128,7 +128,7 @@ chối tự cắt/tự chạm và diện tích 0. Đoạn bổ sung KHÔNG có p
 vòng đã khép bằng nguồn không có đoạn/metadata bổ sung. Metadata chỉ tạm, muốn
 đối chiếu cần giữ log. Không có knob dung sai nối khe.
 
-Kết quả mới trên `566_LOPDAP` ACI 3 vẫn phải kín, đơn, clockwise và qua readback
+Kết quả mới trên `H566_K95` ACI 3 vẫn phải kín, đơn, clockwise và qua readback
 layer/màu/mặt phẳng/space/đỉnh; chỉ dọn nét mới chứng minh được thuộc lượt chạy.
 Giữ nguyên nguồn/kết quả cũ và suppress rerun. CPDG/K98 cùng helper lịch sử không
 nhận ngoại lệ đóng điểm mút này. Chi tiết và checkpoint native thủ công nằm trong

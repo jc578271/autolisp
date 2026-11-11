@@ -68,7 +68,7 @@
              (not (bc-lay-has lay (list tlay "566_CPDG" "566_CPDG_LDXKC"
                                         "566_CPDG_TC" "566_CPDG_OFF"
                                         "566_K98_LDXKC" "566_K98_TC"
-                                        "566_LOPDAP"))))
+                                        "H566_K95"))))
       (setq out (cons it out))
     )
   )

@@ -343,9 +343,9 @@
       ;; DAP/BOUNDARY times only this native -BOUNDARY request. The DAP worker
       ;; prints it nested inside its own DAP/bo phase and DAP/tong total, so it
       ;; is never added to those intervals a second time.
-      (if (equal outlay "566_LOPDAP") (setq tick (getvar "MILLISECS")))
+      (if (equal outlay "H566_K95") (setq tick (getvar "MILLISECS")))
       (setq ok (cp-cmd (list "_.-BOUNDARY" "_A" "_B" "_N" bset "" "" (trans pt 0 1) "")))
-      (if (equal outlay "566_LOPDAP") (h566-perf "DAP/BOUNDARY" tick))
+      (if (equal outlay "H566_K95") (h566-perf "DAP/BOUNDARY" tick))
       (cp-stage "-BOUNDARY tr\U+1EA3 \U+0111i\U+1EC1u khi\U+1EC3n")
       (cp-stage (strcat "sau bo CMDACTIVE=" (itoa (getvar "CMDACTIVE"))))
       (cond

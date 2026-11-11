@@ -40,7 +40,7 @@
   (setq osmd (getvar "OSMODE") cmdch (getvar "CMDECHO") clay (getvar "CLAYER"))
   (setq outlays (cond
                   ( (equal kind "K98") (list "566_K98_LDXKC" "566_K98_TC") )
-                  ( (equal kind "DAP") (list "566_LOPDAP") )
+                  ( (equal kind "DAP") (list "H566_K95") )
                   ( T (list "566_CPDG_LDXKC" "566_CPDG_TC"))))
   (setq uopen nil hang nil cap nil vget nil vtry nil vneed nil *cp-in-err* nil)
   (defun *error* (msg)

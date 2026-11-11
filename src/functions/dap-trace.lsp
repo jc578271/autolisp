@@ -167,7 +167,7 @@
             (progn
               ;; picked is (anchor walk); used contains real atoms only and
               ;; optional field 6 labels GENERATED closure.
-              (setq job (list "566_LOPDAP" (car walk) (car picked) cen
+              (setq job (list "H566_K95" (car walk) (car picked) cen
                               (cadr walk) z (nth 3 walk)))
               (if (not (vl-some '(lambda (old) (cp-dap-trace-same-ring (cadr old) (cadr job))) jobs))
                 (setq jobs (append jobs (list job))))))))
@@ -180,7 +180,7 @@
     (setq ed (h566-read (car rec) '(8)) lay (if ed (cdr (assoc 8 ed))))
     (if (and ed lay (bc-lay-has lay lays)
              (not (bc-lay-has lay (list "566_CPDG" "566_CPDG_LDXKC" "566_CPDG_TC"
-               "566_CPDG_OFF" "566_K98_LDXKC" "566_K98_TC" "566_LOPDAP"
+               "566_CPDG_OFF" "566_K98_LDXKC" "566_K98_TC" "H566_K95"
                "H566_BO" "H566_DIEMBO" "H566_VONGTRON" "H566_DONG" "H566_LYTRINH"))))
       (setq selected (cons rec selected))))
   (setq buckets (cp-k98-buckets (reverse selected) cens rad rows))
@@ -425,7 +425,7 @@
     (if (and ed lay (bc-lay-has lay lays)
              (not (bc-lay-has lay '(
                "566_CPDG" "566_CPDG_LDXKC" "566_CPDG_TC" "566_CPDG_OFF"
-               "566_K98_LDXKC" "566_K98_TC" "566_LOPDAP" "H566_BO"
+               "566_K98_LDXKC" "566_K98_TC" "H566_K95" "H566_BO"
                "H566_DIEMBO" "H566_VONGTRON" "H566_DONG" "H566_LYTRINH")))
              (cp-source-visible-p (car rec)))
       (setq selected (cons rec selected))))
