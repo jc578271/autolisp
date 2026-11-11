@@ -4,10 +4,10 @@ current_phase: 1
 current_phase_name: Sửa lỗi nối nét thấp theo chuỗi nguồn
 status: K98 bottom ray fix and isolated regressions PASS; H5 GUI/Undo pending
 stopped_at: context exhaustion at 75% (2026-11-11)
-last_updated: "2026-11-11T14:57:38.899Z"
+last_updated: "2026-11-11T16:21:34.842Z"
 last_activity: 2026-11-07
 last_activity_desc: Add single-layer natural ground and strictly-below K98 side gate; native demo and offline checks PASS; desktop UAT pending; uncommitted
-state_head: b1749b19535f0d9c9681395e4a3211dc74afa180
+state_head: 541f339cb7c1315cad29807de3e0282760ce67f2
 progress:
   total_phases: 1
   completed_phases: 0
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-31)
 Phase: 1 of 1 (Sửa lỗi nối nét thấp theo chuỗi nguồn)
 Plan: 0 of TBD in current phase
 Status: K98 bottom ray fix and isolated regressions PASS; H5 GUI/Undo pending
-Last activity: 2026-11-07 - Quick 261107-m10: automatic worktrees disabled globally/project; refusal and sequential-dispatch checks PASS; no H566 runtime changes
+Last activity: 2026-11-11 - Quick 261111-vmd: Bo K95 outputs H566_K95, ACI3; actual AutoCAD2025 H566/DCL KM121+015.51 two rings and no-duplicate repeat verified; all4911 source/old-output snapshots unchanged; no DWG save; implementation541f339
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -99,6 +99,7 @@ Recent decisions affecting current work:
 | 261104-rvi | Đường tự nhiên một layer; chỉ extend biên K98 khi đỉnh thấp hơn; native demo và offline PASS; GUI/EXTEND/Undo UAT pending; no commit | 2026-11-04 | uncommitted | [261104-rvi-add-single-layer-natural-ground-input-an](./quick/261104-rvi-add-single-layer-natural-ground-input-an/) |
 | 10 | CLAUDE.md: cấm tạo/chạy/sửa mock test trong mọi tác vụ; chỉ kiểm tra tĩnh nhanh và bắt buộc test trực tiếp AutoCAD desktop; cập nhật tài liệu, không thay đổi runtime, chưa commit | 2026-11-05 | uncommitted | — |
 | 261107-m10 | Cấm tạo Git worktree: rule global/project, GSD false/none và hook từ chối exit 2; không thay đổi H566 | 2026-11-07 | 476d4c6 | [261107-m10-disable-automatic-git-worktree-creation-](./quick/261107-m10-disable-automatic-git-worktree-creation-/) |
+| 261111-vmd | Doi layer Bo K95 sang H566_K95; AutoCAD2025 H566/DCL KM121+015.51: 2 vong ACI3, rerun khong trung, 4911 snapshot nguon/ket qua cu nguyen ven; khong luu DWG | 2026-11-11 | 541f339 | [261111-vmd-doi-layer-ket-qua-bo-k95-tu-566-lopdap-t](./quick/261111-vmd-doi-layer-ket-qua-bo-k95-tu-566-lopdap-t/) |
 
 ## Deferred Items
 
