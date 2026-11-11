@@ -368,6 +368,23 @@ def check_aux_cleanup_contracts():
                   '"OSMODE"', '"CMDECHO"', '"CLAYER"'):
         assert token in op, f"action lifecycle guard missing {token}"
     registrations = form_text(action, "xcp-registration-evidence")
+    registration_raw = form_at(action, re.search(r"\(defun\s+xcp-registration-evidence\s", action).start())
+    raw_loop_start = registration_raw.index("(while (and (< i (sslength rawss))")
+    raw_loop = form_at(registration_raw, raw_loop_start)
+    for token in ("snap (assoc en (cadr witness))", "ed (if snap (cadr snap))",
+                  "sp (if snap (caddr snap))", "(cp-reg-app-of ed)", "(numberp sp)"):
+        assert token in norm(raw_loop), f"registration raw census must reuse complete witness row: {token}"
+    assert "xcp-read" not in raw_loop and "xcp-space-of" not in raw_loop, \
+        "raw registration census must not reacquire witnessed DXF/XDATA or OwnerID"
+    marker_loop_start = registration_raw.index("(foreach en raw-current", registration_raw.index('"xcp-reg-pairs"'))
+    marker_loop = form_at(registration_raw, marker_loop_start)
+    assert "snap (assoc en (cadr witness))" in norm(marker_loop), \
+        "marker proof snapshots must reuse the matching complete witness row"
+    assert "(xcp-source-snapshot en)" not in marker_loop \
+        and "(null snap)" in marker_loop \
+        and "(if snap" in norm(marker_loop) \
+        and "(append snapshots (list snap))" in norm(marker_loop), \
+        "marker snapshots must preserve order and fail rather than reacquire or omit"
     for token in ("cp-reg-marks", "cp-reg-recs", "cp-reg-space-p", "xcp-space-of"):
         assert token in registrations, f"registration evidence missing {token}"
     reader = form_text(action, "xcp-read")
@@ -389,9 +406,18 @@ def check_aux_cleanup_contracts():
         "full native filtered entget must be confined to the reader's fallback"
     assert '\'("H566REG")' not in action, \
         "the action must not repeat slow H566REG-filtered native reads"
-    for name in ("xcp-source-snapshot", "xcp-snapshot-live-p", "xcp-registration-evidence"):
+    for name in ("xcp-source-snapshot", "xcp-snapshot-live-p"):
         checked = form_text(action, name)
         assert "xcp-read" in checked, f"{name}: use the complete fast reader"
+    assert "xcp-read" not in registrations, \
+        "registration evidence must consume its complete witness instead of reacquiring"
+    assert registrations.index("(xcp-registration-witness)") \
+        < registrations.index("'cp-reg-marks") \
+        < registrations.index("(cp-reg-recs marks)") \
+        < registrations.index("(xcp-registration-current-p "), \
+        "capture before shared decoding and keep the fresh post-decode seal"
+    assert "(xcp-registration-current-p (list \"ok\" recs snapshots keys (cadr witness)))" in registrations, \
+        "publish registration records only after a fresh complete input seal"
     sources = form_text(action, "xcp-sources")
     assert "(cp-reg-app-of (cadr snap))" in sources and "(null snap)" in sources, \
         "source provenance must come from a successful complete snapshot"
@@ -401,7 +427,7 @@ def check_aux_cleanup_contracts():
     for token in ("(equal (cadr snap) ed)", "(equal (caddr snap) sp)",
                   "(equal (cadddr snap) (cdr (assoc 8 ed)))"):
         assert token in snapshot, f"fresh complete snapshot comparison missing {token}"
-    assert "build=261110-r04-header-columns-7" in op, "the actual loaded action must identify this build"
+    assert "build=261110-r04-header-columns-8" in op, "the actual loaded action must identify this build"
     for label in ("xcp-reg-census", "xcp-reg-decode", "xcp-reg-pairs", "xcp-reg-snapshots"):
         assert f'"{label}"' in registrations, f"missing evidence substage timer {label}"
     for counter in ("*XCP-XDATA-FAST*", "*XCP-XDATA-NATIVE*"):
@@ -544,7 +570,8 @@ def check_header_cleanup_contracts():
                  "xcp-header-block-evidence", "xcp-header-text-groups",
                  "xcp-header-layout-p", "xcp-header-scan",
                  "xcp-header-evidence", "xcp-header-layer-union",
-                 "xcp-header-protected-p", "xcp-header-authorized-p",
+                 "xcp-header-protected-handles", "xcp-header-protected-p",
+                 "xcp-header-authorized-p",
                  "xcp-header-target-current-p"):
         assert has_def(action, name), f"definition {name} missing"
 
@@ -713,14 +740,37 @@ def check_header_cleanup_contracts():
         "scan must carry a rejected symbol definition's actual reason"
     assert '(setq layout (xcp-header-layout-p' in scan and '(setq reason (cadr layout))' in scan, \
         "retain the prototype comparison failure, not the earlier descriptor list"
-    protected = form_text(action, "xcp-header-protected-p")
+    handles_builder = form_text(action, "xcp-header-protected-handles")
+    assert handles_builder.startswith("(defun xcp-header-protected-handles (regs /")
     for token in ("cp-reg-stag", "cp-reg-sguide", "cp-reg-tdot", "cp-reg-bdot",
-                  "cp-reg-tag", "cp-reg-gl", "cp-reg-app-of"):
-        assert token in protected, f"registered member protection missing {token}"
+                  "cp-reg-tag", "cp-reg-gl"):
+        assert token in handles_builder, f"registered exclusion set lost {token}"
+    assert handles_builder.endswith("(reverse protected))"), \
+        "protected handle order must match the original ordered list"
+    protected = form_text(action, "xcp-header-protected-p")
+    assert protected.startswith("(defun xcp-header-protected-p (members protected snaps /")
+    for token in ("xcp-snapshot-find", "cp-reg-app-of", "(member h protected)",
+                  "(null snap)", "(list hit protected)"):
+        assert token in protected, f"fresh registered member protection missing {token}"
+    for token in ("cp-reg-stag", "cp-reg-sguide", "cp-reg-tdot", "cp-reg-bdot",
+                  "cp-reg-tag", "cp-reg-gl"):
+        assert token not in protected, f"member authorization must not rebuild registration set: {token}"
+    builder_call = "(xcp-header-protected-handles regs)"
+    assert scan.count(builder_call) == 1, \
+        "each fresh header scan must build its protected set exactly once"
+    assert scan.index(builder_call) < scan.index("(foreach rec (cadr regs)") \
+        and scan.index(builder_call) < scan.index("(while (and *GUI-ZONE*") , \
+        "protected-set construction must happen before scan population/row loops"
+    assert scan.count("(xcp-header-protected-p members protected-handles snaps)") == 2 \
+        and "(xcp-header-protected-p allmembers protected-handles snaps)" in scan, \
+        "all three scan protection checks must use the fresh scan-local set"
     authorized = form_text(action, "xcp-header-authorized-p")
     for token in ("xcp-header-protected-p", "xcp-header-entity-inside-p",
-                  "xcp-snapshot-live-p", "(equal snap fresh)", "(nth 7 proof)"):
+                  "xcp-snapshot-live-p", "(equal snap fresh)", "(nth 7 proof)",
+                  "(xcp-header-protected-p (nth 1 row) (nth 4 headers) (nth 2 proof))"):
         assert token in authorized, f"typed header target authorization missing {token}"
+    assert "(nth 3 proof)" not in authorized, \
+        "authorization must reuse the existing protected-handles proof field"
 
     preview = form_text(action, "xcp-preview")
     for token in ("headers", "xcp-header-layer-union", "(nth 9 headers)",
@@ -823,7 +873,7 @@ def check_header_cleanup_contracts():
     assert "(nth 1 headers)" in layer_union
     op = form_text(action, "h566-op-xoacongtrinhphu")
     for token in ("xcp-header-input", "xcp-header-zone-owner", "xcp-header-evidence",
-                  "xcp-header-layer-union", "261110-r04-header-columns-7",
+                  "xcp-header-layer-union", "261110-r04-header-columns-8",
                   "geometry-deleted", "header-deleted", "header-only"):
         assert token in op, f"header-only/partitioned lifecycle contract missing {token}"
     assert "(xcp-components sources reg talays)" in op, \

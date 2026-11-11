@@ -338,10 +338,11 @@
       (setq i 0)
       (while (and (< i (sslength rawss)) (null bad))
         (setq en (ssname rawss i)
-              ed (vl-catch-all-apply 'xcp-read (list en))
-              app (if (and (not (vl-catch-all-error-p ed)) ed) (cp-reg-app-of ed))
-              sp (xcp-space-of en))
-        (if (or (vl-catch-all-error-p ed) (null app) (null sp))
+              snap (assoc en (cadr witness))
+              ed (if snap (cadr snap))
+              app (if ed (cp-reg-app-of ed))
+              sp (if snap (caddr snap)))
+        (if (or (null snap) (null ed) (null app) (not (numberp sp)))
           (setq bad "Marker H566REG kh\U+00F4ng \U+0111\U+1ECDc \U+0111\U+01B0\U+1EE3c ho\U+1EB7c kh\U+00F4ng r\U+00F5 OwnerID."))
         (if (and (null bad) sp)
           (setq *LTQ-SPACES* (cons (cons en sp) *LTQ-SPACES*)))
@@ -384,7 +385,7 @@
               (setq bad "B\U+1EA3n ghi H566REG kh\U+00F4ng c\U+00F3 trong census marker g\U+1ED1c.")))
           (setq tick (h566-perf "xcp-reg-pairs" tick))
           (foreach en raw-current
-            (setq snap (xcp-source-snapshot en))
+            (setq snap (assoc en (cadr witness)))
             (if (null snap)
               (setq bad "Kh\U+00F4ng ch\U+1EE5p \U+0111\U+01B0\U+1EE3c marker H566REG."))
             (if snap (setq snapshots (append snapshots (list snap)))))
@@ -418,12 +419,12 @@
     (if (not (xcp-window-contains-p pt)) (setq ok nil)))
   ok)
 
-(defun xcp-guide-contact-p (atom rec z / top bot pts)
-  (setq top (cp-reg-top rec) bot (cp-reg-bot rec))
-  (if (and top bot (equal z (caddr top) 1e-6) (equal z (caddr bot) 1e-6))
-    (setq pts (cp-dap-trace-contacts (car atom) (cadr atom)
-                                     (cp-reg-xy top) (cp-reg-xy bot))))
-  (if pts T))
+;; Only the actual TK upper endpoint anchors a body, never its vertical span.
+(defun xcp-guide-contact-p (atom top z / p)
+  (setq p (cp-reg-xy top))
+  (and (equal z (caddr top) 1e-6)
+       (or (equal p (car atom)) (equal p (cadr atom))
+           (cp-dap-trace-on-segment p (car atom) (cadr atom)))))
 
 (defun xcp-atom-components (atoms / remain pending atom cand next comp out)
   (setq remain atoms)
@@ -447,7 +448,8 @@
 
 (defun xcp-body-atom-p (atom talays / src hit)
   (foreach src (caddr atom)
-    (if (not (bc-lay-has (cadr src) talays)) (setq hit T)))
+    (if (and (not (bc-lay-has (cadr src) talays))
+             (not (xcp-ditch-role-p (cadr src)))) (setq hit T)))
   hit)
 
 (defun xcp-merge-source-rows (sources rows / src en row atom key atoms keys state reason found out)
@@ -469,6 +471,8 @@
               (setq state "PROTECTED" reason (nth 4 row)))
             ((and (= (nth 3 row) "KEEP") (/= state "PROTECTED"))
               (setq state "KEEP" reason (nth 4 row)))
+            ((and (= (nth 3 row) "PENDING") (member state '("AUX" "PENDING")))
+              (setq state "PENDING" reason (nth 4 row)))
             ((and (= (nth 3 row) "AUX") (= state "AUX"))
               (setq reason (nth 4 row)))))))
     (if (or (not found) (null atoms))
@@ -482,12 +486,220 @@
   (foreach row rows (if (member en (car row)) (setq hit row)))
   hit)
 
-(defun xcp-components (sources regs talays / *CP-DAP-WHY* edges src en z base got atoms full-comps body-atoms body-comps
-                       full-comp body-comp atom cand srcrow provenance ents keys rec key guard protected-ents body-rows body-sources
-                       body-row retained-body-atoms body-atom body-en slope-atoms direct direct-protected slope-rows
-                       slope-row slope-key why guide-hit out)
+;; These exact observed roles admit supporting geometry, never erase authority.
+(defun xcp-ditch-role-p (lay)
+  (and (= (type lay) 'STR) (bc-lay-has lay '("Ranh Trai" "Ranh Phai"))))
+
+;; All actual TK lines stay read-only and sealed. Only a live registered source
+;; top grants MAIN authority; a shared baseline identifies a section, not MAIN.
+;; Anchors: (section-key actual-top entity MAIN|PENDING); outer payload unchanged.
+(defun xcp-tk-evidence (regs layers owner erased / raw lays lay i en ed snap pts top bot state
+                                                 records states groups rec row key keys group anchors direct bad)
+  (setq raw (gui-lay-get "D\U+00F3ng TK") lays (gui-field-layers "D\U+00F3ng TK") i 0)
+  (if (or (null lays) (= raw "") (= (substr raw 1 1) ",")
+          (= (substr raw (strlen raw) 1) ",") (vl-string-search ",," raw))
+    (setq bad "Chua chon dung layer Dong TK."))
+  (foreach lay lays
+    (if (or (tb-lay-wild lay) (bc-lay-has lay layers) (null (xcp-layer-state lay)))
+      (setq bad "Layer Dong TK khong an toan hoac trung layer xoa.")))
+  (while (and (null bad) *GUI-ZONE* (< i (sslength *GUI-ZONE*)))
+    (setq en (ssname *GUI-ZONE* i))
+    (if (member en erased)
+      (if (not (xcp-erased-p en)) (setq bad "TK census erased allowance is not confirmed."))
+      (progn
+        (setq ed (vl-catch-all-apply 'entget (list en)))
+        (if (or (vl-catch-all-error-p ed) (null ed))
+          (setq bad "Unreadable captured member during TK census.")
+          (if (bc-lay-has (cdr (assoc 8 ed)) lays)
+            (progn
+              (setq snap (xcp-source-snapshot en) lay (cdr (assoc 8 ed))
+                    pts (if (and snap (= (cdr (assoc 0 ed)) "LINE"))
+                          (list (cdr (assoc 10 ed)) (cdr (assoc 11 ed))))
+                    state (xcp-layer-state lay))
+              (if (not (and snap (equal (caddr snap) owner) state (cp-source-visible-p en)
+                            (= (cdr (assoc 0 ed)) "LINE") (= (length pts) 2)
+                            (vl-every 'xcp-finite-point-p pts)
+                            (equal (caar pts) (car (cadr pts)) 1e-6)
+                            (equal (caddr (car pts)) (caddr (cadr pts)) 1e-6)
+                            (/= (cadar pts) (cadr (cadr pts)))))
+                (setq bad (strcat "Dong TK khong phai LINE dung hop le: " (xcp-handle en)))
+                (progn
+                  (setq top (if (> (cadar pts) (cadr (cadr pts))) (car pts) (cadr pts))
+                        bot (if (> (cadar pts) (cadr (cadr pts))) (cadr pts) (car pts))
+                        records (append records (list (list en snap top bot lay))))
+                  (if (not (member state states)) (setq states (append states (list state)))))))))))
+    (setq i (1+ i)))
+  (foreach row records
+    (foreach rec (cadr regs)
+      (if (and (= (xcp-handle (car row)) (cp-reg-sguide rec))
+               (bc-lay-has (nth 4 row) (list (cp-reg-olay rec)))
+               (equal (nth 2 row) (cp-reg-top rec) 1e-6)
+               (equal (nth 3 row) (cp-reg-bot rec) 1e-6))
+        (progn
+          (setq key (strcat (cp-reg-stag rec) "|" (cp-reg-sguide rec))
+                group (list (nth 3 row) key (car row)))
+          (if (not (member group groups)) (setq groups (append groups (list group))))))))
+  (foreach row records
+    (if (xcp-window-contains-p (nth 2 row))
+      (progn
+        (setq keys nil direct nil)
+        (foreach group groups
+          (if (and (equal (cadr (nth 3 row)) (cadar group) 1e-6)
+                   (equal (caddr (nth 3 row)) (caddar group) 1e-6))
+            (progn
+              (if (not (member (cadr group) keys)) (setq keys (cons (cadr group) keys)))
+              (if (equal (car row) (nth 2 group)) (setq direct T)))))
+        (if (/= (length keys) 1)
+          (setq bad "Dong TK chua gan duy nhat voi ly trinh da dang ky; khong xoa.")
+          (setq anchors (append anchors
+            (list (list (car keys) (nth 2 row) (car row) (if direct "MAIN" "PENDING")))))))))
+  (cond (bad (list "err" bad))
+        ((null anchors) (list "err" "Khong co dau tren Dong TK hop le trong vung quet."))
+        (T (list "ok" (list raw lays records anchors states)))))
+
+;; Re-read every TK dependency; registration has its own independent fresh seal.
+(defun xcp-tk-current-p (proof erased / seal ok en fresh)
+  (setq seal (nth 11 proof)
+        ok (and (= (length seal) 5)
+                (equal (gui-lay-get "D\U+00F3ng TK") (car seal))
+                (equal (gui-field-layers "D\U+00F3ng TK") (cadr seal))))
+  (foreach en (cadr proof)
+    (if (assoc en (nth 2 seal)) (setq ok nil)))
+  (foreach en erased
+    (if (not (and (member en (cadr proof)) (xcp-erased-p en))) (setq ok nil)))
+  (if (and ok (not (equal (nth 4 seal) "HEADER-ONLY")))
+    (progn
+      (setq fresh (xcp-tk-evidence (nth 3 proof) (mapcar 'car (nth 4 proof)) (nth 6 proof) erased))
+      (setq ok (and (= (car fresh) "ok") (equal (cadr fresh) seal)))))
+  ok)
+
+;; Payload: raw finishing/Taluy policy, parsed layers, native witness records,
+;; witness membership and layer states. Valid empty paths remain sealed records.
+(defun xcp-ditch-evidence (layers talays owner erased / *CP-DAP-WHY* i en ed lay snap pts src got
+                                                           witnesses members states state bad)
+  (setq i 0 *CP-DAP-WHY* nil)
+  (foreach lay talays
+    (if (xcp-ditch-role-p lay) (setq bad "Layer ranh khong duoc dong thoi la Taluy.")))
+  (while (and *GUI-ZONE* (< i (sslength *GUI-ZONE*)) (null bad))
+    (setq en (ssname *GUI-ZONE* i))
+    (if (member en erased)
+      (if (not (xcp-erased-p en)) (setq bad "Erased-target allowance is not natively confirmed."))
+      (progn
+        (setq ed (vl-catch-all-apply 'entget (list en)))
+        (if (or (vl-catch-all-error-p ed) (null ed))
+          (setq bad "Unreadable captured member during ditch census.")
+          (progn
+            (setq lay (cdr (assoc 8 ed)))
+            (if (and (xcp-ditch-role-p lay) (not (bc-lay-has lay layers)))
+              (progn
+                (setq snap (xcp-source-snapshot en)
+                      state (xcp-layer-state lay)
+                      pts (if snap (cp-dap-audit-points en)))
+                (cond
+                  ((or (bc-lay-has lay layers) (bc-lay-has lay talays))
+                    (setq bad "Configured ditch role conflicts with BODY/Taluy inputs."))
+                  ((or (null snap) (not (equal (caddr snap) owner))
+                       (null state) (not (cp-source-visible-p en))
+                       (xcp-protected-layer-p lay)
+                       (cp-reg-app-of (cadr snap))
+                       (not (member (cdr (assoc 0 ed)) '("LINE" "LWPOLYLINE" "POLYLINE")))
+                       (null pts) (not (vl-every 'xcp-finite-point-p pts)))
+                    (setq bad (strcat "Unsafe/unreadable ditch witness: " (xcp-handle en))))
+                  (T
+                    (setq src (list en lay owner pts snap nil)
+                          got (cp-dap-trace-path-edges src (caddr (car pts)) nil))
+                    (if (or (not (cadr got)) *CP-DAP-WHY* (not (xcp-source-inside-p src)))
+                      (setq bad (strcat "Unsupported or clipped ditch witness: " (xcp-handle en)))
+                      (progn
+                        (setq witnesses (append witnesses (list src))
+                              members (append members (list en)))
+                        (if (not (member state states)) (setq states (append states (list state))))))))))))))
+    (setq i (1+ i)))
+  (if bad (list "err" bad)
+    (list "ok" (list (gui-lay-get "\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n")
+                     (gui-lay-get "Taluy") layers talays witnesses members states))))
+
+;; Evidence is explicit in proof[10], never a dynamically scoped validity cache.
+;; Header-only proofs seal policy but have no geometry witness dependency.
+(defun xcp-ditch-current-p (proof erased / seal fresh ok en)
+  (setq seal (nth 10 proof)
+        ok (and (= (length seal) 7)
+                (equal (gui-lay-get "\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n") (nth 0 seal))
+                (equal (gui-lay-get "Taluy") (nth 1 seal))
+                (equal (gui-field-layers "\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n") (nth 2 seal))
+                (equal (gui-field-layers "Taluy") (nth 3 seal))))
+  (foreach en (cadr proof)
+    (if (member en (nth 5 seal)) (setq ok nil)))
+  (foreach en erased
+    (if (not (and (member en (cadr proof)) (xcp-erased-p en))) (setq ok nil)))
+  (if (and ok (not (equal (nth 6 seal) "HEADER-ONLY")))
+    (progn
+      (setq fresh (xcp-ditch-evidence (nth 2 seal) (nth 3 seal) (nth 6 proof) erased))
+      (setq ok (and (= (car fresh) "ok") (equal (cadr fresh) seal)))))
+  ok)
+
+;; Freeze connected ORIGINAL BODY components after whole-source merging.
+;; Registered components share an owner only by the same actual registration key;
+;; detached owners use the canonical full component's native BODY handles.
+;; Owner: (identity atoms registration-keys conservative-state body-handles).
+(defun xcp-body-owners (components rows talays / comp atom provenance en ents handles keys key state row id old out)
+  (foreach comp components
+    (setq ents nil keys nil state "AUX")
+    (foreach atom comp
+      (foreach provenance (caddr atom)
+        (if (and (not (bc-lay-has (cadr provenance) talays))
+                 (not (xcp-ditch-role-p (cadr provenance))))
+          (progn
+            (setq en (car provenance))
+            (if (not (member en ents)) (setq ents (cons en ents)))))))
+    (foreach en ents
+      (setq row (xcp-source-row en rows))
+      (cond
+        ((or (null row) (= (nth 3 row) "PROTECTED")) (setq state "PROTECTED"))
+        ((and (= (nth 3 row) "KEEP") (/= state "PROTECTED")) (setq state "KEEP"))
+        ((and (= (nth 3 row) "PENDING") (= state "AUX")) (setq state "PENDING")))
+      (foreach key (nth 2 row) (if (not (member key keys)) (setq keys (cons key keys)))))
+    (if (or (null ents) (> (length keys) 1)) (setq state "PROTECTED"))
+    (setq handles (acad_strlsort (mapcar 'xcp-handle ents))
+          id (if (= (length keys) 1) (list "REGISTERED" (car keys)) (cons "BODY" handles))
+          old (assoc id out))
+    (if old
+      (progn
+        (cond
+          ((or (= state "PROTECTED") (= (nth 3 old) "PROTECTED")) (setq state "PROTECTED"))
+          ((or (= state "KEEP") (= (nth 3 old) "KEEP")) (setq state "KEEP"))
+          ((or (= state "PENDING") (= (nth 3 old) "PENDING")) (setq state "PENDING")))
+        (setq handles (acad_strlsort (append handles (vl-remove-if '(lambda (h) (member h handles)) (nth 4 old))))
+              out (subst (list id (append (nth 1 old) comp) keys state handles) old out)))
+      (setq out (append out (list (list id comp keys state handles))))))
+  out)
+
+;; Only exact noded contacts to frozen owners count; no slope/terrain transit.
+(defun xcp-owner-contacts (atoms owners / atom owner hit out)
+  (foreach owner owners
+    (setq hit nil)
+    (foreach atom atoms
+      (if (vl-some '(lambda (body) (cp-dap-trace-edge-touch atom body)) (nth 1 owner))
+        (setq hit T)))
+    (if hit (setq out (append out (list owner)))))
+  out)
+
+;; Retain frozen BODY identities for the later station pass, including conflicts.
+(defun xcp-owner-seal (contacts guard / ids owner)
+  (foreach owner contacts
+    (if (not (member (car owner) ids)) (setq ids (append ids (list (car owner)))))
+    ;; PENDING is not erase authority: stage2 still needs a genuine AUX column.
+    (if (not (member (nth 3 owner) '("AUX" "PENDING"))) (setq guard T)))
+  (list ids (if (or guard (> (length ids) 1)) T nil)
+        (if (vl-some '(lambda (o) (= (nth 3 o) "PENDING")) contacts) "PENDING")))
+
+(defun xcp-components (sources regs talays ditch-sources tk-evidence / *CP-DAP-WHY* edges src en z base got nodes atoms ditch-atoms
+                       original support full-comps body-atoms body-comps full-comp body-comp atom srcrow provenance
+                       ents keys rec key guard protected-ents body-rows body-sources owners contacts owner
+                       ditch-comp ditch-rows ditch-row ditch-handles handles unresolved slope-atoms slope-rows
+                       slope-row state reason guide-hit out ditch-source-rows allcontacts pending pending-rows)
   (setq *CP-DAP-WHY* nil)
-  (foreach src sources
+  (foreach src (append sources ditch-sources)
     (setq en (car src) z (cp-dap-trace-z en))
     (if (not (numberp z)) (setq *CP-DAP-WHY* (strcat "Z ngu\U+1ED3n kh\U+00F4ng x\U+00E1c \U+0111\U+1ECBnh " (xcp-handle en))))
     (if (null base) (setq base z))
@@ -499,13 +711,28 @@
         (if (cadr got)
           (setq edges (car got))
           (setq *CP-DAP-WHY* (strcat "H\U+00ECnh h\U+1ECDc/OCS/bulge kh\U+00F4ng an to\U+00E0n " (xcp-handle en)))))))
-  (if (null *CP-DAP-WHY*) (setq atoms (cp-dap-trace-node edges)))
+  (if (null *CP-DAP-WHY*) (setq nodes (cp-dap-trace-node edges)))
+  ;; Strip witness provenance from the original-only safety/BODY graph.
+  ;; A validated zero-length ditch has no atoms and therefore cannot bridge a tip.
+  (foreach atom nodes
+    (setq original nil support nil)
+    (foreach provenance (caddr atom)
+      (cond
+        ((xcp-source-by-en (car provenance) sources)
+          (setq original (cons provenance original))
+          (if (xcp-ditch-role-p (cadr provenance)) (setq support (cons provenance support))))
+        ((xcp-source-by-en (car provenance) ditch-sources) (setq support (cons provenance support)))
+        (T (setq *CP-DAP-WHY* "Unknown noded source provenance."))))
+    (if original (setq atoms (append atoms (list (list (car atom) (cadr atom) (reverse original))))))
+    (if support (setq ditch-atoms (append ditch-atoms (list (list (car atom) (cadr atom) (reverse support)))))))
   (if (and (null *CP-DAP-WHY*) (null atoms))
     (setq *CP-DAP-WHY* "Kh\U+00F4ng t\U+1EA1o \U+0111\U+01B0\U+1EE3c \U+0111\U+1ED3 th\U+1ECB ngu\U+1ED3n ch\U+00EDnh x\U+00E1c."))
   (if (null *CP-DAP-WHY*)
     (progn
       (foreach src sources
-        (if (not (vl-some '(lambda (a) (xcp-atom-source-p a (car src))) atoms))
+        (if (and (or (not (xcp-ditch-role-p (cadr src)))
+                     (not (vl-every '(lambda (p) (equal p (car (nth 3 src)))) (nth 3 src))))
+                 (not (vl-some '(lambda (a) (xcp-atom-source-p a (car src))) atoms)))
           (setq *CP-DAP-WHY* (strcat "Ngu\U+1ED3n kh\U+00F4ng c\U+00F3 provenance n\U+00fat ch\U+00EDnh x\U+00E1c: " (xcp-handle (car src))))))
       (setq full-comps (xcp-atom-components atoms))
       (foreach atom atoms
@@ -534,19 +761,22 @@
       )
       ;; Classify only body atoms; slope-only atoms cannot connect body components.
       (foreach body-comp body-comps
-        (setq ents nil keys nil)
+        (setq ents nil keys nil pending nil)
         (foreach atom body-comp
           (foreach srcrow (caddr atom)
-            (if (not (bc-lay-has (cadr srcrow) talays))
+            (if (and (not (bc-lay-has (cadr srcrow) talays))
+                     (not (xcp-ditch-role-p (cadr srcrow))))
               (if (not (member (car srcrow) ents))
                 (setq ents (append ents (list (car srcrow)))))))
         )
         (foreach atom body-comp
-          (foreach rec (cadr regs)
-            (if (xcp-guide-contact-p atom rec base)
-              (progn
-                (setq key (strcat (cp-reg-stag rec) "|" (cp-reg-sguide rec)))
-                (if (not (member key keys)) (setq keys (append keys (list key))))))))
+          (foreach rec (nth 3 tk-evidence)
+            (if (xcp-guide-contact-p atom (cadr rec) base)
+              (if (= (nth 3 rec) "MAIN")
+                (progn
+                  (setq key (car rec))
+                  (if (not (member key keys)) (setq keys (append keys (list key)))))
+                (setq pending T)))))
         (if keys (setq guide-hit T))
         (setq guard nil)
         (foreach en ents (if (member en protected-ents) (setq guard T)))
@@ -562,63 +792,120 @@
               (list (list ents body-comp keys "PROTECTED" "shared registered guides")))))
           ((= (length keys) 1)
             (setq body-rows (append body-rows
-              (list (list ents body-comp keys "KEEP" "registered body contact")))))
+              (list (list ents body-comp keys "KEEP" "actual registered TK upper endpoint on body")))))
+          (pending
+            (setq body-rows (append body-rows
+              (list (list ents body-comp nil "PENDING" "unregistered TK body needs positive AUX station evidence")))))
           (T
             (setq body-rows (append body-rows
               (list (list ents body-comp keys "AUX" "detached body; no registered guide"))))))
       )
       (foreach src sources
-        (if (not (bc-lay-has (cadr src) talays))
+        (if (and (not (bc-lay-has (cadr src) talays))
+                 (not (xcp-ditch-role-p (cadr src))))
           (setq body-sources (append body-sources (list src)))) )
-      (setq body-rows (xcp-merge-source-rows body-sources body-rows))
-      ;; Freeze the retained body atom set before extending to slopes; never grow from a slope.
-      (foreach atom body-atoms
-        (setq guard nil)
-        (foreach srcrow (caddr atom)
-          (if (not (bc-lay-has (cadr srcrow) talays))
-            (progn
-              (setq body-row (xcp-source-row (car srcrow) body-rows))
-              (if (or (null body-row) (/= (nth 3 body-row) "AUX"))
-                (setq guard T)))))
-        (if guard (setq retained-body-atoms (append retained-body-atoms (list atom))))
-      )
-      ;; A slope source is retained only by direct contact with the fixed retained-body set.
+      (setq body-rows (xcp-merge-source-rows body-sources body-rows)
+            owners (xcp-body-owners body-comps body-rows talays))
+      ;; Preserve each whole BODY's frozen identity, including pending-only owners.
+      (foreach srcrow body-rows
+        (setq en (caar srcrow) contacts nil)
+        (foreach owner owners
+          (if (vl-some '(lambda (a) (xcp-atom-source-p a en)) (nth 1 owner))
+            (setq contacts (cons owner contacts))))
+        (setq pending-rows (append pending-rows
+          (list (append srcrow (list (xcp-owner-seal contacts (member en protected-ents))))))))
+      (setq body-rows pending-rows)
+      ;; Label only ditch-only components, without joining the frozen BODY owners.
+      (foreach ditch-comp (xcp-atom-components ditch-atoms)
+        (setq contacts (xcp-owner-contacts ditch-comp owners) handles nil
+              owner (if (and (= (length contacts) 1)
+                             (member (nth 3 (car contacts)) '("KEEP" "AUX" "PENDING"))) (car contacts)))
+        (foreach atom ditch-comp
+          (foreach provenance (caddr atom)
+            (setq en (xcp-handle (car provenance)))
+            (if (not (member en handles)) (setq handles (cons en handles)))))
+        (setq handles (acad_strlsort handles)
+              ditch-rows (append ditch-rows (list (list ditch-comp owner handles contacts))))
+        (princ (strcat "\n[xcp] DITCH handles=" (vl-prin1-to-string handles)
+                       " BODY=" (vl-prin1-to-string (mapcar '(lambda (o) (nth 4 o)) contacts))
+                       " state=" (if owner (nth 3 owner) "PROTECTED"))))
+      (foreach src ditch-sources
+        (if (not (vl-some '(lambda (a) (xcp-atom-source-p a (car src))) ditch-atoms))
+          (princ (strcat "\n[xcp] DITCH zero-edge witness=" (xcp-handle (car src))))))
+      ;; Configured ditches remain original targets; witnesses never do.
+      ;; A native zero-length ditch is classified at its own point, not an edge.
+      (foreach src sources
+        (if (xcp-ditch-role-p (cadr src))
+          (progn
+            (setq en (car src) slope-atoms nil contacts nil allcontacts nil unresolved nil keys nil)
+            (foreach atom ditch-atoms
+              (if (xcp-atom-source-p atom en) (setq slope-atoms (cons atom slope-atoms))))
+            (foreach ditch-row ditch-rows
+              (if (vl-some '(lambda (a) (xcp-atom-source-p a en)) (car ditch-row))
+                (progn
+                  (setq allcontacts (append allcontacts (nth 3 ditch-row)))
+                  (if (cadr ditch-row)
+                    (if (not (member (cadr ditch-row) contacts))
+                      (setq contacts (cons (cadr ditch-row) contacts)))
+                    (setq unresolved T)))))
+            (if (null slope-atoms)
+              (foreach owner owners
+                (if (vl-some '(lambda (a) (xcp-guide-contact-p a (car (nth 3 src)) base)) (nth 1 owner))
+                  (setq contacts (cons owner contacts)))))
+            (foreach owner contacts
+              (foreach key (nth 2 owner) (if (not (member key keys)) (setq keys (cons key keys)))))
+            (setq state "PROTECTED" reason "ditch owner is unresolved/conflicting")
+            (if (and (not (member en protected-ents)) (xcp-source-inside-p src)
+                     (not (nth 5 src)) (not unresolved) (= (length contacts) 1)
+                     (member (nth 3 (car contacts)) '("KEEP" "AUX" "PENDING")))
+              (setq state (nth 3 (car contacts)) reason "unique frozen BODY owner of configured ditch"))
+            (setq ditch-source-rows
+              (append ditch-source-rows
+                (list (list (list en) slope-atoms keys state reason
+                            (xcp-owner-seal (append contacts allcontacts) (or unresolved (member en protected-ents))))))))))
+      ;; Each entire native Taluy collects direct and ditch-mediated contacts once.
+      ;; No owner set is ever extended from another Taluy, even at a shared tip.
       (foreach src sources
         (if (bc-lay-has (cadr src) talays)
           (progn
-            (setq en (car src) slope-atoms nil direct nil direct-protected nil keys nil)
+            (setq en (car src) slope-atoms nil keys nil allcontacts nil unresolved nil ditch-handles nil)
             (foreach atom atoms
-              (if (xcp-atom-source-p atom en)
+              (if (xcp-atom-source-p atom en) (setq slope-atoms (append slope-atoms (list atom)))))
+            (setq contacts (xcp-owner-contacts slope-atoms owners))
+            (foreach ditch-row ditch-rows
+              (if (vl-some '(lambda (a)
+                              (vl-some '(lambda (d) (cp-dap-trace-edge-touch a d)) (car ditch-row))) slope-atoms)
                 (progn
-                  (setq slope-atoms (append slope-atoms (list atom)))
-                  (foreach body-atom retained-body-atoms
-                    (if (cp-dap-trace-edge-touch atom body-atom)
-                      (progn
-                        (setq direct T)
-                        (foreach srcrow (caddr body-atom)
-                          (if (not (bc-lay-has (cadr srcrow) talays))
-                            (progn
-                              (setq body-row (xcp-source-row (car srcrow) body-rows))
-                              (if (null body-row)
-                                (setq direct-protected T)
-                                (progn
-                                  (foreach slope-key (nth 2 body-row)
-                                    (if (not (member slope-key keys))
-                                      (setq keys (append keys (list slope-key)))))
-                                  (if (= (nth 3 body-row) "PROTECTED")
-                                    (setq direct-protected T)))))))))))))
+                  (foreach key (nth 2 ditch-row)
+                    (if (not (member key ditch-handles)) (setq ditch-handles (cons key ditch-handles))))
+                  (setq owner (cadr ditch-row)
+                        allcontacts (append allcontacts (nth 3 ditch-row)))
+                  (if owner
+                    (if (not (member owner contacts)) (setq contacts (append contacts (list owner))))
+                    (setq unresolved T)))))
+            (foreach owner contacts
+              (foreach key (nth 2 owner) (if (not (member key keys)) (setq keys (append keys (list key))))))
+            (setq state "PROTECTED" reason "Taluy ownership is missing, conflicting or protected.")
             (cond
               ((or (member en protected-ents) (null slope-atoms))
-                (setq slope-row (list (list en) slope-atoms keys "PROTECTED" "original component guard or missing provenance")))
-              ((or direct-protected (> (length keys) 1))
-                (setq slope-row (list (list en) slope-atoms keys "PROTECTED" "shared/protected retained body contact")))
-              (direct
-                (setq slope-row (list (list en) slope-atoms keys "KEEP" "taluy retained to body toe; no propagation beyond toe")))
-              (T
-                (setq slope-row (list (list en) slope-atoms keys "AUX" "detached taluy; no retained body contact"))))
-            (setq slope-rows (append slope-rows (list slope-row)))))
-      )
-      (setq out (append body-rows slope-rows))
+                (setq reason "original component guard or missing provenance"))
+              ((and (not unresolved) (= (length contacts) 1)
+                    (member (nth 3 (car contacts)) '("KEEP" "AUX" "PENDING")))
+                (setq state (nth 3 (car contacts)) reason "unique frozen BODY owner; direct/ditch contact")))
+            (setq slope-row (list (list en) slope-atoms keys state reason
+                                  (xcp-owner-seal (append contacts allcontacts) (or unresolved (member en protected-ents))))
+                  slope-rows (append slope-rows (list slope-row)))
+            (princ (strcat "\n[xcp] TALUY " (xcp-handle en) " " state
+                           " BODY=" (vl-prin1-to-string (mapcar '(lambda (o) (nth 4 o)) contacts))
+                           " owners=" (vl-prin1-to-string (mapcar 'car contacts))
+                           " ditches=" (vl-prin1-to-string (if ditch-handles (acad_strlsort ditch-handles)))
+                           " unresolved=" (if unresolved "yes" "no") " / " reason)))))
+      ;; PENDING never reaches the erase preview as AUX; its seal is stage2-only.
+      (foreach srcrow (append body-rows ditch-source-rows slope-rows)
+        (if (= (nth 3 srcrow) "PENDING")
+          (setq srcrow (list (car srcrow) (nth 1 srcrow) (nth 2 srcrow) "PROTECTED"
+                            "pending TK owner needs positive AUX station evidence" (nth 5 srcrow))))
+        (setq out (append out (list srcrow))))
     )
   )
   (cond (*CP-DAP-WHY* (list "err" *CP-DAP-WHY*))
@@ -1020,7 +1307,7 @@
       (list "PROTECTED" "Column differs from the complete registered prototype.")
       (list "ok" desc))))
 
-(defun xcp-header-protected-p (members regs snaps / protected rec en value h snap hit)
+(defun xcp-header-protected-handles (regs / protected rec value h)
   (foreach rec (cadr regs)
     (foreach value (list (cp-reg-stag rec) (cp-reg-sguide rec)
                          (cp-reg-tdot rec) (cp-reg-bdot rec)
@@ -1028,19 +1315,23 @@
       (setq h (if (= (type value) 'ENAME) (xcp-handle value) value))
       (if (and (= (type h) 'STR) (/= h "?") (not (member h protected)))
         (setq protected (cons h protected)))))
+  (reverse protected))
+
+(defun xcp-header-protected-p (members protected snaps / en h snap hit)
   (foreach en members
     (setq h (xcp-handle en) snap (xcp-snapshot-find en snaps))
     (if (or (member h protected) (null snap)
             (cp-reg-app-of (cadr snap)))
       (setq hit T)))
-  (list hit (reverse protected)))
+  (list hit protected))
 
 (defun xcp-header-scan (layer regs owner / i en ed snap sp typ point textrec symrec linerec block-result
                               texts symbols lines snaps allmembers groups group rec x z matches members
-                              registered staghandles protection layout descriptor prototypes proto-bad proto proto-reason
+                              registered staghandles protected-handles protection layout descriptor prototypes proto-bad proto proto-reason
                               rawrows row rowmembers row-snaps state reason out targets other overlap used
                               p1 p2 blockev symbols-for-row lines-for-row key rowtexts bad)
-  (setq i 0 staghandles nil)
+  (setq i 0 staghandles nil
+        protected-handles (xcp-header-protected-handles regs))
   (foreach rec (cadr regs)
     (if (not (member (cp-reg-stag rec) staghandles))
       (setq staghandles (cons (cp-reg-stag rec) staghandles))))
@@ -1120,7 +1411,7 @@
     (setq lines-for-row matches)
     (foreach rec group
       (if (member (xcp-handle (car rec)) staghandles) (setq registered T)))
-    (setq protection (xcp-header-protected-p members regs snaps)
+    (setq protection (xcp-header-protected-p members protected-handles snaps)
           layout (xcp-header-layout-p group symbols-for-row lines-for-row nil)
           descriptor (if (= (car layout) "ok") (cadr layout)))
     (if registered
@@ -1156,7 +1447,7 @@
       (if proto-bad (setq proto nil))))
   (foreach row rawrows
     (setq members (nth 1 row) registered (nth 3 row)
-          protection (xcp-header-protected-p members regs snaps)
+          protection (xcp-header-protected-p members protected-handles snaps)
           layout nil state "PROTECTED"
           reason (if proto-reason (strcat "Registered prototype unavailable: " proto-reason)
                    "No complete compatible registered prototype."))
@@ -1208,7 +1499,7 @@
       (foreach en (nth 1 row)
         (if (not (member en targets)) (setq targets (append targets (list en))))))
   )
-  (setq protection (xcp-header-protected-p allmembers regs snaps))
+  (setq protection (xcp-header-protected-p allmembers protected-handles snaps))
   (list out targets (cadr protection) snaps prototypes
         (if bad "PROTECTED" "ok") bad))
 
@@ -1248,7 +1539,7 @@
                 (not (member (xcp-handle en) (nth 4 headers)))
                 (xcp-header-entity-inside-p en)
                 (not (car (xcp-header-protected-p (nth 1 row)
-                                                  (nth 3 proof) (nth 2 proof)))))
+                                                  (nth 4 headers) (nth 2 proof)))))
   )
   ok)
 
@@ -1277,7 +1568,7 @@
        (equal (xcp-layer-snapshots layers) (nth 4 proof))
        (vl-every 'xcp-erased-p journal)))
 
-(defun xcp-preview (components sources regs layers context owner zonehandles headers / deletes keeps protected row en
+(defun xcp-preview (components sources regs layers context owner zonehandles headers ditch-evidence tk-evidence phase / deletes keeps protected row en
                                                         pick oldfirst res srcsnaps state all-layers snap hrow
                                                         hkeep haux hprotected hkeep-ents haux-ents hprotect-ents)
   (foreach row components
@@ -1289,8 +1580,10 @@
     (if (= (nth 3 row) "PROTECTED")
       (princ (strcat "\n[xcp] PROTECTED / " (nth 4 row) " / entities="
                      (itoa (length (car row)))))))
-  (foreach en (nth 3 headers)
-    (if (not (member en deletes)) (setq deletes (append deletes (list en)))))
+  ;; Keep complete AUX columns live until the post-TK native station pass.
+  (if (/= phase "TK")
+    (foreach en (nth 3 headers)
+      (if (not (member en deletes)) (setq deletes (append deletes (list en))))))
   (foreach hrow (nth 2 headers)
     (cond
       ((= (nth 3 hrow) "KEEP")
@@ -1317,7 +1610,7 @@
   (if (/= (cadr (nth 9 headers)) "ok")
     (princ (strcat "\n[xcp] HEADERS PROTECTED / " (caddr (nth 9 headers))))
   )
-  (princ (strcat "\n[xcp] Window UCS=" (vl-prin1-to-string *GUI-WIN*)
+  (princ (strcat "\n[xcp] Preview stage=" phase " Window UCS=" (vl-prin1-to-string *GUI-WIN*)
                  " layers=" (vl-prin1-to-string layers)
                  " registrations=" (itoa (length (nth 3 regs)))
                  " KEEP=" (itoa (length keeps)) " AUX=" (itoa (length deletes))
@@ -1329,11 +1622,18 @@
       (setq srcsnaps (append srcsnaps (list snap)))))
   (setq all-layers (xcp-header-layer-union layers headers)
         state (xcp-layer-snapshots all-layers))
-  (if (or (null state) (/= (length zonehandles) (length (xcp-zone-handles))))
-    (list "err" "Kh\U+00F4ng ch\U+1EE5p \U+0111\U+01B0\U+1EE3c b\U+1EB1ng ch\U+1EE9ng ph\U+00F2ng xem." )
+  (if (or (null state) (/= (length zonehandles) (length (xcp-zone-handles)))
+          (/= (length ditch-evidence) 7) (/= (length tk-evidence) 5)
+          (vl-some '(lambda (en) (assoc en (nth 2 tk-evidence))) deletes)
+          (vl-some '(lambda (en) (member en deletes)) (nth 5 ditch-evidence)))
+    (list "err" "Unsafe preview evidence or read-only ditch/erase intersection." )
     (if (null deletes)
-      (progn (princ "\n[xcp] Kh\U+00F4ng c\U+00F3 c\U+1EE5m r\U+1EDDi \U+0111\U+1EE7 \U+0111i\U+1EC1u ki\U+1EC7n; kh\U+00F4ng x\U+00F3a.")
-             (list "none" nil srcsnaps regs state context owner zonehandles *GUI-WIN* headers))
+      (progn
+        (princ (if (and (= phase "TK") (nth 3 headers))
+                 "\n[xcp] TK targets=0; deferred AUX station columns require STAGE2."
+                 "\n[xcp] Kh\U+00F4ng c\U+00F3 c\U+1EE5m r\U+1EDDi \U+0111\U+1EE7 \U+0111i\U+1EC1u ki\U+1EC7n; kh\U+00F4ng x\U+00F3a."))
+        (list (if (and (= phase "TK") (nth 3 headers)) "ready" "none")
+              nil srcsnaps regs state context owner zonehandles *GUI-WIN* headers ditch-evidence tk-evidence))
       (progn
         (setq pick (ssadd))
         (foreach en deletes (ssadd en pick))
@@ -1351,7 +1651,7 @@
                              (list (car oldfirst) (cadr oldfirst))))
                 (cond
                   ((vl-catch-all-error-p res) (list "err" "Kh\U+00F4ng kh\U+00F4i ph\U+1EE5c selection c\U+0169; d\U+1EEBng tr\U+01B0\U+1EDBc khi x\U+00F3a."))
-                  (T (list "ready" deletes srcsnaps regs state context owner zonehandles *GUI-WIN* headers)))))))))))
+                  (T (list "ready" deletes srcsnaps regs state context owner zonehandles *GUI-WIN* headers ditch-evidence tk-evidence)))))))))))
 
 ;; The original records were decoded against a sealed complete input witness.
 ;; Fresh equality of that witness proves the same records without decoding again.
@@ -1372,6 +1672,7 @@
   (if (not (xcp-registration-current-p (nth 3 proof)))
     (setq ok nil)
     (if (not (xcp-header-current-p proof (nth 3 proof))) (setq ok nil)))
+  (if (or (not (xcp-ditch-current-p proof nil)) (not (xcp-tk-current-p proof nil))) (setq ok nil))
   ok)
 
 ;; journal belongs to the action so its error handler sees partial erasures.
@@ -1444,6 +1745,8 @@
     (if (not (member (car snap) deletes))
       (if (not (xcp-snapshot-live-p snap)) (setq ok nil))))
   (foreach snap (nth 2 regs) (if (not (xcp-snapshot-live-p snap)) (setq ok nil)))
+  (if (or (not ok) (not (xcp-ditch-current-p proof deletes))
+          (not (xcp-tk-current-p proof deletes))) (setq ok nil))
   ok)
 
 (defun xcp-proof-restored-p (proof / ok snap)
@@ -1452,20 +1755,276 @@
     (if (not (xcp-snapshot-live-p snap)) (setq ok nil)))
   (foreach snap (nth 2 (nth 3 proof))
     (if (not (xcp-snapshot-live-p snap)) (setq ok nil)))
+  (if (or (not (xcp-ditch-current-p proof nil)) (not (xcp-tk-current-p proof nil))
+          (not (xcp-registration-current-p (nth 3 proof)))) (setq ok nil))
   ok)
+
+;; The original crossing set retains erased ENAMEs. Only this owned journal may
+;; be absent; never silently drop an unreadable/missing captured source.
+(defun xcp-survivor-zone (proof erased / pick en ed seen bad)
+  (if (not (and owned (= (getvar "CMDACTIVE") 0)
+                (= 8 (logand (getvar "UNDOCTL") 8))
+                (equal erased journal) (equal (xcp-zone-handles) (nth 7 proof))))
+    (setq bad "Station pass lost the original scope/owned Undo."))
+  (foreach en erased
+    (if (or (member en seen) (not (member en (cadr proof))) (not (xcp-erased-p en)))
+      (setq bad "Station pass has an unconfirmed/unowned erase allowance."))
+    (setq seen (cons en seen)))
+  (setq pick (ssadd))
+  (foreach en (nth 7 proof)
+    (if (not (member en erased))
+      (progn
+        (setq ed (vl-catch-all-apply 'entget (list en)))
+        (if (or (vl-catch-all-error-p ed) (null ed))
+          (setq bad "Captured source disappeared outside the TK erase journal.")
+          (ssadd en pick)))))
+  (if bad (list "err" bad) (list "ok" pick)))
+
+;; Rise to the sealed native KM coordinate on its actual X/Z column.
+;; Start at the nearest lower same-column TK bottom, clipped upward by the
+;; captured window and same-column lower headers; no aligned TK means no ray.
+(defun xcp-station-ray (row headers tk / snap start a b floor rec bot other point)
+  (setq snap (xcp-snapshot-find (nth 2 row) (nth 5 headers))
+        start (if snap (xcp-header-coordinate (car snap) (cadr snap))))
+  ;; ponytail: non-WCS-aligned windows protect station paths; support rotated
+  ;; window clipping only when a genuine desktop case requires it.
+  (if (and start (xcp-window-contains-p start)
+           (equal (getvar "UCSXDIR") '(1.0 0.0 0.0) 1e-12)
+           (equal (getvar "UCSYDIR") '(0.0 1.0 0.0) 1e-12))
+    (progn
+      (setq a (trans (car *GUI-WIN*) 1 0) b (trans (cadr *GUI-WIN*) 1 0))
+      (foreach rec (nth 2 tk)
+        (setq bot (nth 3 rec))
+        (if (and (equal (car bot) (car start) 1e-6)
+                 (equal (caddr bot) (caddr start) 1e-6) (< (cadr bot) (cadr start)))
+          (setq floor (if floor (max floor (cadr bot)) (cadr bot)))))
+      (if floor
+        (progn
+          (setq floor (max floor (min (cadr a) (cadr b))))
+          (foreach other (nth 2 headers)
+            (if (and (not (equal (car row) (car other))) (nth 6 other)
+                     (setq snap (xcp-snapshot-find (nth 2 other) (nth 5 headers)))
+                     (setq point (xcp-header-coordinate (car snap) (cadr snap)))
+                     (equal (car point) (car start) 1e-6)
+                     (equal (caddr point) (caddr start) 1e-6)
+                     (< (cadr point) (- (cadr start) 1e-6)))
+              (setq floor (max floor (cadr point)))))
+          (if (< floor (cadr start))
+            (list (list (car start) floor (caddr start)) start)))))))
+
+;; Native finite-segment intersection against validated original straight atoms.
+;; Select minimum Y upward. First-hit collinear overlap blocks, never skips
+;; ahead to a higher path. Zero-edge sources have no atoms and cannot connect.
+(defun xcp-station-first-hit (ray atoms z / atom a b p y best hits blocked overlap bad)
+  (foreach atom atoms
+    (setq a (append (car atom) (list z)) b (append (cadr atom) (list z))
+          p (vl-catch-all-apply 'inters (list (car ray) (cadr ray) a b T)) overlap nil)
+    (cond
+      ((vl-catch-all-error-p p) (setq bad "Native station intersection failed." p nil))
+      ((and (null p) (= (car a) (caar ray)) (= (car b) (caar ray))
+            (<= (max (cadar ray) (min (cadr a) (cadr b)))
+                (min (cadr (cadr ray)) (max (cadr a) (cadr b)))))
+        (setq p (list (caar ray) (max (cadar ray) (min (cadr a) (cadr b))) z)
+              overlap T)))
+    (if p
+      (if (not (xcp-finite-point-p p))
+        (setq bad "Unreadable native station intersection.")
+        (progn
+          (setq y (cadr p))
+          (cond
+            ((null best) (setq best p hits (list atom) blocked overlap))
+            ;; A rounding tie only adds blockers, never connects separate paths.
+            ((equal y (cadr best) 1e-6)
+              (setq hits (cons atom hits) blocked (or blocked overlap))
+              (if (< y (cadr best)) (setq best p)))
+            ((< y (cadr best)) (setq best p hits (list atom) blocked overlap)))))))
+  (cond (bad (list "err" bad))
+        ((null best) (list "empty" nil nil))
+        ((or blocked (<= (cadr best) (cadar ray)) (not (xcp-window-contains-p best)))
+          (list "PROTECTED" best hits))
+        (T (list "ok" best hits))))
+
+;; Walk both directions through real junctions only. A seed cannot authorize
+;; TK-main/protected geometry, conflicting BODY/column owners, or a partial source.
+(defun xcp-station-components (sources headers frozen tk / *CP-DAP-WHY* edges base src got atoms comp comps
+                              row ray hit claims claim seeds ents en provenance old seal ids id guard
+                              state reason out covered handles eligible walk-atoms other bodyrow found column)
+  (setq *CP-DAP-WHY* nil)
+  (foreach src sources
+    (if (null *CP-DAP-WHY*)
+      (progn
+        (if (null base) (setq base (cp-dap-trace-z (car src))))
+        (if (numberp base)
+          (progn
+            (setq got (cp-dap-trace-path-edges src base edges))
+            (if (cadr got) (setq edges (car got))
+              (setq *CP-DAP-WHY* "Unsafe remaining station path.")))
+          (setq *CP-DAP-WHY* "Unknown station path plane."))))
+    (setq en (car src) old (xcp-source-row en frozen) seal (nth 5 old))
+    ;; Only explicit non-conflicting pending TK ownership may be resolved here.
+    ;; Unknown/marked/partial/true MAIN rows remain barriers, never fallback AUX.
+    (if (and old (= (nth 3 old) "PROTECTED") (null (nth 2 old))
+             (equal (nth 2 seal) "PENDING") (not (cadr seal)) (= (length (car seal)) 1)
+             (not (nth 5 src)) (xcp-source-inside-p src))
+      (setq eligible (cons en eligible))))
+  (if (null *CP-DAP-WHY*) (setq atoms (cp-dap-trace-node edges)))
+  ;; First hit sees ALL original finishing paths, including MAIN/protected ones.
+  (foreach row (nth 2 headers)
+    (if (and (null *CP-DAP-WHY*) (= (nth 3 row) "AUX") (not (nth 7 row)))
+      (progn
+        (setq ray (xcp-station-ray row headers tk)
+              hit (if (and ray (numberp base) (equal (caddar ray) base 1e-6))
+                    (xcp-station-first-hit ray atoms base) (list "PROTECTED" nil nil)))
+        (if (= (car hit) "err")
+          (setq *CP-DAP-WHY* (cadr hit))
+          (progn
+            (setq claims (append claims (list (list (car row) (nth 2 hit) (cadr hit) (car hit))))
+                  handles nil)
+            (foreach comp (nth 2 hit)
+              (foreach provenance (caddr comp)
+                (if (not (member (car provenance) handles))
+                  (setq handles (cons (car provenance) handles)))))
+            (princ (strcat "\n[xcp] STATION column=" (vl-prin1-to-string (car row))
+                           " first-hit=" (vl-prin1-to-string (cadr hit))
+                           " sources=" (vl-prin1-to-string (mapcar 'xcp-handle handles))
+                           " state=" (car hit))))))))
+  (if (null *CP-DAP-WHY*)
+    (progn
+      ;; Do not walk through a MAIN edge at a shared tip. Overlapping barrier
+      ;; provenance excludes the atom; whole-source checks below prevent fragments.
+      (foreach row atoms
+        (if (and (caddr row) (vl-every '(lambda (p) (member (car p) eligible)) (caddr row)))
+          (setq walk-atoms (cons row walk-atoms))))
+      (setq comps (xcp-atom-components (reverse walk-atoms)))
+      (foreach comp comps
+        (setq ents nil seeds nil ids nil guard nil)
+        (foreach claim claims
+          (if (vl-some '(lambda (a) (member a comp)) (nth 1 claim))
+            (progn
+              (if (or (/= (nth 3 claim) "ok")
+                      (vl-some '(lambda (a) (not (member a comp))) (nth 1 claim)))
+                (setq guard T))
+              (if (not (member (car claim) seeds)) (setq seeds (cons (car claim) seeds))))))
+        (foreach row comp
+          (foreach provenance (caddr row)
+            (setq en (car provenance))
+            (if (not (member en ents)) (setq ents (append ents (list en))))))
+        (foreach en ents
+          (setq seal (nth 5 (xcp-source-row en frozen)))
+          (if (or (not (member en eligible))
+                  (vl-some '(lambda (a) (and (xcp-atom-source-p a en) (not (member a comp)))) atoms))
+            (setq guard T))
+          (foreach id (car seal) (if (not (member id ids)) (setq ids (cons id ids))))
+          (if (not (member en covered)) (setq covered (cons en covered))))
+        (setq state "PROTECTED" reason "no unique AUX station first-hit")
+        (cond
+          ((or guard (/= (length ids) 1) (> (length seeds) 1))
+            (setq reason "station first-hit/whole-source/owner conflict; MAIN is not traversable"))
+          ((= (length seeds) 1)
+            (setq state "AUX" reason "native AUX column resolves unique pending BODY; MAIN edges excluded")))
+        (setq out (append out (list (list ents comp nil state reason seeds))))
+        (if seeds
+          (princ (strcat "\n[xcp] STATION walk=" state " sources="
+                         (vl-prin1-to-string (mapcar 'xcp-handle ents)) " / " reason))))
+      ;; A zero-edge configured ditch may follow its sealed unique BODY only
+      ;; after EVERY native BODY source has the same positive AUX column proof.
+      ;; It never seeds, joins or propagates connectivity to another path.
+      (foreach src sources
+        (setq en (car src))
+        (if (not (member en covered))
+          (progn
+            (setq state "PROTECTED" reason "MAIN/protected/non-walk source" column nil
+                  old (xcp-source-row en frozen) seal (nth 5 old) id (car (car seal)))
+            (if (and (member en eligible) (xcp-ditch-role-p (cadr src))
+                     (vl-every '(lambda (p) (equal p (car (nth 3 src)))) (nth 3 src))
+                     (equal (car id) "BODY") (cdr id))
+              (progn
+                (setq guard nil found nil)
+                (foreach other sources
+                  (if (member (xcp-handle (car other)) (cdr id))
+                    (progn
+                      (setq found (cons (xcp-handle (car other)) found)
+                            bodyrow (xcp-source-row (car other) out))
+                      (if (not (and bodyrow (= (nth 3 bodyrow) "AUX") (= (length (nth 5 bodyrow)) 1)))
+                        (setq guard T)
+                        (if (and column (not (equal column (nth 5 bodyrow))))
+                          (setq guard T)
+                          (setq column (nth 5 bodyrow)))))))
+                (if (and (not guard) column (= (length found) (length (cdr id))))
+                  (setq state "AUX" reason "zero-edge ditch follows whole station-proven frozen BODY"))
+                (princ (strcat "\n[xcp] STATION zero-edge ditch=" (xcp-handle en)
+                               " state=" state " BODY=" (vl-prin1-to-string (cdr id))))))
+            (setq out (append out (list (list (list en) nil nil state reason column)))))))))
+  (if *CP-DAP-WHY* (list "err" *CP-DAP-WHY*) (list "ok" out)))
+
+;; This local PICKSET is made only after TK readback. All remaining sources and
+;; station/TK/ditch dependencies are freshly read, not a second original preview.
+;; journal/owned remain the action's; this helper never opens/closes/undoes a group.
+(defun xcp-station-cleanup (initial sources frozen layers talays live-zone / *GUI-ZONE* before fresh remaining
+                            headers ditch tk rows station-proof result index bad owner regs)
+  (setq *GUI-ZONE* live-zone before journal owner (nth 6 initial) regs (nth 3 initial)
+        fresh (xcp-sources layers owner))
+  (cond ((= (car fresh) "ok") (setq remaining (cadr fresh)))
+        ((= (car fresh) "empty") (setq remaining nil))
+        (T (setq bad (cadr fresh))))
+  (if (and (null bad)
+           (not (equal remaining (vl-remove-if '(lambda (src) (member (car src) before)) sources))))
+    (setq bad "Remaining original source census/snapshots changed after TK cleanup."))
+  (if (null bad)
+    (progn
+      (setq fresh (xcp-header-evidence regs owner) headers (cadr fresh))
+      (if (/= (car fresh) "ok") (setq bad (cadr fresh)))
+      ;; Only the captured population changes; every column/layout/snapshot stays exact.
+      (foreach index '(0 1 2 3 4 5 6 8 9)
+        (if (not (equal (nth index headers) (nth index (nth 9 initial))))
+          (setq bad "Deferred native station seed evidence changed after TK cleanup.")))))
+  (if (null bad)
+    (if (equal (nth 4 (nth 11 initial)) "HEADER-ONLY")
+      (setq ditch (nth 10 initial) tk (nth 11 initial))
+      (progn
+        (setq fresh (xcp-ditch-evidence layers talays owner nil))
+        (if (and (= (car fresh) "ok") (equal (cadr fresh) (nth 10 initial)))
+          (setq ditch (cadr fresh))
+          (setq bad "Remaining ditch witness evidence changed after TK cleanup."))
+        (if (null bad)
+          (progn
+            (setq fresh (xcp-tk-evidence regs layers owner nil))
+            (if (and (= (car fresh) "ok") (equal (cadr fresh) (nth 11 initial)))
+              (setq tk (cadr fresh))
+              (setq bad "Actual TK evidence changed after TK cleanup.")))))))
+  (if (null bad)
+    (progn
+      (setq fresh (xcp-station-components remaining headers frozen tk))
+      (if (= (car fresh) "ok") (setq rows (cadr fresh)) (setq bad (cadr fresh)))))
+  (if (null bad)
+    (progn
+      (princ "\n[xcp] STAGE2 station preview of surviving sources; deferred AUX headers included.")
+      (setq station-proof (xcp-preview rows remaining regs layers (nth 5 initial) owner
+                                      (xcp-zone-handles) headers ditch tk "STATION"))
+      (if (not (member (car station-proof) '("ready" "none")))
+        (setq bad (cadr station-proof)))))
+  (if (null bad)
+    (progn
+      (setq result (xcp-delete station-proof layers))
+      (if (not (and (car result) (equal (cadr result) journal)
+                    (equal journal (append before (cadr station-proof)))
+                    (xcp-revalidate-after-delete station-proof)))
+        (setq bad (if (caddr result) (caddr result) "Station erase/readback differs from its exact preview.")))))
+  (list (null bad) station-proof bad))
 
 (defun h566-op-xoacongtrinhphu (/ *LTQ-SPACES* *XCP-OWNERS* *XCP-XDATA-FAST* *XCP-XDATA-NATIVE*
                                 *CP-DAP-WHY* *cp-in-err* olderr osmd cmdch clay oldfrom oldwin oldzone layers owner
-                                reg sources talay-result talays components hidden zonehandles context proof begun owned
+                                reg sources talay-result talays ditch-result ditch-evidence tk-result tk-evidence components hidden zonehandles context proof begun owned
                                 status result journal rollback final bad tick started header-input header-owner
                                 header-result headers all-layers header-only header-targets geometry-targets
-                                geometry-deleted header-deleted remaining en)
+                                geometry-deleted header-deleted remaining en tk-deleted
+                                survivor-result station-result station-proof run-proof)
   (setq olderr *error* osmd (getvar "OSMODE") cmdch (getvar "CMDECHO")
         clay (getvar "CLAYER") oldfrom *GUI-FROM* oldwin *GUI-WIN* oldzone *GUI-ZONE*
         begun nil owned nil journal nil *LTQ-SPACES* nil *XCP-OWNERS* nil *CP-DAP-WHY* nil
         *XCP-XDATA-FAST* 0 *XCP-XDATA-NATIVE* 0 started (getvar "MILLISECS"))
   (defun *error* (msg)
-    (setq *error* olderr *cp-in-err* T)
+    (setq *error* olderr *cp-in-err* T *GUI-ZONE* oldzone)
     (if (and owned (= (getvar "CMDACTIVE") 0)
              (= 8 (logand (getvar "UNDOCTL") 8)))
       (progn
@@ -1482,7 +2041,7 @@
     (if (and msg (not (wcmatch (strcase msg) "*CANCEL*,*QUIT*")))
       (princ (strcat "\n[xcp] D\U+1EEBng an to\U+00E0n: " msg)))
     (princ))
-  (princ "\n[xcp] build=261110-r04-header-columns-7")
+  (princ "\n[xcp] build=261110-r04-header-columns-8")
   (cond
     ((not *GUI-FROM*) (setq bad "Ch\U+1EC9 ch\U+1EA1y qua H566 > V\U+1EBD h\U+00ECnh v\U+1EDBi v\U+00F9ng qu\U+00E9t m\U+1EDBi."))
     ((or (not (and (listp *GUI-WIN*) (= (length *GUI-WIN*) 2)
@@ -1566,9 +2125,27 @@
                 (setq bad "Tat ca layer deu la taluy; khong co than/mat de xac nhan."))))
       ))
       (if (null bad)
+        (if header-only
+          (setq ditch-evidence
+            (list (gui-lay-get "\U+0110\U+01B0\U+1EDDng ho\U+00E0n thi\U+1EC7n")
+                  (gui-lay-get "Taluy") (cadr layers) talays nil nil "HEADER-ONLY"))
+          (progn
+            (setq ditch-result (xcp-ditch-evidence (cadr layers) talays owner nil))
+            (if (= (car ditch-result) "ok") (setq ditch-evidence (cadr ditch-result))
+              (setq bad (cadr ditch-result))))))
+      (if (null bad)
+        (if header-only
+          (setq tk-evidence (list (gui-lay-get "D\U+00F3ng TK")
+                                  (gui-field-layers "D\U+00F3ng TK") nil nil "HEADER-ONLY"))
+          (progn
+            (setq tk-result (xcp-tk-evidence reg (cadr layers) owner nil))
+            (if (= (car tk-result) "ok") (setq tk-evidence (cadr tk-result))
+              (setq bad (cadr tk-result))))))
+      (if (null bad)
         (if sources
           (progn
-            (setq tick (getvar "MILLISECS") components (xcp-components sources reg talays))
+            (setq tick (getvar "MILLISECS")
+                  components (xcp-components sources reg talays (nth 4 ditch-evidence) tk-evidence))
             (h566-perf "xcp-components" tick)
             (if (/= (car components) "ok") (setq bad (cadr components))
               (setq components (cadr components))))
@@ -1579,7 +2156,10 @@
           (if (null context)
             (setq bad "Kh\U+00F4ng ch\U+1EE5p \U+0111\U+01B0\U+1EE3c tr\U+1EA1ng th\U+00E1i b\U+1EA3n v\U+1EBD/UCS."))
           (if (null bad)
-            (setq proof (xcp-preview components sources reg (cadr layers) context owner zonehandles headers)))
+            (progn
+              (princ "\n[xcp] STAGE1 TK preview; AUX station columns deferred until stage2.")
+              (setq proof (xcp-preview components sources reg (cadr layers) context owner zonehandles
+                                       headers ditch-evidence tk-evidence "TK"))))
           (h566-perf "xcp-proof" tick)
           (if proof
             (if (= (car proof) "err") (setq bad (cadr proof))
@@ -1620,6 +2200,28 @@
                 (h566-perf "xcp-erase-readback" tick)
                 (if (null bad)
                   (progn
+                    (setq tk-deleted (length journal))
+                    (princ (strcat "\n[xcp] STAGE1 TK erased/readback=" (itoa tk-deleted)
+                                   "; reobserve surviving native sources for STAGE2."))
+                    (setq survivor-result (xcp-survivor-zone proof journal))
+                    (if (/= (car survivor-result) "ok")
+                      (setq bad (cadr survivor-result))
+                      (progn
+                        (setq station-result
+                          (xcp-station-cleanup proof sources components (cadr layers) talays (cadr survivor-result))
+                              station-proof (cadr station-result))
+                        (if (not (car station-result)) (setq bad (caddr station-result)))))
+                    ;; Keep the immutable INITIAL proof for error/whole-run Undo.
+                    ;; Only this final readback view substitutes the combined journal.
+                    (if (null bad)
+                      (progn
+                        (setq run-proof (cons (car proof) (cons journal (cddr proof))))
+                        (if (not (and (equal journal (append (cadr proof) (cadr station-proof)))
+                                      (xcp-revalidate-after-delete run-proof)
+                                      (xcp-registration-current-p reg)))
+                          (setq bad "Combined TK/station readback changed initial sources or dependencies."))))))
+                (if (null bad)
+                  (progn
                     (setq final (cp-undo-close owned nil nil) owned (car final))
                     (if owned
                       (setq bad "Kh\U+00F4ng \U+0111\U+00F3ng \U+0111\U+01B0\U+1EE3c nh\U+00F3m Undo c\U+1EE7a thao t\U+00E1c."))))
@@ -1640,7 +2242,7 @@
                   (progn
                     (setq header-targets (nth 3 (nth 9 proof))
                           geometry-targets (vl-remove-if
-                            '(lambda (en) (member en header-targets)) (cadr proof))
+                            '(lambda (en) (member en header-targets)) journal)
                           geometry-deleted 0 header-deleted 0)
                     (foreach en journal
                       (if (member en header-targets)
@@ -1648,7 +2250,11 @@
                         (if (member en geometry-targets)
                           (setq geometry-deleted (1+ geometry-deleted)))))
                     (setq remaining (max 0 (- (length sources) geometry-deleted)))
-                    (princ (strcat "\n[xcp] geometry-deleted=" (itoa geometry-deleted)
+                    (princ (strcat "\n[xcp] stage1-tk-deleted=" (itoa tk-deleted)
+                                   " stage2-station-geometry-deleted=" (itoa (- geometry-deleted tk-deleted))
+                                   " stage2-header-deleted=" (itoa header-deleted)
+                                   " total-deleted=" (itoa (length journal))
+                                   " geometry-deleted=" (itoa geometry-deleted)
                                    " header-deleted=" (itoa header-deleted)
                                    " geometry-remaining=" (itoa remaining)))))
             )

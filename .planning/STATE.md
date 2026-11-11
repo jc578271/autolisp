@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 current_phase: 1
 current_phase_name: Sửa lỗi nối nét thấp theo chuỗi nguồn
 status: K98 bottom ray fix and isolated regressions PASS; H5 GUI/Undo pending
-stopped_at: context exhaustion at 75% (2026-11-11)
-last_updated: "2026-11-10T18:02:34.068Z"
+stopped_at: context exhaustion at 100% (2026-11-11)
+last_updated: "2026-11-11T08:01:29.096Z"
 last_activity: 2026-11-07
 last_activity_desc: Add single-layer natural ground and strictly-below K98 side gate; native demo and offline checks PASS; desktop UAT pending; uncommitted
-state_head: 981ff13f2b67a595cc1fc08f43a9f78d10fce25c
+state_head: d947db1f0acc020542946e0f7b950f399355699c
 progress:
   total_phases: 1
   completed_phases: 0
@@ -66,7 +66,11 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-None yet.
+- 2026-11-11 latest XCP correction supersedes downward station rays: two-function source SHA12eb92b8 now starts at actual same-X/Z TK bottom and scans UP/minimum-Y, retaining MAIN blockers and existing pending-only walk/Undo proofs. Human explicitly authorized actual KM121+000 read-only-copy H566 test. Native READ-ONLY query on actual1339 sources confirms first-hit A1D0AC/AB atY2526226.885180175 rather than MAIN261960; zero sources erased/changed. **Chưa xác minh trực tiếp trên AutoCAD qua H566/DCL:** Windows session2 Disc, mouse/keyboard did not start H566 and screenshot Invalid Handle. Copy closed without save; current original248191/DBMOD53 and view/state restored; no source load into original. Expected63 is NOT measured deletion. Reconnect desktop and run authorized exact-case H566/repeat/Undo then9/21/25 regressions; do not treat historical308e acceptance as12eb acceptance. See [current debug focus](./debug/xcp-main-from-tk-guides.md).
+
+- 2026-11-11 XCP actual-TK + post-delete station cleanup: source SHA308e1bdc implemented and directly tested through real AutoCAD2025 H566/DCL on authorized read-only actual-DWG copies. Full Cọc9:26 TK geometry then6 genuine station-residual geometry+20 headers=52 exact, MAIN/TK retained; full Cọc21/Cọc25:13+0+5=18 exact each. All scoped native survivor properties/metrics/full DXF and fresh-window repeats unchanged; separate single-operation U restores every baseline record (1390/1504/1462). **Still incomplete:** clipped Cọc21 protects31 geometry and removes only5 AUX headers; one-U after empty repeat still leaves52 erased at9/CMDECHO0. Rotated windows/late-change rollback not accepted. No DWG saved; test copies closed and previous That Khe user drawing/view/state restored (203375/DBMOD17). No stage/commit. See [exact source, native evidence and remaining limits](./debug/xcp-main-from-tk-guides.md#parent-desktop-acceptance--exact308e-2026-11-11).
+
+- Quick 261111-ez6: main/auxiliary Taluy ownership through frozen BODY/actual ditch contacts implemented; real H566/DCL Cọc 9 (2 main retained / 8 auxiliary slopes erased), full Cọc 21 (2 / 2), clipped boundary, exact native survivor/DXF readback and no-additional-deletion repeats verified. Separate single-run one-U restoration verified at both stations. **Incomplete:** one-U after an empty repeat did not restore the preceding deletion; no PASS claimed for that combined gate. Source uncommitted; original entity count/DBMOD/view preserved and no DWG saved. See [native evidence and remaining gate](./quick/261111-ez6-identify-main-and-auxiliary-taluy-owners/261111-ez6-SUMMARY.md).
 
 ### Blockers/Concerns
 
@@ -106,6 +110,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-10T18:02:34.055Z
-Stopped at: context exhaustion at 75% (2026-11-11)
+Last session: 2026-11-11T08:01:29.083Z
+Stopped at: context exhaustion at 100% (2026-11-11)
 Resume file: .planning/quick/261104-rvi-add-single-layer-natural-ground-input-an/261104-rvi-SUMMARY.md
