@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 current_phase: 1
 current_phase_name: Sửa lỗi nối nét thấp theo chuỗi nguồn
 status: K98 bottom ray fix and isolated regressions PASS; H5 GUI/Undo pending
-stopped_at: context exhaustion at 75% (2026-11-11)
-last_updated: "2026-11-11T16:21:34.842Z"
-last_activity: 2026-11-07
-last_activity_desc: Add single-layer natural ground and strictly-below K98 side gate; native demo and offline checks PASS; desktop UAT pending; uncommitted
-state_head: 541f339cb7c1315cad29807de3e0282760ce67f2
+stopped_at: context exhaustion at 75% (2026-11-12)
+last_updated: "2026-11-12T04:35:05.704Z"
+last_activity: 2026-11-12
+last_activity_desc: Quick261112-4h6 Bo K95 requires existing terrain; screenshot20 inner-left pocket 0.3921016176 m2 verified through actual H5 H566/DCL; fresh repeat unchanged; final single-run Undo unverified; source uncommitted
+state_head: ccce5d3febb3d3094bdb9884e863d82647e09dca
 progress:
   total_phases: 1
   completed_phases: 0
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-31)
 Phase: 1 of 1 (Sửa lỗi nối nét thấp theo chuỗi nguồn)
 Plan: 0 of TBD in current phase
 Status: K98 bottom ray fix and isolated regressions PASS; H5 GUI/Undo pending
-Last activity: 2026-11-11 - Quick 261111-vmd: Bo K95 outputs H566_K95, ACI3; actual AutoCAD2025 H566/DCL KM121+015.51 two rings and no-duplicate repeat verified; all4911 source/old-output snapshots unchanged; no DWG save; implementation541f339
+Last activity: 2026-11-12 - Quick 261112-4h6: Bo K95 requires Đường hiện trạng and per-candidate Taluy-above-ground admission. Screenshot20 inner-left pocket verified via actual H5 H566/DCL: 29E07FE,9 vertices,0.3921016176m2,H566_K95/ACI3; right29E07FC retained. Fresh-baseline repeat:166 originals/current outputs and2203 layers unchanged,zero additions. Shared-desktop intervening ERASE invalidated the older output baseline; no cross-history U sent. Final single-run Undo unverified; no save/commit. See quick/261112-4h6-require-existing-terrain-input-and-taluy/261112-4h6-SUMMARY.md.
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -66,6 +66,8 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
+- Quick261112-4h6: H5 screenshot20 missing pocket is now an actual source-closed 0.3921016176m2 contour; exact missing-terrain refusal and fresh-baseline no-duplicate repeat verified. Final single-run Undo, other stations and K98/CPDG desktop regressions remain unverified; source uncommitted, no commit approval received. [Evidence and limits](./quick/261112-4h6-require-existing-terrain-input-and-taluy/261112-4h6-SUMMARY.md).
+
 - 2026-11-11 latest XCP correction supersedes downward station rays: two-function source SHA12eb92b8 now starts at actual same-X/Z TK bottom and scans UP/minimum-Y, retaining MAIN blockers and existing pending-only walk/Undo proofs. Human explicitly authorized actual KM121+000 read-only-copy H566 test. Native READ-ONLY query on actual1339 sources confirms first-hit A1D0AC/AB atY2526226.885180175 rather than MAIN261960; zero sources erased/changed. **Chưa xác minh trực tiếp trên AutoCAD qua H566/DCL:** Windows session2 Disc, mouse/keyboard did not start H566 and screenshot Invalid Handle. Copy closed without save; current original248191/DBMOD53 and view/state restored; no source load into original. Expected63 is NOT measured deletion. Reconnect desktop and run authorized exact-case H566/repeat/Undo then9/21/25 regressions; do not treat historical308e acceptance as12eb acceptance. See [current debug focus](./debug/xcp-main-from-tk-guides.md).
 
 - 2026-11-11 XCP actual-TK + post-delete station cleanup: source SHA308e1bdc implemented and directly tested through real AutoCAD2025 H566/DCL on authorized read-only actual-DWG copies. Full Cọc9:26 TK geometry then6 genuine station-residual geometry+20 headers=52 exact, MAIN/TK retained; full Cọc21/Cọc25:13+0+5=18 exact each. All scoped native survivor properties/metrics/full DXF and fresh-window repeats unchanged; separate single-operation U restores every baseline record (1390/1504/1462). **Still incomplete:** clipped Cọc21 protects31 geometry and removes only5 AUX headers; one-U after empty repeat still leaves52 erased at9/CMDECHO0. Rotated windows/late-change rollback not accepted. No DWG saved; test copies closed and previous That Khe user drawing/view/state restored (203375/DBMOD17). No stage/commit. See [exact source, native evidence and remaining limits](./debug/xcp-main-from-tk-guides.md#parent-desktop-acceptance--exact308e-2026-11-11).
@@ -100,6 +102,7 @@ Recent decisions affecting current work:
 | 10 | CLAUDE.md: cấm tạo/chạy/sửa mock test trong mọi tác vụ; chỉ kiểm tra tĩnh nhanh và bắt buộc test trực tiếp AutoCAD desktop; cập nhật tài liệu, không thay đổi runtime, chưa commit | 2026-11-05 | uncommitted | — |
 | 261107-m10 | Cấm tạo Git worktree: rule global/project, GSD false/none và hook từ chối exit 2; không thay đổi H566 | 2026-11-07 | 476d4c6 | [261107-m10-disable-automatic-git-worktree-creation-](./quick/261107-m10-disable-automatic-git-worktree-creation-/) |
 | 261111-vmd | Doi layer Bo K95 sang H566_K95; AutoCAD2025 H566/DCL KM121+015.51: 2 vong ACI3, rerun khong trung, 4911 snapshot nguon/ket qua cu nguyen ven; khong luu DWG | 2026-11-11 | 541f339 | [261111-vmd-doi-layer-ket-qua-bo-k95-tu-566-lopdap-t](./quick/261111-vmd-doi-layer-ket-qua-bo-k95-tu-566-lopdap-t/) |
+| 261112-27b | Bo K95 requires Taluy and Taluy-start rings; actual H5 Km35+500 H566/DCL refusal, 2 source-closed contours, repeat and separate one-U verified; originals95/layers2202 unchanged; no DWG save; source UNCOMMITTED | 2026-11-12 |uncommitted| [261112-27b-require-taluy-input-and-taluy-anchored-k](./quick/261112-27b-require-taluy-input-and-taluy-anchored-k/) |
 
 ## Deferred Items
 
@@ -111,6 +114,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-11T14:57:38.883Z
-Stopped at: context exhaustion at 75% (2026-11-11)
+Last session: 2026-11-12T04:35:05.690Z
+Stopped at: context exhaustion at 75% (2026-11-12)
 Resume file: .planning/quick/261104-rvi-add-single-layer-natural-ground-input-an/261104-rvi-SUMMARY.md

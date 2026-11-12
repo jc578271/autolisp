@@ -1,10 +1,9 @@
 # AutoLISP KCS Tool
 
 `hoang_566.lsp` vẫn là điểm APPLOAD duy nhất, nạp **46 module** theo manifest
-`*H566-MODULES*`. `hoang_566.dcl` phải nằm cạnh file entry. Trang PLD giữ đúng
-ba đầu vào layer: `Nối nét thấp`, `K98` và `Bo K95` (đường bao DAP), dùng lại
-hộp chọn layer đã có. Hai khóa `Taluy`/`Đáy đắp` trong snapshot cũ chỉ còn là
-dữ liệu cài đặt lịch sử: giá trị hợp lệ thì bỏ, không khôi phục và không ghi lại.
+`*H566-MODULES*`. `hoang_566.dcl` phải nằm cạnh file entry. Các đầu vào layer
+dùng lại hộp chọn layer đã có. `Bo K95` (đường bao DAP) bắt buộc cấu hình `Taluy`
+để chọn cạnh xuất phát; các layer nguồn khác chỉ tham gia đồ thị duyệt.
 Không còn thư mục `commands/` hay bản sao toàn bộ chương trình.
 
 ## Hợp đồng lệnh: chỉ H566
@@ -94,30 +93,34 @@ thước. Cây hiện có **528 defun** và **14 startup form**.
 
 ## DAP trực tiếp: Bo K95
 
-`Bo K95` là danh sách layer có thứ tự, lưu qua snapshot hiện có. Layer đầu tiên
-làm cạnh neo **riêng cho từng mặt cắt đã đăng ký** trong vùng chọn một lần; không
-lưu ENAME và không suy ra từ Taluy/Đáy đắp cũ. `dap-trace.lsp` chỉ đọc đường
-thẳng đồng phẳng; noding giao điểm/T-contact và overlap thật, giữ nguyên bản sửa
+`Bo K95` giữ danh sách layer nguồn đầy đủ. Bắt buộc chọn đầu vào `Taluy` đã có:
+không được rỗng, mọi layer Taluy phải tồn tại và thuộc danh sách `Bo K95`; sai
+cấu hình thì từ chối trước khi mở nhóm Undo hoặc tạo layer/kết quả. Chỉ các layer
+Taluy được cấu hình chính xác làm cạnh neo **riêng cho từng mặt cắt đã đăng ký**;
+không đoán theo tên, lưu ENAME hay tự thêm layer vào nguồn. Mặt phẳng lấy từ nét
+Taluy thực trong trạm. `dap-trace.lsp` chỉ đọc đường thẳng đồng phẳng; noding
+giao điểm/T-contact và overlap thật, giữ nguyên bản sửa
 roundoff và tọa độ nguồn. `dap-topology.lsp` đi trực tiếp: từ tia ngược 180° với
 hướng đang đi, quét CCW lấy tia nguồn đầu tiên (trừ cạnh vừa đi ngược lại), dừng
 ngay khi về đỉnh đầu. Không peel/backtrack, gom mặt/union hoặc triệt divider để
 đổi nhánh. Nét rời bên trong không tự phủ quyết đường đi bằng suy diễn lỗ/miền.
 
-Mỗi thành phần layer đầu thử cạnh canonical nhỏ nhất theo X rồi Y trước, xét hai
+Mỗi thành phần Taluy thử cạnh canonical nhỏ nhất theo X rồi Y trước, xét hai
 hướng xuất phát rồi thử cạnh nguồn kế tiếp theo cùng thứ tự trên đồ thị đầy đủ,
 không bỏ cạnh khỏi đồ thị duyệt. Chỉ giữ một vòng clockwise khép bằng nguồn đầu
 tiên mỗi thành phần, không đảo đỉnh sau khi đi. Trong cùng neo, hướng canonical
-nhỏ → lớn thử trước; không chọn theo diện tích. Không phân loại đào/đắp, không
-từ chối theo role `Taluy` và không ép đổi nhánh hoặc thêm role bắt buộc.
+nhỏ → lớn thử trước; không chọn theo diện tích. Không phân loại đào/đắp hay ép
+đổi nhánh; Taluy là đầu vào bắt buộc để chọn điểm xuất phát, không phải suy đoán role.
 Các neo thử lại chỉ nhận vòng khép bằng nguồn, không thêm đoạn đóng để cắt tắt
 đoạn dẫn. Đóng điểm mút ở neo canonical ban đầu chỉ là phương án cuối: vòng khép
 bằng nguồn trong cùng thành phần được chọn trước; chỉ khi không còn vòng nguồn
 nào mới dùng ứng viên canonical đó.
 
-Sau layer đầu, thử neo trên các layer còn lại theo đúng thứ tự đã chọn để không
-bỏ sót vòng kín ở phía khác của mặt cắt. Chỉ bổ sung vòng **khép hoàn toàn bằng
-nguồn**, loại vòng trùng hình học; không cho neo ở layer sau thêm đoạn cuối–đầu.
-Đồ thị và quy tắc chọn hướng không đổi, không gom mặt hoặc nối qua khoảng hở.
+Giữ cả hai phía/các thành phần Taluy hợp lệ. Layer Taluy đầu giữ quy tắc đóng
+điểm mút hiện có; các layer Taluy sau chỉ bổ sung vòng **khép hoàn toàn bằng
+nguồn**, loại vòng trùng hình học và không thêm đoạn cuối–đầu. Không lấy vòng
+độc lập được neo từ layer Bo K95 khác. Đồ thị vẫn giữ toàn bộ layer nguồn và
+quy tắc chọn hướng không đổi, không gom mặt hoặc nối qua khoảng hở.
 
 **Chỉ DAP live** được phép thêm đúng **một đoạn thẳng cuối–đầu khi tới điểm mút
 thật (bậc 1)**. Không hàn/snap khe trung gian, kéo dài hay sửa nguồn; không đóng

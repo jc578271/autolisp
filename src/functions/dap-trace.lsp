@@ -121,7 +121,7 @@
 ;; A generated endpoint closure at the canonical anchor is only the last resort:
 ;; keep it aside and let a later source-closed clockwise ring in the same
 ;; component win first. Retried anchors still may not cut a tail with a chord.
-(defun cp-dap-trace-pick (comp first edges / remain hit edge dir walk picked saved savehit)
+(defun cp-dap-trace-pick (comp first edges grounds cen marker z cens rad rows / remain hit edge dir walk picked saved savehit admission why)
   (setq remain comp)
   (while (and remain (null picked))
     (setq hit (cp-dap-trace-anchor remain first comp)
@@ -131,17 +131,231 @@
         (progn
           (setq walk (cp-dap-trace-walk (car dir) (cadr dir) edges))
           (if (and (car walk) (< (cp-dap-trace-area (car walk)) 0.0))
-            (if (nth 3 walk)
-              ;; Generated closure is eligible only from the first canonical
-              ;; anchor, and the first saved candidate is never overwritten.
-              (if (and (equal remain comp) (null saved))
-                (setq saved walk savehit hit))
-              (setq picked walk))))))
+            (progn
+              ;; A ground-touching outer pocket must not reject another face
+              ;; on the same Taluy. Compare only real Taluy atoms of this ring.
+              (setq admission (cp-dap-trace-ground-admit (cadr walk) first grounds cen marker z cens rad rows))
+              (if (equal (car admission) "ok")
+                (if (nth 3 walk)
+                  ;; Generated closure is eligible only from the first canonical
+                  ;; anchor, and the first saved candidate is never overwritten.
+                  (if (and (equal remain comp) (null saved))
+                    (setq saved walk savehit hit))
+                  (setq picked walk))
+                (setq why (cadr admission))))))))
     (if (null picked) (setq remain (vl-remove edge remain))))
   (if picked (list (cadr hit) picked)
-    (if saved (list (cadr savehit) saved))))
-(defun cp-dap-trace-bucket-job (bucket lays rows / cen marker recs first lay reg row z ed edges comp picked walk job jobs)
-  (setq cen (car bucket) first (car lays) recs (cddr bucket) reg nil)
+    (if saved (list (cadr savehit) saved) (list nil nil why))))
+;; cp-dap-trace-taluy-layers keeps exact configured anchors inside Bo K95 sources.
+(defun cp-dap-trace-taluy-layers (lays / talays lay why)
+  (setq talays (gui-field-layers "Taluy"))
+  (if (null talays) (setq why "Chưa chọn layer Taluy cho Bo K95."))
+  (foreach lay talays
+    (if (null why)
+      (cond
+        ((null (tblsearch "LAYER" lay))
+          (setq why (strcat "Layer Taluy không tồn tại: " lay ".")))
+        ((not (bc-lay-has lay lays))
+          (setq why (strcat "Layer Taluy chưa có trong Bo K95: " lay "."))))))
+  (if why (list "err" why) (list "ok" talays)))
+
+;; Đường hiện trạng is an admission source, never a Bo K95 graph edge.
+(defun cp-dap-trace-ground-layers (/ raw lays lay table why)
+  (setq raw (gui-lay-get (tb-noi-lab))
+        lays (gui-field-layers (tb-noi-lab)))
+  (if (or (not (equal (type raw) 'STR)) (= raw "") (null lays)
+          (= (substr raw 1 1) ",")
+          (vl-string-search ",," raw)
+          (and (> (strlen raw) 0) (= (substr raw (strlen raw) 1) ",")))
+    (setq why "Ch\U+01B0a ch\U+1ECDn layer \U+0110\U+01B0\U+1EDDng hi\U+1EC7n tr\U+1EA1ng h\U+1EE3p l\U+1EC7."))
+  (foreach lay lays
+    (if (null why)
+      (cond
+        ((or (not (equal (type lay) 'STR)) (= lay "") (tb-lay-wild lay))
+          (setq why "T\U+00EAn layer \U+0110\U+01B0\U+1EDDng hi\U+1EC7n tr\U+1EA1ng kh\U+00F4ng h\U+1EE3p l\U+1EC7."))
+        ((member (strcase lay)
+          '("566_CPDG" "566_CPDG_LDXKC" "566_CPDG_TC" "566_CPDG_OFF"
+            "566_K98_LDXKC" "566_K98_TC" "H566_K95" "H566_BO"
+            "H566_DIEMBO" "H566_VONGTRON" "H566_DONG" "H566_DONGTK"
+            "H566_LYTRINH" "H566_BIENK98" "566_LOPDAP"))
+          (setq why "Kh\U+00F4ng d\U+00F9ng layer k\U+1EBFt qu\U+1EA3 l\U+00E0m \U+0110\U+01B0\U+1EDDng hi\U+1EC7n tr\U+1EA1ng."))
+        (T
+          (setq table (vl-catch-all-apply 'tblsearch (list "LAYER" lay)))
+          (cond
+            ((or (vl-catch-all-error-p table) (null table))
+              (setq why (strcat "Layer \"" lay "\" kh\U+00F4ng t\U+1ED3n t\U+1EA1i.")))
+            ((not (cp-lay-visible-p lay))
+              (setq why (strcat "Layer \"" lay "\" kh\U+00F4ng hi\U+1EC7n ho\U+1EB7c kh\U+00F4ng th\U+1EC3 d\U+00F9ng l\U+00E0m ngu\U+1ED3n."))))))))
+  (if why (list "err" why) (list "ok" lays)))
+
+;; Gather each configured layer through the established captured-scope reader.
+(defun cp-dap-trace-ground-records (lays cens rad / out seen lay result it en why)
+  (foreach lay lays
+    (if (null why)
+      (progn
+        (setq result (vl-catch-all-apply 'kb-ground-records (list (list lay) cens rad)))
+        (cond
+          ((vl-catch-all-error-p result)
+            (setq why (strcat "Kh\U+00F4ng thu th\U+1EADp \U+0111\U+01B0\U+1EDDng hi\U+1EC7n tr\U+1EA1ng: " lay ".")))
+          ((or (not (listp result)) (not (equal (car result) "ok"))
+               (not (listp (cadr result))))
+            (setq why (strcat "Kh\U+00F4ng x\U+00E1c nh\U+1EADn \U+0111\U+01B0\U+1EDDng hi\U+1EC7n tr\U+1EA1ng: " lay ".")))
+          (T
+            (foreach it (cadr result)
+              (if (or (not (listp it)) (/= (length it) 5)
+                      (not (equal (type (car it)) 'ENAME))
+                      (not (vl-every 'numberp (cdr it)))
+                      (> (nth 1 it) (nth 3 it)) (> (nth 2 it) (nth 4 it)))
+                (setq why (strcat "Ngu\U+1ED3n \U+0111\U+01B0\U+1EDDng hi\U+1EC7n tr\U+1EA1ng kh\U+00F4ng h\U+1EE3p l\U+1EC7: " lay "."))
+                (progn
+                  (setq en (car it))
+                  (if (not (member en seen))
+                    (setq seen (cons en seen) out (cons it out)))))))))))
+  (if why (list "err" why) (list "ok" (reverse out))))
+
+;; Keep profiles separate so coincident entities remain competing sources.
+(defun cp-dap-trace-ground-profiles (x0 x1 grounds cen marker z cens rad rows / *CP-K98-WHY* it bucket space anchor-space result segs plane profiles why w1 w2 window)
+  (setq anchor-space (ltq-space-of marker))
+  (if (null anchor-space)
+    (setq why "Kh\U+00F4ng x\U+00E1c \U+0111\U+1ECBnh \U+0111ư\U+1EDDng hi\U+1EC7n tr\U+1EA1ng cùng kh\U+00F4ng gian."))
+  (if (and (null why) *GUI-FROM*)
+    (if (null *GUI-WIN*)
+      (setq why "Kh\U+00F4ng c\U+00F3 cửa sổ chọn đường hiện trạng.")
+      (progn
+        (setq result (vl-catch-all-apply
+                       '(lambda ()
+                          (setq w1 (trans (car *GUI-WIN*) 1 0)
+                                w2 (trans (cadr *GUI-WIN*) 1 0))
+                          (list (list (min (car w1) (car w2)) (min (cadr w1) (cadr w2)))
+                                (list (max (car w1) (car w2)) (max (cadr w1) (cadr w2))))) nil))
+        (if (vl-catch-all-error-p result)
+          (setq why "Kh\U+00F4ng chuẩn hóa được cửa sổ chọn đường hiện trạng.")
+          (setq window result)))))
+  (foreach it grounds
+    (if (and (null why) (<= (nth 1 it) x1) (<= x0 (nth 3 it)))
+      (progn
+        (setq bucket (cp-k98-buckets (list it) cens rad rows))
+        (cond
+          (*CP-K98-WHY*
+            (setq why "Kh\U+00F4ng x\U+00E1c \U+0111ịnh duy nhất trạm sở hữu đường hiện trạng."))
+          ((null bucket)
+            (setq why "Kh\U+00F4ng x\U+00E1c \U+0111ịnh trạm sở hữu đường hiện trạng."))
+          ((not (equal (caar bucket) cen 1e-6)) nil)
+          (T
+            (setq space (ltq-space-of (car it)))
+            (cond
+              ((null space)
+                (setq why "Kh\U+00F4ng x\U+00E1c định không gian nguồn đường hiện trạng."))
+              ((not (cp-reg-same-space (car it) marker)) nil)
+              (T
+                (setq result (vl-catch-all-apply 'kb-ground-read (list it)))
+                (cond
+                  ((or (vl-catch-all-error-p result) (not (listp result))
+                       (not (equal (car result) "ok")) (null (cadr result)))
+                    (setq why (strcat "Kh\U+00F4ng hỗ trợ hình đường hiện trạng tại X cần kiểm: "
+                                      (if (and (listp result) (cadr result)) (cadr result) "khong-doc-duoc"))))
+                  (T
+                    (setq segs (cadr result) plane (caddr (caar segs)))
+                    (if (not (numberp plane))
+                      (setq why "Kh\U+00F4ng chứng minh được mặt phẳng nguồn đường hiện trạng.")
+                      (if (equal plane z 1e-9)
+                        (setq profiles (cons (list (car it) segs) profiles)))))))))))))
+  (if why (list "err" why) (list "ok" (reverse profiles) window)))
+
+(defun cp-dap-trace-ground-elevation (x profiles cen rad window / profile result count y why)
+  (foreach profile profiles
+    (setq result (kb-ground-y x (cadr profile) cen rad window))
+    (cond
+      ((equal (car result) "ok") (setq count (1+ (if count count 0)) y (cadr result)))
+      ((not (equal (cadr result) "tn-khong-phu-X-trong-vung"))
+        (setq why (cadr result)))))
+  (cond
+    (why (list "err" why))
+    ((null count) (list "err" "Không có đường hiện trạng phủ X đỉnh Taluy trong vùng chọn."))
+    ((> count 1) (list "err" "Nhiều nguồn đường hiện trạng tại cùng X."))
+    (T (list "ok" y)))
+)
+
+;; Compare every tied actual Taluy maximum; horizontal maxima are partitioned
+;; at every terrain vertex and checked at interval endpoints and midpoints.
+(defun cp-dap-trace-ground-admit (comp lay grounds cen marker z cens rad rows / edge src pt a b top points spans span x0 x1 why result profiles window hit xs profile seg p x mid)
+  (foreach edge comp
+    (if (vl-some '(lambda (src) (equal (cadr src) lay)) (caddr edge))
+      (foreach pt (list (car edge) (cadr edge))
+        (if (numberp (cadr pt))
+          (if (or (null top) (> (cadr pt) top)) (setq top (cadr pt)))))))
+  (if (null top) (setq why "Không đọc được đỉnh hình học Taluy."))
+  (foreach edge comp
+    (if (and (null why) (vl-some '(lambda (src) (equal (cadr src) lay)) (caddr edge)))
+      (progn
+        (setq a (car edge) b (cadr edge))
+        (foreach pt (list a b)
+          (if (and (= (cadr pt) top)
+                   (not (vl-some '(lambda (old) (equal (cp-reg-xy old) (cp-reg-xy pt))) points)))
+            (setq points (cons pt points))))
+        (if (and (= (cadr a) top) (= (cadr b) top) (/= (car a) (car b)))
+          (progn
+            (setq span (list (min (car a) (car b)) (max (car a) (car b))))
+            (if (not (member span spans)) (setq spans (cons span spans))))))))
+  (foreach pt points
+    (if (null why)
+      (progn
+        (setq result (vl-catch-all-apply 'cp-dap-point-p (list pt cen rad)))
+        (if (or (vl-catch-all-error-p result) (null result))
+          (setq why "Đỉnh Taluy ngoài trạm hoặc cửa sổ đã chọn.")
+          (progn
+            (setq result (cp-dap-trace-ground-profiles (car pt) (car pt) grounds cen marker z cens rad rows))
+            (if (equal (car result) "err")
+              (setq why (cadr result))
+              (progn
+                (setq profiles (cadr result) window (caddr result)
+                      hit (cp-dap-trace-ground-elevation (car pt) profiles cen rad window))
+                (cond
+                  ((equal (car hit) "err") (setq why (cadr hit)))
+                  ((not (> top (cadr hit)))
+                    (setq why "Đỉnh Taluy không cao hơn đường hiện trạng tại cùng X."))))))))))
+  (foreach span spans
+    (if (null why)
+      (progn
+        (setq x0 (car span) x1 (cadr span)
+              result (cp-dap-trace-ground-profiles x0 x1 grounds cen marker z cens rad rows))
+        (if (equal (car result) "err")
+          (setq why (cadr result))
+          (progn
+            (setq profiles (cadr result) window (caddr result) xs (list x0 x1))
+            (foreach profile profiles
+              (foreach seg (cadr profile)
+                ;; A clipped profile may enter the window/circle between samples.
+                ;; Require its whole overlapping straight segment inside instead.
+                (if (<= (max x0 (min (caar seg) (caadr seg)))
+                        (min x1 (max (caar seg) (caadr seg))))
+                  (foreach x (list (max x0 (min (caar seg) (caadr seg)))
+                                   (min x1 (max (caar seg) (caadr seg))))
+                    (if (not (equal (car (kb-ground-y x (list seg) cen rad window)) "ok"))
+                      (setq why "Không chứng minh được đường hiện trạng phủ toàn bộ đỉnh ngang trong vùng chọn."))))
+                (foreach p seg
+                  (if (and (<= x0 (car p) x1) (not (member (car p) xs)))
+                    (setq xs (cons (car p) xs))))))
+            (setq xs (vl-sort xs '<))
+            (while (and xs (null why))
+              (setq x (car xs) hit (cp-dap-trace-ground-elevation x profiles cen rad window))
+              (cond
+                ((equal (car hit) "err") (setq why (cadr hit)))
+                ((not (> top (cadr hit)))
+                  (setq why "Đỉnh Taluy không cao hơn đường hiện trạng trên toàn bộ đoạn ngang.")))
+              (if (and (null why) (cdr xs))
+                (progn
+                  (setq mid (/ (+ x (cadr xs)) 2.0)
+                        hit (cp-dap-trace-ground-elevation mid profiles cen rad window))
+                  (cond
+                    ((equal (car hit) "err") (setq why (cadr hit)))
+                    ((not (> top (cadr hit)))
+                      (setq why "Đỉnh Taluy không cao hơn đường hiện trạng trên toàn bộ đoạn ngang.")))))
+              (setq xs (cdr xs))))))))
+  (if why (list "err" why) (list "ok")))
+
+(defun cp-dap-trace-bucket-job (bucket lays talays grounds cens rad rows / cen marker recs first lay reg row z ed edges comp picked walk job jobs lastwhy edge-src src tagsrc)
+  (setq cen (car bucket) first (car talays) recs (cddr bucket) reg nil)
   (foreach row rows
     (if (equal (car row) cen 1e-6) (setq reg (cadr row))))
   (setq marker (if reg (cp-reg-tdot reg)))
@@ -151,48 +365,73 @@
       (setq *CP-DAP-WHY* (strcat "khac-khong-gian " (cp-dap-tag rec)))))
   (foreach rec recs
     (setq ed (h566-read (car rec) '(8)))
-    (if (and (null z) ed (bc-lay-has (cdr (assoc 8 ed)) (list first)))
+    (if (and (null z) ed (bc-lay-has (cdr (assoc 8 ed)) talays))
       (setq z (cp-dap-trace-z (car rec)))))
-  (if (null z) (setq *CP-DAP-WHY* "khong-co-anchor-lop-dau"))
+  (if (null z) (setq *CP-DAP-WHY* "Không có nét Taluy trong trạm."))
   (if (null *CP-DAP-WHY*) (setq edges (cp-dap-trace-collect recs lays z)))
   (if (and (null *CP-DAP-WHY*) (null edges)) (setq *CP-DAP-WHY* "khong-co-canh-nguon"))
   (if (and (null *CP-DAP-WHY*) edges)
     (progn
-      ;; Keep first-layer priority; later layers may add only source-closed rings.
-      (foreach lay lays
+      ;; Only configured Taluy anchors; later Taluy layers need source-closed rings.
+      (foreach lay talays
         (foreach comp (cp-dap-trace-anchor-components edges lay)
-          (setq picked (cp-dap-trace-pick comp lay edges)
+          (setq picked (cp-dap-trace-pick comp lay edges grounds cen marker z cens rad rows)
                 walk (cadr picked))
-          (if (and picked (or (equal lay first) (null (nth 3 walk))))
+          (if (and (car walk) (or (equal lay first) (null (nth 3 walk))))
             (progn
               ;; picked is (anchor walk); used contains real atoms only and
               ;; optional field 6 labels GENERATED closure.
               (setq job (list "H566_K95" (car walk) (car picked) cen
                               (cadr walk) z (nth 3 walk)))
               (if (not (vl-some '(lambda (old) (cp-dap-trace-same-ring (cadr old) (cadr job))) jobs))
-                (setq jobs (append jobs (list job))))))))
+                (setq jobs (append jobs (list job)))))
+            (progn
+              (setq lastwhy (if (nth 2 picked) (nth 2 picked) "Không có vòng K95 khép hợp lệ từ Taluy.") edge-src (car comp) tagsrc nil)
+              (foreach src (caddr edge-src)
+                (if (and (null tagsrc) (equal (cadr src) lay))
+                  (setq tagsrc (nth 2 src))))
+              (princ (strcat "\nBỏ qua DAP " (rtos (car cen) 2 3) "," (rtos (cadr cen) 2 3)
+                             " Taluy " (if tagsrc (cp-dap-tag tagsrc) lay) ": " lastwhy))))))
       (if (and (null *CP-DAP-WHY*) (null jobs))
-        (setq *CP-DAP-WHY* "khong-co-vong-khep-tu-lop-dau"))
+        (setq *CP-DAP-WHY* (if lastwhy lastwhy "Không có vòng K95 khép từ Taluy.")))
       jobs)))
-(defun cp-dap-trace-jobs (recs lays cens rad rows / selected buckets bucket out jobs ed lay rec)
-  (setq *CP-DAP-WHY* nil *CP-K98-WHY* nil selected nil out nil)
-  (foreach rec recs
+(defun cp-dap-trace-jobs (recs lays cens rad rows / talcheck talays gcheck glays gresult grounds ready selected buckets bucket out jobs ed lay rec)
+  (setq *CP-DAP-WHY* nil *CP-K98-WHY* nil selected nil out nil ready nil)
+  (setq talcheck (cp-dap-trace-taluy-layers lays))
+  (if (equal (car talcheck) "ok")
+    (setq talays (cadr talcheck))
+    (setq *CP-DAP-WHY* (cadr talcheck) *CP-K98-WHY* *CP-DAP-WHY*))
+  (if talays
+    (progn
+      (setq gcheck (cp-dap-trace-ground-layers))
+      (if (equal (car gcheck) "ok")
+        (progn
+          (setq glays (cadr gcheck)
+                gresult (cp-dap-trace-ground-records glays cens rad))
+          (if (equal (car gresult) "ok")
+            (setq grounds (cadr gresult) ready T)
+            (setq *CP-DAP-WHY* (cadr gresult) *CP-K98-WHY* *CP-DAP-WHY*)))
+        (setq *CP-DAP-WHY* (cadr gcheck) *CP-K98-WHY* *CP-DAP-WHY*))))
+  (foreach rec (if ready recs nil)
     (setq ed (h566-read (car rec) '(8)) lay (if ed (cdr (assoc 8 ed))))
     (if (and ed lay (bc-lay-has lay lays)
              (not (bc-lay-has lay (list "566_CPDG" "566_CPDG_LDXKC" "566_CPDG_TC"
                "566_CPDG_OFF" "566_K98_LDXKC" "566_K98_TC" "H566_K95"
                "H566_BO" "H566_DIEMBO" "H566_VONGTRON" "H566_DONG" "H566_LYTRINH"))))
       (setq selected (cons rec selected))))
-  (setq buckets (cp-k98-buckets (reverse selected) cens rad rows))
+  (setq buckets (if ready (cp-k98-buckets (reverse selected) cens rad rows)))
   (if *CP-K98-WHY* nil
     (progn
       (foreach bucket buckets
-        (setq *CP-DAP-WHY* nil jobs (cp-dap-trace-bucket-job bucket lays rows))
+        (setq *CP-DAP-WHY* nil
+              jobs (cp-dap-trace-bucket-job bucket lays talays grounds cens rad rows))
         (if jobs
           (setq out (append out jobs))
           (if *CP-DAP-WHY* (princ (strcat "\nB\U+1ECF qua DAP " (rtos (car (car bucket)) 2 3)
-                                         "," (rtos (cadr (car bucket)) 2 3) ": " *CP-DAP-WHY*))))
-      out))))
+                                         "," (rtos (cadr (car bucket)) 2 3) ": " *CP-DAP-WHY*)))))
+      (if (and (null out) *CP-DAP-WHY*)
+        (setq *CP-K98-WHY* *CP-DAP-WHY*))
+      out)))
 
 ;; A CPDG face may not borrow an endpoint chord: every ring side must be one of
 ;; the real noded atoms, with an original source segment covering that atom.

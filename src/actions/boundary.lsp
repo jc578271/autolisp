@@ -27,7 +27,7 @@
 ;; kind is explicit: "CPDG" traces configured source faces; "K98" uses the
 ;; actual floor midpoint and native boundary; "DAP" traces Bo K95 source rings.
 (defun cp-bo-run (kind / *cp-quiet* olderr osmd cmdch uopen hang cap
-                  outlay outlays lays txtlay cens rrows notim cwin
+                  outlay outlays lays talcheck groundcheck txtlay cens rrows notim cwin
                   p1 p2 box i lay
                   gather inrecs recs cells old-out jobs job it obuck
                   nmiss nleft nmade njob njobs
@@ -109,6 +109,12 @@
       (cond
         ( (null lays)
           (princ "\nCh\U+01B0a c\U+00F3 layer n\U+00E0o. CPDG d\U+1EEBng.") )
+        ( (and (equal kind "DAP")
+               (equal (car (setq talcheck (cp-dap-trace-taluy-layers lays))) "err"))
+          (princ (strcat "\nBo K95 dừng: " (cadr talcheck))) )
+        ( (and (equal kind "DAP")
+               (equal (car (setq groundcheck (cp-dap-trace-ground-layers))) "err"))
+          (princ (strcat "\nBo K95 dừng: " (cadr groundcheck))) )
         ( (progn
             (setq bad nil)
             (foreach lay outlays
