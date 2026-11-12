@@ -110,9 +110,21 @@
   )
   (setq reps nil edges nil)
   (foreach s segs
-    (setq got (tb-add-node reps (car s) tol))
+    (if (< (distance (car s) (cadr s)) tol)
+      (progn
+        (setq got (tb-add-node reps (car s) 1e-8))
+        (setq reps (car got))
+        (setq got (tb-add-node reps (cadr s) 1e-8))
+        (setq reps (car got))
+      )
+    )
+  )
+  (foreach s segs
+    (setq ia (tb-node-at reps (car s) 1e-8))
+    (setq got (tb-add-node reps (car s) (if (numberp ia) 1e-8 tol)))
     (setq reps (car got) ia (cdr got))
-    (setq got (tb-add-node reps (cadr s) tol))
+    (setq ib (tb-node-at reps (cadr s) 1e-8))
+    (setq got (tb-add-node reps (cadr s) (if (numberp ib) 1e-8 tol)))
     (setq reps (car got) ib (cdr got))
     (if (/= ia ib)
       (setq edges (cons (list ia ib (car s) (cadr s) (caddr s)) edges))
