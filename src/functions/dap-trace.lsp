@@ -262,17 +262,19 @@
                         (setq profiles (cons (list (car it) segs) profiles)))))))))))))
   (if why (list "err" why) (list "ok" (reverse profiles) window)))
 
+;; The strict Taluy-above-ground check compares against every source via max Y.
 (defun cp-dap-trace-ground-elevation (x profiles cen rad window / profile result count y why)
   (foreach profile profiles
     (setq result (kb-ground-y x (cadr profile) cen rad window))
     (cond
-      ((equal (car result) "ok") (setq count (1+ (if count count 0)) y (cadr result)))
+      ((equal (car result) "ok")
+        (setq count (1+ (if count count 0))
+              y (if (and y (> y (cadr result))) y (cadr result))))
       ((not (equal (cadr result) "tn-khong-phu-X-trong-vung"))
         (setq why (cadr result)))))
   (cond
     (why (list "err" why))
     ((null count) (list "err" "Không có đường hiện trạng phủ X đỉnh Taluy trong vùng chọn."))
-    ((> count 1) (list "err" "Nhiều nguồn đường hiện trạng tại cùng X."))
     (T (list "ok" y)))
 )
 
