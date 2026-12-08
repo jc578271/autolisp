@@ -53,7 +53,7 @@ Các khả năng dưới đây được ghi nhận từ codebase map, tài liệ
 - **Source format**: Giữ UTF-8 với đúng một BOM và CRLF cho các file LSP/DCL được sửa.
 - **Geometry**: Tôn trọng kết nối hình học và dung sai có cơ sở; không tăng dung sai mù quáng hoặc tạo cạnh bắc qua khoảng hở để che lỗi.
 - **Drawing safety**: Không sửa/xóa nguồn, không tự lưu DWG, giữ layer hiện hành và sở hữu đúng nhóm Undo của lần chạy.
-- **Verification**: Có kiểm tra hồi quy tối thiểu; xác nhận lại ca thực tế trong AutoCAD khi có dữ liệu tái hiện. Không đồng nhất kiểm tra tĩnh với kiểm tra bản vẽ thật.
+- **Verification**: Unit test chỉ viết và chạy bằng AutoLISP (`.lsp`) trực tiếp trên AutoCAD desktop với bản vẽ thực (được phép tạo file test `.lsp` trong thư mục `test/` để verify trên AutoCAD thật; không test bằng Python hay ngôn ngữ khác; không test trực tiếp trên GUI `H566`, GUI chỉ để người dùng thao tác); không tạo/chạy mock/stub và không đồng nhất kiểm tra tĩnh với kiểm tra bản vẽ thật.
 - **Scope**: Sửa đúng nguyên nhân gốc với diff nhỏ nhất đủ đúng; không mở rộng thành đợt refactor toàn bộ công cụ.
 
 ## Key Decisions
