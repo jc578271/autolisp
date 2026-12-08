@@ -59,3 +59,10 @@ This project is indexed by GitNexus as **autolisp** (222 symbols, 381 relationsh
 - Trước khi test, xác nhận đúng bản vẽ, đúng phạm vi và AutoCAD đang idle; không sửa/xóa nguồn hoặc kết quả cũ không thuộc lần test, không đóng nhóm Undo của thao tác khác và **không tự lưu DWG**. Chỉ thay đổi bản vẽ trong phạm vi được người dùng cho phép.
 - Nếu chưa kết nối được AutoCAD, thiếu bản vẽ tái hiện hoặc chưa được phép thao tác, phải báo rõ **“Chưa xác minh trực tiếp trên AutoCAD”** và nêu trở ngại; không dùng static PASS để báo đã sửa xong.
 - Báo kết quả bằng bằng chứng của lần chạy thực: DWG/cọc đã test, thao tác đã chạy, kết quả đọc lại và phần còn chưa kiểm tra. Không suy diễn hoặc khai báo PASS khi chưa chạy.
+
+## AutoCAD MCP Pro
+
+- Dùng MCP server **`autocad-mcp`** (`autocad-mcp-pro` v1.8.0, chế độ live COM) thay cho server `cad-mcp` natural-language cũ; đọc skill `autocad-mcp-premium` (`.agents/skills/autocad-mcp-premium/SKILL.md` hoặc `.claude/skills/autocad-mcp-premium/SKILL.md`) trước khi thao tác hoặc kiểm chứng bản vẽ.
+- Dùng discovery workflow của MCP mới: `drawing_info`, `entity_list`, `cad_batch` gọi trực tiếp; tìm công cụ khác bằng `search_tools`, xem schema bằng `describe_tool`, chạy bằng `call_tool`. Ưu tiên công cụ batch/đọc hẹp (`fields`, `compact=true`) và `dry_run=true` trước khi ghi.
+- Mọi xác nhận hình học phải đo lại từ đối tượng thực trên CAD (không suy diễn từ ảnh chụp, label hay số tự nhập); không bỏ qua `active_document_changed`, `stale_revision`, `scan_incomplete`, `check_failed`.
+- Giới hạn của `autocad-mcp` v1.8.0 (`LISP_POLICY=read`): `system_run_lisp` chỉ cho phép nhóm đọc (`entget`, `ssget`, `getvar`, `vla-get-*`, ...), từ chối `load`/`defun`/`c:*` và lệnh tương tác `get*`/`entsel`. Dùng `autocad-mcp` cho kiểm tra trạng thái, đọc lại đối tượng/hình học và chụp vùng (`view_screenshot`); với bước nạp `src/hoang_566.lsp` hoặc chạy hộp thoại DCL `H566` tương tác, thực hiện trực tiếp trên AutoCAD desktop theo mục kiểm thử bắt buộc ở trên.
